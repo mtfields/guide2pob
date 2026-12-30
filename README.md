@@ -328,3 +328,13 @@ For real-provider regression captures, see [tests/fixtures/README.md](tests/fixt
 The capture utility downloads guides through the normal importer or accepts saved
 HTML. Regression replay runs offline and requires explicit review of semantic
 expectations before adding a captured guide to CI.
+
+### Gem identity compatibility
+
+When a PoB2 installation is detected (or selected with `--pob-path`), the
+Maxroll and Mobalytics converters use its `Data/Gems.lua` to emit the same
+`nameSpec`, `gemId`, `skillId` and `variantId` fields as desktop PoB. This
+preserves the identity of renamed and tiered support gems in other PoB code
+importers as well. Without usable PoB data, or if a gem cannot be resolved
+unambiguously, the existing name-only fallback remains available; no
+unverified gem or skill identifiers are invented.
