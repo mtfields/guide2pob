@@ -306,3 +306,20 @@ CI runs the test suite on Python 3.9-3.13 on Ubuntu and Windows.
 ## License
 
 MIT - see [LICENSE](LICENSE).
+
+### Offline import integration tests
+
+The CLI integration suite uses synthetic Maxroll/Mobalytics documents and a
+minimal temporary PoB installation plus a cached passive-tree export. It
+checks local imports, mocked provider HTTP, progression, priority annotations,
+weapon-set modes, generated XML/import codes and `.build` files, reimports,
+batch failures, and opt-out behavior without contacting live services.
+
+Run it on its own with:
+
+```sh
+python -m unittest tests.test_import_integration -v
+```
+
+Run all tests with `python -m unittest discover -v`. GitHub Actions runs the
+same suite on Ubuntu and Windows across the supported Python versions.

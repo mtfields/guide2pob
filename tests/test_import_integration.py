@@ -1,0 +1,354 @@
+"""Offline CLI integration tests for the complete guide-to-build pipeline.
+
+Only network and external-process boundaries are mocked. Real source parsers,
+converters, PoB data readers, file writers and the .build exporter run against
+small synthetic provider documents and a temporary PoB data directory.
+"""
+import base64
+import contextlib
+import copy
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+from urllib.error import HTTPError
+import xml.etree.ElementTree as ET
+import zlib
+
+from guide2pob import cli
+from tests.fixtures import sample_maxroll_planner, sample_variant
+
+
+MAXROLL_URL = 'https://maxroll.gg/poe2/build-guides/synthetic-campaign'
+PLANNER_URL = 'https://maxroll.gg/poe2/planner/synthetic'
+MOBALYTICS_URL = 'https://mobalytics.gg/poe-2/profile/example/builds/synthetic-mobalytics'
+NODE_IDS = (100, 200, 300, 400, 500, 600, 7960, 111, 222, 333, 444,
+            12345, 23710, 33141)
+
+
+def campaign_planner():
+    planner = sample_maxroll_planner()
+    planner['name'] = 'Synthetic Maxroll Campaign'
+    planner['passives']['variants'] = [
+        {'name': 'Damage First', 'history': [
+            {'add': [100, 200]}, {'add': [300]},
+            {'remove': [200], 'add': [400, 7960, {'id': 500, 'set': 2}]},
+        ], 'attributes': {'400': 1}, 'jewels': {'7960': 10}},
+        {'name': 'Speed First', 'history': [
+            {'add': [100, 400]}, {'add': [300, {'id': 600, 'set': 2}]},
+        ]},
+    ]
+    initial, final = planner['skills']['steps']
+    planner['skills']['steps'] = [
+        dict(copy.deepcopy(initial if i < 5 else final), name=f'Act {i}')
+        for i in range(1, 6)
+    ]
+    for variant, name in zip(planner['equipment']['variants'], ('Act 1', 'Act 3')):
+        variant['name'] = name
+    planner['widgetNotes'] = {'passives': {'root': {'children': [
+        {'type': 'paragraph', 'children': [{'text': 'Choose damage first.'}]}
+    ]}}}
+    return planner
+
+
+def campaign_document():
+    early = sample_variant()
+    early['id'] = 'early'
+    early['passiveTree']['jewels'] = []
+    late = copy.deepcopy(early)
+    late['id'] = 'late'
+    tree = late['passiveTree']
+    tree['mainTree'] = {
+        'selectedSlugs': ['node-12345', 'node-333', 'node-444'],
+        'priorityList': [
+            {'slug': 'node-333', 'name': 'Common passive'},
+            {'slug': 'node-111', 'name': 'First weapon path'},
+        ],
+    }
+    tree['set1Tree'] = {'selectedSlugs': ['node-111', 'node-333', 'node-111']}
+    tree['set2Tree'] = {'selectedSlugs': ['node-222', 'node-333', 'node-444']}
+    tree['attributeNodes'] = [{'nodeSlug': 'node-333', 'attribute': 'dex'}]
+    late['skillGems'] = {
+        'gems': [
+            {'activeSkill': {'gemSlug': 'contagionplayer', 'name': 'Contagion'},
+             'subSkills': [{'gemSlug': 'supportcontrolleddestructionplayer'},
+                           {'gemSlug': 'supportunleashplayer'}]},
+            {'activeSkill': {'gemSlug': 'sunderplayer', 'name': 'Sunder'},
+             'subSkills': [{'gemSlug': 'supportunleashplayer'}]},
+        ],
+        'priorityGems': [
+            {'gemSlug': 'contagionplayer', 'name': 'Contagion', 'gemType': 'ACTIVE'},
+            {'gemSlug': 'supportcontrolleddestructionplayer', 'gemType': 'SUPPORT',
+             'parentActiveSkillGemSlug': 'contagionplayer'},
+            {'gemSlug': 'supportunleashplayer', 'gemType': 'SUPPORT',
+             'parentActiveSkillGemSlug': 'contagionplayer',
+             'notes': 'Upgrade "this" & then proceed.\nSecond line.'},
+            {'gemSlug': 'supportunleashplayer', 'gemType': 'SUPPORT',
+             'parentActiveSkillGemSlug': 'sunderplayer'},
+        ],
+    }
+    # Deliberately reverse source order to exercise progression sorting.
+    return {'name': 'Synthetic Mobalytics Campaign',
+            'buildVariants': {'values': [late, early]}}
+
+
+def mobalytics_html(doc):
+    state = {'poe2State': {'userGeneratedDocumentBySlugifiedName':
+                         {'data': {'data': doc}}}}
+    return ('<html><body><button data-key="late"><div>Act 3</div></button>'
+            '<button data-key="early"><div>Act 1</div></button>'
+            '<script>window.__PRELOADED_STATE__=' + json.dumps(state)
+            + ';</script></body></html>')
+
+
+def maxroll_html(planner):
+    inner = copy.deepcopy(planner)
+    items = inner.pop('items')
+    outer = {'profiles': [inner], 'activeProfile': 0, 'items': items}
+    state = {'state': {'loaderData': {'poe2-planner-by-id': {'profile': {
+        'name': planner['name'], 'ascendancy': planner['ascendancy'],
+        'data': json.dumps(outer),
+    }}}}}
+    return '<script>window.__remixContext = ' + json.dumps(state) + ';</script>'
+
+
+class TestImportIntegration(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.install = self.root / 'PoB'
+        self.builds = self.root / 'Builds'
+        self.imports = self.builds / 'Imported Guides'
+        self.out = self.root / 'Downloads'
+        self.planner_dir = self.root / 'BuildPlanner'
+        self.cache = self.root / 'cache'
+        tree = self.install / 'TreeData' / '1_0'
+        data = self.install / 'Data'
+        for directory in (self.builds, self.out, self.cache, tree, data):
+            directory.mkdir(parents=True)
+        nodes = []
+        for nid in NODE_IDS:
+            fields = ('ascendancyName="Lich"' if nid in (23710, 33141)
+                      else 'isJewelSocket=true' if nid == 7960 else '')
+            nodes.append(f'[{nid}]={{{fields}}}')
+        (tree / 'tree.lua').write_text('nodes={' + ','.join(nodes) + '}',
+                                       encoding='utf-8')
+        gems = []
+        for name, key, effect in (
+            ('Contagion', 'SkillGemContagion', 'contagionplayer'),
+            ('Sunder', 'SkillGemSunder', 'sunderplayer'),
+            ('Unleash', 'SupportGemUnleash', 'supportunleashplayer'),
+            ('Controlled Destruction', 'SupportGemControlledDestruction',
+             'supportcontrolleddestructionplayer'),
+        ):
+            game_id = 'Metadata/Items/Gems/' + key
+            gems.append(f'["{game_id}"] = {{\n'
+                        f'\tname = "{name}",\n\tgameId = "{game_id}",\n'
+                        f'\tgrantedEffectId = "{effect}",\n\tTier = 1,\n\t}},\n')
+        (data / 'Gems.lua').write_text('return {\n' + ''.join(gems) + '}\n',
+                                      encoding='utf-8')
+        self.write_json(self.cache / 'poe2-skilltree.json', {'nodes': {
+            str(nid): {'skill': nid, 'id': f'passive{nid}'} for nid in NODE_IDS
+        }})
+        self.maxroll = self.root / 'maxroll-campaign.json'
+        self.mob = self.root / 'mobalytics-campaign.html'
+        self.write_json(self.maxroll, campaign_planner())
+        self.mob.write_text(mobalytics_html(campaign_document()), encoding='utf-8')
+        self.start_patch(patch.dict(os.environ, {'POB2_BUILDS_PATH': str(self.builds)}))
+        self.start_patch(patch('guide2pob.buildfile._default_cache_dir',
+                               return_value=str(self.cache)))
+        self.urlopen = self.start_patch(patch('urllib.request.urlopen',
+                                             side_effect=AssertionError('Unexpected network request')))
+        self.upload = self.start_patch(patch('guide2pob.cli.upload_pobbin',
+                                             side_effect=AssertionError('Unexpected upload')))
+        self.open_pob = self.start_patch(patch('guide2pob.cli._open_pob2',
+                                               side_effect=AssertionError('Unexpected PoB launch')))
+        self.open_url = self.start_patch(patch('guide2pob.cli._open_url',
+                                               side_effect=AssertionError('Unexpected URL launch')))
+
+    def start_patch(self, patcher):
+        mock = patcher.start()
+        self.addCleanup(patcher.stop)
+        return mock
+
+    def tearDown(self):
+        self.upload.assert_not_called()
+        self.open_pob.assert_not_called()
+        self.open_url.assert_not_called()
+
+    @staticmethod
+    def write_json(path, obj):
+        path.write_text(json.dumps(obj), encoding='utf-8')
+
+    def run_import(self, *sources, flags=(), expected=0, offline=True):
+        args = [str(source) for source in sources] + [
+            '--pob-path', str(self.install), '-o', str(self.out),
+            '--buildfile-dir', str(self.planner_dir), '--xml', *flags,
+        ]
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
+            rc = cli.main(args)
+        self.assertEqual(rc, expected, stderr.getvalue())
+        if offline:
+            self.urlopen.assert_not_called()
+        return stderr.getvalue()
+
+    def verify_saved(self, slug):
+        xml = (self.imports / (slug + '.xml')).read_text(encoding='utf-8')
+        self.assertEqual((self.out / (slug + '.xml')).read_text(encoding='utf-8'), xml)
+        code = (self.out / (slug + '.txt')).read_text(encoding='utf-8')
+        self.assertEqual(zlib.decompress(base64.b64decode(code)).decode('utf-8'), xml)
+        root = ET.fromstring(xml)
+        self.assertEqual(root.tag, 'PathOfBuilding2')
+        self.assertEqual(root.find('Build').get('ascendClassName'), 'Lich')
+        ids = [item.get('id') for item in root.findall('./Items/Item')]
+        self.assertEqual(len(ids), len(set(ids)))
+        for ref in root.findall('.//Slot') + root.findall('.//Socket'):
+            self.assertIn(ref.get('itemId'), set(ids) | {'0'})
+        return root
+
+    def read_buildfile(self, slug):
+        return json.loads((self.planner_dir / (slug + '.build')).read_text(encoding='utf-8'))
+
+    def test_maxroll_full_import_and_in_game_export(self):
+        self.run_import(self.maxroll)
+        root = self.verify_saved('maxroll-campaign')
+        specs = root.findall('./Tree/Spec')
+        self.assertEqual([s.get('nodes') for s in specs], [
+            '100,200', '100,200,300', '100,300,400,7960,500',
+            '100,400', '100,400,300,600',
+        ])
+        self.assertEqual(specs[2].find('WeaponSet2').get('nodes'), '500')
+        self.assertEqual(specs[2].find('./Overrides/AttributeOverride').get('dexNodes'), '400')
+        self.assertIsNotNone(specs[2].find("./Sockets/Socket[@nodeId='7960']"))
+        self.assertEqual([s.get('title') for s in root.findall('./Skills/SkillSet')],
+                         [f'Act {i}' for i in range(1, 6)])
+        self.assertEqual([s.get('title') for s in root.findall('./Items/ItemSet')],
+                         ['Act 1', 'Act 3'])
+        self.assertIn('Choose damage first.', root.findtext('Notes'))
+        doc = self.read_buildfile('maxroll-campaign')
+        passives = {n['id']: n for n in doc['passives']}
+        self.assertEqual(set(passives), {f'passive{i}' for i in (100, 300, 400, 7960, 500)})
+        self.assertEqual(passives['passive500']['weapon_set'], 2)
+        self.assertEqual(passives['passive400']['additional_text'], 'Allocate Dexterity')
+        self.assertTrue(doc['skills'])
+        self.assertIn('BodyArmour', {i['inventory_id'] for i in doc['inventory_slots']})
+
+    def test_mobalytics_full_import_and_in_game_export(self):
+        self.run_import(self.mob)
+        root = self.verify_saved('mobalytics-campaign')
+        specs = root.findall('./Tree/Spec')
+        self.assertEqual([s.get('title') for s in specs], ['Act 1', 'Act 3'])
+        final = specs[1]
+        nodes = final.get('nodes').split(',')
+        self.assertEqual(set(nodes), {str(i) for i in (12345, 333, 444, 23710, 33141, 111, 222)})
+        self.assertEqual(len(nodes), len(set(nodes)))
+        self.assertEqual(final.find('WeaponSet1').get('nodes'), '111')
+        self.assertEqual(final.find('WeaponSet2').get('nodes'), '222')
+        self.assertEqual(final.find("./Notes/Note[@nodeId='111']").text, 'Passive priority 2')
+        self.assertEqual(final.find("./Notes/Note[@nodeId='23710']").text, 'Ascendancy priority 1')
+        skillsets = root.findall('./Skills/SkillSet')
+        self.assertEqual([s.get('title') for s in skillsets], ['Act 1', 'Act 3'])
+        contagion, sunder = skillsets[1].findall('Skill')
+        note = 'Support priority 2\nUpgrade "this" & then proceed.\nSecond line.'
+        self.assertEqual(contagion.findall('Gem')[2].get('note'), note)
+        self.assertEqual(sunder.findall('Gem')[1].get('note'), 'Support priority 1')
+        doc = self.read_buildfile('mobalytics-campaign')
+        passives = {n['id']: n for n in doc['passives']}
+        self.assertEqual(passives['passive111']['weapon_set'], 1)
+        self.assertEqual(passives['passive222']['weapon_set'], 2)
+        self.assertNotIn('weapon_set', passives['passive333'])
+        self.assertIn('Allocate Dexterity', passives['passive333']['additional_text'])
+        self.assertIn('Passive priority 1', passives['passive333']['additional_text'])
+        self.assertEqual(passives['passive23710']['additional_text'], 'Ascendancy priority 1')
+        self.assertEqual(doc['skills'][0]['additional_text'], 'Skill priority 1')
+        self.assertEqual(doc['skills'][0]['support_skills'][1]['additional_text'], note)
+        self.assertEqual(doc['skills'][1]['support_skills'][0]['additional_text'], 'Support priority 1')
+
+    def test_mixed_local_batch_and_offline_defaults(self):
+        self.run_import(self.maxroll, self.mob)
+        for slug in ('maxroll-campaign', 'mobalytics-campaign'):
+            self.verify_saved(slug)
+            self.read_buildfile(slug)
+        self.assertEqual({p.name for p in self.imports.glob('*.xml')},
+                         {'maxroll-campaign.xml', 'mobalytics-campaign.xml'})
+
+    def test_reimport_updates_only_generated_build(self):
+        self.run_import(self.maxroll, self.mob)
+        unrelated = self.builds / 'unrelated.xml'
+        unrelated.write_text('Manual build', encoding='utf-8')
+        original = (self.imports / 'maxroll-campaign.xml').read_bytes()
+        original_game = (self.planner_dir / 'maxroll-campaign.build').read_bytes()
+        planner = campaign_planner()
+        planner['name'] = 'Updated synthetic guide'
+        planner['passives']['variants'][0]['history'][-1]['add'].append(600)
+        self.write_json(self.maxroll, planner)
+        other = (self.imports / 'mobalytics-campaign.xml').read_bytes()
+        self.run_import(self.maxroll)
+        root = self.verify_saved('maxroll-campaign')
+        self.assertIn('Updated synthetic guide', root.findtext('Notes'))
+        self.assertIn('600', root.findall('./Tree/Spec')[2].get('nodes').split(','))
+        self.assertNotEqual((self.imports / 'maxroll-campaign.xml').read_bytes(), original)
+        self.assertNotEqual((self.planner_dir / 'maxroll-campaign.build').read_bytes(), original_game)
+        self.assertEqual((self.imports / 'mobalytics-campaign.xml').read_bytes(), other)
+        self.assertEqual(unrelated.read_text(encoding='utf-8'), 'Manual build')
+        self.assertEqual(len(list(self.imports.glob('*.xml'))), 2)
+
+    def test_partial_batch_failure_continues(self):
+        invalid_html = self.root / 'invalid.html'
+        invalid_html.write_text('<html>Not a build</html>', encoding='utf-8')
+        invalid_planner = self.root / 'invalid-maxroll.json'
+        planner = campaign_planner()
+        planner['passives']['variants'][0]['history'][1] = {'remove': [999]}
+        self.write_json(invalid_planner, planner)
+        stderr = self.run_import(invalid_html, invalid_planner, self.maxroll, self.mob,
+                                 expected=2)
+        self.assertIn('2 ok, 2 failed', stderr)
+        self.verify_saved('maxroll-campaign')
+        self.verify_saved('mobalytics-campaign')
+        self.assertEqual(len(list(self.imports.glob('*.xml'))), 2)
+
+    def test_output_opt_outs(self):
+        self.run_import(self.maxroll, self.mob, flags=('--no-save-pob',))
+        self.assertFalse(self.imports.exists())
+        self.assertFalse(self.planner_dir.exists())
+        self.assertTrue((self.out / 'maxroll-campaign.txt').is_file())
+        self.assertTrue((self.out / 'mobalytics-campaign.txt').is_file())
+        self.run_import(self.maxroll, self.mob, flags=('--no-buildfile',))
+        self.verify_saved('maxroll-campaign')
+        self.verify_saved('mobalytics-campaign')
+        self.assertFalse(self.planner_dir.exists())
+
+    def test_mixed_url_batch_with_mocked_http_fallback(self):
+        def response(req, timeout):
+            url = req.full_url
+            if url == MAXROLL_URL:
+                return io.BytesIO(f'<a href="{PLANNER_URL}">Planner</a>'.encode('utf-8'))
+            if url == PLANNER_URL:
+                return io.BytesIO(maxroll_html(campaign_planner()).encode('utf-8'))
+            if url == MOBALYTICS_URL:
+                raise HTTPError(url, 403, 'Forbidden', None, io.BytesIO(b''))
+            raise AssertionError(f'Unexpected URL: {url}')
+        self.urlopen.side_effect = response
+        requests = Mock()
+        requests.get.return_value.text = mobalytics_html(campaign_document())
+        with patch.dict(sys.modules, {'curl_cffi': SimpleNamespace(requests=requests)}):
+            self.run_import(MAXROLL_URL, MOBALYTICS_URL, offline=False)
+        self.assertEqual(self.urlopen.call_count, 3)
+        requests.get.assert_called_once_with(MOBALYTICS_URL, impersonate='chrome', timeout=30)
+        requests.get.return_value.raise_for_status.assert_called_once_with()
+        for slug, url in (('synthetic-campaign', MAXROLL_URL),
+                          ('synthetic-mobalytics', MOBALYTICS_URL)):
+            root = self.verify_saved(slug)
+            self.assertIn(url, root.findtext('Notes'))
+            self.assertEqual(self.read_buildfile(slug)['description'], url)
+
+
+if __name__ == '__main__':
+    unittest.main()
