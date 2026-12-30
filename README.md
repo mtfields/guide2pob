@@ -72,10 +72,13 @@ guide2pob ~/Downloads/planner.json --xml --no-save-pob
 ### Local builds and Linux Flatpak
 
 After launching the PoE2 Flatpak at least once, guide2pob detects the standard
-Builds directory under its userdata folder. An explicit `POB2_BUILDS_PATH`
-still takes precedence as the Builds root. Saved guide XML is placed in
-its `Imported Guides` subfolder, created automatically on the first
-successful save. Previously saved builds are not moved or deleted.
+Builds directory under its userdata folder. The Builds directory belonging
+to the selected PoB installation takes precedence over generic Documents
+paths when both exist. An explicit `POB2_BUILDS_PATH` still takes precedence
+as the Builds root. Saved guide XML is placed in its `Imported Guides`
+subfolder, created automatically on the first successful save. A missing
+Builds directory is reported as a warning rather than silently skipping
+automatic saving. Previously saved builds are not moved or deleted.
 
 PoB caches its build list. To refresh without restarting, navigate into
 `Imported Guides` from the Builds root (or leave and re-enter the folder

@@ -331,6 +331,37 @@ class TestImportIntegration(unittest.TestCase):
         self.verify_saved('mobalytics-campaign')
         self.assertEqual(len(list(self.imports.glob('*.xml'))), 2)
 
+    def test_install_userdata_wins_over_documents(self):
+        # Reproduce a Flatpak installation coexisting with a Documents
+        # Builds directory, with no explicit Builds override.
+        home = self.root / 'home'
+        documents = home / 'Documents' / 'Path of Building (PoE2)' / 'Builds'
+        documents.mkdir(parents=True)
+        associated = (self.install / 'userdata' /
+                      'Path of Building (PoE2)' / 'Builds')
+        associated.mkdir(parents=True)
+        self.imports = associated / 'Imported Guides'
+        with patch.dict(os.environ, {'POB2_BUILDS_PATH': ''}), \
+                patch('guide2pob.pobdata.os.path.expanduser',
+                      side_effect=lambda path: str(home) if path == '~' else path):
+            self.run_import(self.maxroll, self.mob)
+        self.verify_saved('maxroll-campaign')
+        self.verify_saved('mobalytics-campaign')
+        self.assertFalse((documents / 'Imported Guides').exists())
+
+    def test_missing_builds_warns_but_keeps_local_output(self):
+        with patch('guide2pob.cli.find_builds_dir', return_value=None):
+            stderr = self.run_import(self.maxroll)
+        self.assertIn('skipping automatic save to Imported Guides', stderr)
+        self.assertFalse(self.imports.exists())
+        self.assertTrue((self.out / 'maxroll-campaign.txt').is_file())
+
+    def test_missing_install_still_saves_to_configured_builds(self):
+        with patch('guide2pob.cli.find_install', return_value=None):
+            stderr = self.run_import(self.maxroll, flags=('--ascendancy', 'Lich'))
+        self.assertIn('no Path of Building (PoE2) install found', stderr)
+        self.assertTrue((self.imports / 'maxroll-campaign.xml').is_file())
+
     def test_output_opt_outs(self):
         self.run_import(self.maxroll, self.mob, flags=('--buildfile', '--no-save-pob'))
         self.assertFalse(self.imports.exists())

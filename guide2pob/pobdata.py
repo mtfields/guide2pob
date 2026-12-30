@@ -47,16 +47,22 @@ def find_exe(install=None):
     return None
 
 
-def find_builds_dir(explicit=None):
+def find_builds_dir(explicit=None, *, install=None):
     """Return the PoB2 user builds directory, or None.
 
-    PoB2 stores user data (builds, settings) in
-    ~/Documents/Path of Building (PoE2)/ on Windows and inside the
-    RustyPathOfBuilding2 userdata directory for the Linux Flatpak.
+    An explicit directory or POB2_BUILDS_PATH takes precedence. Otherwise
+    prefer the selected installation's userdata (including the Linux
+    Flatpak) over generic Documents and Flatpak fallback paths. The
+    Builds directory can also be found without an installed copy of PoB.
     """
+    install = install or find_install()
+    associated = (os.path.join(install, 'userdata',
+                               'Path of Building (PoE2)', 'Builds')
+                  if install else None)
     candidates = [
         explicit,
         os.environ.get('POB2_BUILDS_PATH'),
+        associated,
         os.path.join(os.path.expanduser('~'), 'Documents',
                      'Path of Building (PoE2)', 'Builds'),
         os.path.join(os.path.expanduser('~'), 'Documents',
