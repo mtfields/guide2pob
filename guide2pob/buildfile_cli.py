@@ -34,8 +34,8 @@ def _build_parser():
                    help='destination directory (default: '
                         '~/Documents/My Games/Path of Exile 2/BuildPlanner)')
     p.add_argument('--prefer', choices=['largest', 'active'], default='largest',
-                   help='which variant to export when a build has several '
-                        "(default: 'largest' = the spec with the most passives)")
+                   help="largest tree with matching or final populated skill/equipment "
+                        "sets (default), or the active selections")
     p.add_argument('--pob-path', help='Path of Building (PoE2) install dir '
                                        '(for gem id resolution)')
     p.add_argument('--refresh-tree', action='store_true',

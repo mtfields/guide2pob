@@ -211,14 +211,81 @@ def _largest_index(elements, count_attr_extractor):
     return best_i
 
 
+def _node_ids(text):
+    return list(dict.fromkeys(n for n in (text or '').split(',') if n.isdigit()))
+
+
+def _target_set_index(sets, tag, spec):
+    """Select a uniquely named matching set, otherwise the last populated set.
+
+    A passive history snapshot index does not identify an independent skill
+    or equipment phase. Matching titles are useful for explicitly paired sets,
+    while the last populated set is the best available endgame target when
+    there is no unique title match.
+    """
+    if not sets:
+        return None
+    populated = [i for i, elem in enumerate(sets) if elem.findall(tag)]
+    title = spec.get('title') if spec is not None else None
+    matches = [i for i in populated if title and sets[i].get('title') == title]
+    if len(matches) == 1:
+        return matches[0]
+    return populated[-1] if populated else len(sets) - 1
+
+
+def _active_set_index(parent, attr, sets, *, by_id=False):
+    if not sets:
+        return None
+    value = parent.get(attr, '1') if parent is not None else '1'
+    if by_id:
+        for i, elem in enumerate(sets):
+            if elem.get('id') == value:
+                return i
+    try:
+        index = int(value) - 1
+    except (TypeError, ValueError):
+        index = 0
+    return index if 0 <= index < len(sets) else 0
+
+
+def _passive_metadata(spec, node_ids):
+    """Extract metadata only for nodes PoB actually allocates in this spec."""
+    weapon_sets, node_notes, attributes = {}, {}, {}
+    if spec is None:
+        return weapon_sets, node_notes, attributes
+    allocated = set(node_ids)
+    for mode in (1, 2, 3):
+        for element in spec.findall(f'WeaponSet{mode}'):
+            for nid in _node_ids(element.get('nodes')):
+                if nid not in allocated:
+                    continue
+                if nid in weapon_sets and weapon_sets[nid] != mode:
+                    raise ValueError(f'Conflicting weapon-set allocations for passive {nid}')
+                weapon_sets[nid] = mode
+    for element in spec.findall('./Notes/Note'):
+        nid = element.get('nodeId')
+        note = ''.join(element.itertext()).strip()
+        if nid in allocated and note:
+            node_notes[nid] = note
+    for override in spec.findall('./Overrides/AttributeOverride'):
+        for attr, name in (('strNodes', 'Strength'), ('dexNodes', 'Dexterity'),
+                           ('intNodes', 'Intelligence')):
+            for nid in _node_ids(override.get(attr)):
+                if nid in allocated:
+                    attributes[nid] = name
+        for other in override.findall('other'):
+            nid, name = other.get('id'), other.get('dn')
+            if nid in allocated and name:
+                attributes[nid] = name
+    return weapon_sets, node_notes, attributes
+
+
 def parse_pob_xml(xml_text, *, prefer='largest'):
     """Extract the structured slice of a PoB build XML.
 
-    ``prefer`` selects which Spec/SkillSet/ItemSet to use when there are
-    multiple variants:
-      - 'largest': the spec with the most passives (= endgame target).
-      - 'active':  whichever the build's active{Spec,SkillSet,ItemSet}
-                   attributes point at.
+    - 'largest': largest passive spec; select skill/equipment sets by a
+      unique matching title, otherwise their last populated set.
+    - 'active': use the active tree, skill and equipment selections.
     """
     root = ET.fromstring(xml_text)
     build = root.find('Build')
@@ -234,56 +301,44 @@ def parse_pob_xml(xml_text, *, prefer='largest'):
     itemsets = list(items_el.findall('ItemSet')) if items_el is not None else []
 
     if prefer == 'largest':
-        spec_i = _largest_index(specs, lambda s:
-            len([n for n in (s.get('nodes', '') or '').split(',') if n]))
-        # Skillsets and itemsets typically track specs 1:1 by index. If the
-        # paired set is missing or empty, walk backward to the closest set
-        # that actually has content (PoB builds sometimes leave the final
-        # itemset as a placeholder).
-        def _pick(start, sets, count_fn):
-            if not sets:
-                return None
-            i = min(start if start is not None else 0, len(sets) - 1)
-            while i >= 0:
-                if count_fn(sets[i]) > 0:
-                    return i
-                i -= 1
-            return min(start if start is not None else 0, len(sets) - 1)
-        skill_i = _pick(spec_i, skillsets, lambda s: len(s.findall('Skill')))
-        item_i = _pick(spec_i, itemsets, lambda s: len(s.findall('Slot')))
+        spec_i = _largest_index(specs, lambda s: len(_node_ids(s.get('nodes'))))
+        spec = specs[spec_i] if spec_i is not None else None
+        skill_i = _target_set_index(skillsets, 'Skill', spec)
+        item_i = _target_set_index(itemsets, 'Slot', spec)
+    elif prefer == 'active':
+        spec_i = _active_set_index(tree_el, 'activeSpec', specs)
+        skill_i = _active_set_index(skills_el, 'activeSkillSet', skillsets, by_id=True)
+        item_i = _active_set_index(items_el, 'activeItemSet', itemsets, by_id=True)
+        spec = specs[spec_i] if spec_i is not None else None
     else:
-        def _idx(el, attr, lst):
-            try:
-                return max(0, int((el.get(attr) if el is not None else '1') or '1') - 1)
-            except ValueError:
-                return 0
-        spec_i = _idx(tree_el, 'activeSpec', specs) if specs else None
-        skill_i = _idx(skills_el, 'activeSkillSet', skillsets) if skillsets else None
-        item_i = _idx(items_el, 'activeItemSet', itemsets) if itemsets else None
+        raise ValueError(f'Unknown build preference: {prefer!r}')
 
-    # Passive nodes
-    spec = specs[spec_i] if spec_i is not None else None
-    node_ids = []
-    if spec is not None:
-        node_ids = [n for n in (spec.get('nodes', '') or '').split(',') if n.isdigit()]
+    # Passive nodes and their allocation modes, author notes and attribute picks.
+    node_ids = _node_ids(spec.get('nodes')) if spec is not None else []
+    weapon_sets, node_notes, attributes = _passive_metadata(spec, node_ids)
 
-    # Skill groups
+    # Skill groups. Keep notes aligned to the exact enabled gem instance,
+    # not a name-keyed dictionary (the same support may occur in two groups).
     skill_groups = []
-    if skill_i is not None and skill_i < len(skillsets):
+    if skill_i is not None:
         groups = list(skillsets[skill_i].findall('Skill'))
     elif skills_el is not None and not skillsets:
         groups = list(skills_el.findall('Skill'))
     else:
         groups = []
     for grp in groups:
-        gems = [g.get('nameSpec', '') for g in grp.findall('Gem')
+        if grp.get('enabled', 'true').lower() != 'true':
+            continue
+        gems = [g for g in grp.findall('Gem')
                 if g.get('nameSpec') and g.get('enabled', 'true').lower() == 'true']
         if gems:
-            skill_groups.append({'label': grp.get('label', ''), 'gems': gems})
+            skill_groups.append({'label': grp.get('label', ''),
+                                 'gems': [g.get('nameSpec') for g in gems],
+                                 'gem_notes': [g.get('note', '') for g in gems]})
 
     # Equipment
     slot_map = {}
-    if item_i is not None and item_i < len(itemsets):
+    if item_i is not None:
         for slot in itemsets[item_i].findall('Slot'):
             slot_map[slot.get('name', '')] = slot.get('itemId', '')
 
@@ -302,6 +357,9 @@ def parse_pob_xml(xml_text, *, prefer='largest'):
         'ascend_name': asc_name,
         'level': level,
         'node_ids': node_ids,
+        'weapon_sets': weapon_sets,
+        'node_notes': node_notes,
+        'attributes': attributes,
         'skill_groups': skill_groups,
         'slot_map': slot_map,
         'items_by_id': items_by_id,
@@ -508,18 +566,43 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
     if asc_id:
         doc['ascendancy'] = asc_id
 
-    # Passives: list of {"id": <passive string id>}.
+    # Weapon modes and author text match PoB's native BuildExportPoE2 format.
+    # An omitted weapon_set means a common allocation (mode zero).
     passives = []
+    weapon_sets = parsed.get('weapon_sets') or {}
+    node_notes = parsed.get('node_notes') or {}
+    attributes = parsed.get('attributes') or {}
     for nid in parsed['node_ids']:
         sid = node_id_map.get(nid)
-        if sid:
-            passives.append({'id': sid})
+        if not sid:
+            continue
+        passive = {'id': sid}
+        mode = weapon_sets.get(nid, 0)
+        if mode:
+            passive['weapon_set'] = mode
+        note = (node_notes.get(nid) or '').strip()
+        attribute = attributes.get(nid)
+        if attribute:
+            hint = f'Allocate {attribute}'
+            # Preserve both the recommended attribute and an explicit guide note.
+            if note and note != hint:
+                # The game's RGB markup also makes PoB's .build importer
+                # select the right attribute even if the note mentions another.
+                colour = {'Strength': '200, 103, 110',
+                          'Dexterity': '134, 189, 163',
+                          'Intelligence': '162, 207, 251'}.get(attribute)
+                if colour:
+                    hint = '<rgb(' + colour + ')>{' + hint + '}'
+                note = hint + '\n' + note
+            else:
+                note = hint
+        if note:
+            passive['additional_text'] = note
+        passives.append(passive)
     if passives:
         doc['passives'] = passives
 
-    # Skills: each {"id", "level_interval", "support_skills":[{"id","level_interval"}]}.
-    # Exact per-gem level timing isn't recoverable from the PoB snapshot, so we
-    # use the full [1, 100] interval (a valid, in-game-loadable default).
+    # Retain inferred level intervals and per-instance author notes.
     skills = []
     for grp in parsed['skill_groups']:
         gems = grp['gems']
@@ -528,12 +611,19 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
         main_id = _gem_id(gems[0])
         if not main_id:
             continue
-        entry = {'id': main_id, 'level_interval': _gem_interval(gems[0])}
+        notes = grp.get('gem_notes') or []
+        def _gem_entry(index, gid):
+            value = {'id': gid, 'level_interval': _gem_interval(gems[index])}
+            if index < len(notes) and notes[index]:
+                value['additional_text'] = notes[index]
+            return value
+
+        entry = _gem_entry(0, main_id)
         supports = []
-        for nm in gems[1:]:
+        for index, nm in enumerate(gems[1:], 1):
             gid = _gem_id(nm)
             if gid:
-                supports.append({'id': gid, 'level_interval': _gem_interval(nm)})
+                supports.append(_gem_entry(index, gid))
         if supports:
             entry['support_skills'] = supports
         skills.append(entry)

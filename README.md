@@ -132,14 +132,23 @@ the destination with `--buildfile-dir`.
 
 The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
 
-- **Passives** — the full endgame tree (a superset of any single Mobalytics
-  variant), as `{ "id": ... }` objects. Node string IDs come from GGG's
+- **Passives** — the largest imported tree, including weapon-set modes,
+  per-node priority notes and attribute allocation hints as supported by
+  PoE2's Build Planner. Node string IDs come from GGG's
   [poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export).
-- **Skills** — every gem group with `support_skills`, plus a per-gem
-  `level_interval` (see *progression* below). Gem IDs come from your local
+- **Skills** — gem groups with `support_skills`, per-gem priority notes and
+  a `level_interval` (see *progression* below). Gem IDs come from your local
   PoB2 install's `Data/Gems.lua`.
 - **Inventory** — one entry per slot with `additional_text` (the item's base
   and explicit mods), `level_interval`, and slot position.
+
+The default .build target uses the largest passive tree with a uniquely
+matching named skill/item set when available, or the last populated set
+for each independently. Passive checkpoint indices are not used to infer
+skill/equipment phases. To export exactly the selections active in a saved
+PoB file, use `guide2pob-buildfile --prefer active`. A .build is a target
+snapshot with approximate level intervals, not a lossless copy of every
+PoB route or equipment variant.
 
 **Progression / per-gem level intervals.** Each gem's start level is
 `max(tier_level, variant_level)`:

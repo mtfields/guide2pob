@@ -674,7 +674,7 @@ def convert(planner, profile, variant_idx=None, pob=None,
         jewels = {str(k): v for k, v in jewels.items() if str(k) in set1 + set2}
     item_xmls, itemset, jewel_sockets_xml, _ = _itemset_xml_maxroll(
         e_var, items_dict, pob, set_id=1, start_item_id=1,
-        jewels_dict=jewels, title=title, tree_nodes=set1)
+        jewels_dict=jewels, title=title, tree_nodes=list(dict.fromkeys(set1 + set2)))
     skillset = _skillset_xml_maxroll(s_step, pob, set_id=1, title=title)
     spec = _spec_xml_maxroll(
         history, info, tree_version, jewel_sockets_xml, title=title,
