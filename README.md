@@ -81,6 +81,17 @@ for generic filenames such as `build.html`) instead of always saving as
 `build.xml`. Converting a source again can replace its generated build;
 use a separate filename for manually edited copies.
 
+### Mobalytics PoE2 guide priorities
+
+Explicit passive and ascendancy priorities are written as per-node notes,
+and gem priorities are written as per-gem notes scoped to the associated
+active skill. Current PoB2 versions display author notes in tooltips and
+allow editing with Shift+right-click. Each imported variant retains its own
+ordering. The build Notes tab also lists all priorities, including entries
+that cannot be matched to an allocated node or an imported gem. Unranked
+entries are not given invented priorities. Maxroll continues to preserve its
+allocation history and guide notes rather than inferring a separate ranking.
+
 ### Maxroll campaign progression
 
 Merged builds preserve each passive route and its cumulative allocation steps
