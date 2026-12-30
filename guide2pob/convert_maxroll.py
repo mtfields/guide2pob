@@ -9,7 +9,10 @@ import re
 import warnings
 import xml.etree.ElementTree as ET
 
-from .convert import _document, encode, _esc, _FALLBACK_UNIQUE_BASES
+from .convert import (
+    _document, encode, _esc, _FALLBACK_UNIQUE_BASES, _resolve_gem,
+    _gem_xml_identity,
+)
 from .poe2data import CLASSES, resolve_class
 from .scrape_maxroll import passive_variants, equipment_variants, skill_steps
 
@@ -178,6 +181,9 @@ def _gem_name(gem_id, pob):
     """Convert a Maxroll gem metadata path to a display name."""
     if not gem_id:
         return ''
+    reference = _resolve_gem(pob, gem_id)
+    if reference:
+        return reference.name
     # PoB data lookup: normalise path to lowercase plural form
     normalised = gem_id.lower().replace('/items/gem/', '/items/gems/')
     if pob:
@@ -549,14 +555,15 @@ def _skillset_xml_maxroll(step, pob, set_id, title=None):
     skills_xml = []
     for grp in _skill_groups_from_step(step):
         gems_xml = []
-        for g in grp['gems']:
+        for index, g in enumerate(grp['gems']):
+            reference = _resolve_gem(pob, g['id'], support=index != 0)
             name = _gem_name(g['id'], pob)
             level = g.get('level') or 20
             quality = g.get('quality') or 0
             gems_xml.append(
                 '<Gem level="%d" quality="%d" qualityId="Default" '
                 'enabled="true" enableGlobal1="true" enableGlobal2="true" '
-                'nameSpec="%s"/>' % (level, quality, _esc(name)))
+                '%s/>' % (level, quality, _gem_xml_identity(name, reference)))
         if gems_xml:
             first_name = _gem_name(grp['gems'][0]['id'], pob)
             skills_xml.append(

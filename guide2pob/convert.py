@@ -169,8 +169,28 @@ def detect_ascendancy(variant, pob):
 
 
 # -- gems -----------------------------------------------------------------
+def _resolve_gem(pob, source_id, name=None, support=None):
+    """Resolve metadata when the optional PoB data reader is available."""
+    resolver = getattr(pob, 'resolve_gem', None)
+    return resolver(source_id, name=name, support=support) if resolver else None
+
+
+def _gem_xml_identity(name, reference=None):
+    """Render the same canonical identity attributes as desktop PoB."""
+    attrs = [('nameSpec', reference.name if reference else name)]
+    if reference:
+        attrs.extend((('gemId', reference.game_id),
+                      ('skillId', reference.skill_id),
+                      ('variantId', reference.variant_id)))
+    return ' '.join('%s="%s"' % (key, _esc(value))
+                    for key, value in attrs if value is not None)
+
+
 def gem_name(slug, pob):
     """Resolve a Mobalytics gem slug to a PoB gem name."""
+    reference = _resolve_gem(pob, slug)
+    if reference:
+        return reference.name
     s = (slug or '').lower()
     if pob and s:
         gems = pob.gems
@@ -514,6 +534,7 @@ def _skillset_xml(variant, pob, set_id, title=None):
         gem_xml = []
         parent = grp['gems'][0]['slug'] if grp['gems'] else ''
         for index, g in enumerate(grp['gems']):
+            reference = _resolve_gem(pob, g['slug'], g['name'], support=index != 0)
             nm = g['name'] or gem_name(g['slug'], pob)
             note = _gem_priority_note(priorities, parent, g['slug'], index == 0)
             # XML attribute whitespace is normalized by parsers; preserve
@@ -525,8 +546,8 @@ def _skillset_xml(variant, pob, set_id, title=None):
                 note_attr = ' note="%s"' % escaped
             gem_xml.append(
                 '<Gem level="20" quality="0" qualityId="Default" enabled="true" '
-                'enableGlobal1="true" enableGlobal2="true" nameSpec="%s"%s/>'
-                % (_esc(nm), note_attr))
+                'enableGlobal1="true" enableGlobal2="true" %s%s/>'
+                % (_gem_xml_identity(nm, reference), note_attr))
         skills.append('<Skill mainActiveSkill="1" enabled="true" label="%s">\n%s\n</Skill>'
                        % (_esc(grp['label']), '\n'.join(gem_xml)))
     head = '<SkillSet id="%d"%s>' % (
