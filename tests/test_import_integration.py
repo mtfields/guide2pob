@@ -342,7 +342,8 @@ class TestImportIntegration(unittest.TestCase):
         associated.mkdir(parents=True)
         self.imports = associated / 'Imported Guides'
         with patch.dict(os.environ, {'POB2_BUILDS_PATH': ''}), \
-                patch('guide2pob.pobdata.os.path.expanduser', return_value=str(home)):
+                patch('guide2pob.pobdata.os.path.expanduser',
+                      side_effect=lambda path: str(home) if path == '~' else path):
             self.run_import(self.maxroll, self.mob)
         self.verify_saved('maxroll-campaign')
         self.verify_saved('mobalytics-campaign')
