@@ -73,8 +73,16 @@ guide2pob ~/Downloads/planner.json --xml --no-save-pob
 
 After launching the PoE2 Flatpak at least once, guide2pob detects the standard
 Builds directory under its userdata folder. An explicit `POB2_BUILDS_PATH`
-still takes precedence. Saved builds may not appear in an already-running
-PoB instance until it is restarted.
+still takes precedence as the Builds root. Saved guide XML is placed in
+its `Imported Guides` subfolder, created automatically on the first
+successful save. Previously saved builds are not moved or deleted.
+
+PoB caches its build list. To refresh without restarting, navigate into
+`Imported Guides` from the Builds root (or leave and re-enter the folder
+if it is already open). If the new folder is not visible on the first
+import, open PoB's Options from the build selection screen and click Save
+to rescan the root. Close any build being regenerated before importing it
+again, to avoid PoB overwriting the new file on save or exit.
 
 Local Mobalytics HTML/JSON inputs use the input filename (or the guide name
 for generic filenames such as `build.html`) instead of always saving as

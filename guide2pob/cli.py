@@ -113,7 +113,8 @@ def _build_parser():
     p.add_argument('--xml', action='store_true',
                    help='also write the raw build XML')
     p.add_argument('--save-pob', action='store_true', default=True,
-                   help='save build XML to Path of Building builds directory (default: on)')
+                   help='save build XML in the Imported Guides subfolder of '
+                        'the Path of Building (PoE2) builds directory (default: on)')
     p.add_argument('--no-save-pob', dest='save_pob', action='store_false',
                    help='skip saving to Path of Building builds directory')
     p.add_argument('--upload', action='store_true',
@@ -484,7 +485,11 @@ def _output(meta, slug, idx, args, out_dir, game='poe2', label=None):
     if args.print_code or (not effective_file and not effective_dir):
         print(meta['code'])
     saved_path = None
-    if getattr(args, '_pob_builds_dir', None) and args.save_pob:
+    if game == 'poe2' and getattr(args, '_pob_builds_dir', None) and args.save_pob:
+        # Keep generated builds in one stable folder. Navigating into it
+        # makes PoB rescan the directory without restarting the application.
+        import_dir = os.path.join(args._pob_builds_dir, 'Imported Guides')
+        os.makedirs(import_dir, exist_ok=True)
         lslug = _label_slug(label)
         if lslug:
             suffix = f'-{lslug}'
@@ -492,10 +497,10 @@ def _output(meta, slug, idx, args, out_dir, game='poe2', label=None):
             suffix = f'-v{idx}'
         else:
             suffix = ''
-        saved_path = os.path.join(args._pob_builds_dir, f'{slug}{suffix}.xml')
+        saved_path = os.path.join(import_dir, f'{slug}{suffix}.xml')
         _write(saved_path, meta['xml'])
         print(f'saved  {saved_path}', file=sys.stderr)
-        if game == 'poe2' and getattr(args, 'buildfile', True):
+        if getattr(args, 'buildfile', True):
             _emit_buildfile(meta['xml'], saved_path, args)
     if args.upload or args.open:
         if args.open and saved_path and getattr(args, '_pob_exe', None):
