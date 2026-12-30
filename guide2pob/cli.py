@@ -139,13 +139,15 @@ def _build_parser():
                    help='Path of Building install directory')
     p.add_argument('--no-pob', action='store_true',
                    help='ignore any Path of Building install')
-    p.add_argument('--no-buildfile', dest='buildfile', action='store_false',
-                   default=True,
-                   help='do not also emit a PoE2 in-game .build file when '
-                        'saving to the Path of Building Builds directory')
+    buildfile = p.add_mutually_exclusive_group()
+    buildfile.add_argument('--buildfile', action='store_true', default=False,
+                           help='also emit a PoE2 in-game .build file when '
+                                'saving to the Path of Building Builds directory (opt-in)')
+    buildfile.add_argument('--no-buildfile', dest='buildfile', action='store_false',
+                           help='skip in-game .build generation (default; retained for compatibility)')
     p.add_argument('--buildfile-dir', metavar='DIR',
-                   help="destination for the .build file (default: PoE2's "
-                        'BuildPlanner directory)')
+                   help="destination for an opted-in .build export (default: PoE2's "
+                        'BuildPlanner directory; requires --buildfile to export)')
     p.add_argument('--version', action='version',
                    version=f'guide2pob {__version__}')
     return p
@@ -500,7 +502,7 @@ def _output(meta, slug, idx, args, out_dir, game='poe2', label=None):
         saved_path = os.path.join(import_dir, f'{slug}{suffix}.xml')
         _write(saved_path, meta['xml'])
         print(f'saved  {saved_path}', file=sys.stderr)
-        if getattr(args, 'buildfile', True):
+        if getattr(args, 'buildfile', False):
             _emit_buildfile(meta['xml'], saved_path, args)
     if args.upload or args.open:
         if args.open and saved_path and getattr(args, '_pob_exe', None):

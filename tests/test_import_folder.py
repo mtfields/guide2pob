@@ -19,7 +19,7 @@ class TestImportedGuidesFolder(unittest.TestCase):
         self.builds.mkdir()
         self.import_dir = self.builds / 'Imported Guides'
         self.args = _build_parser().parse_args([
-            'guide.html', '-o', str(self.root / 'output.txt'), '--no-buildfile'])
+            'guide.html', '-o', str(self.root / 'output.txt')])
         self.args._pob_builds_dir = str(self.builds)
         self.meta = {'code': 'import-code', 'xml': '<PathOfBuilding2/>'}
 
@@ -30,7 +30,9 @@ class TestImportedGuidesFolder(unittest.TestCase):
 
     def test_creates_folder_and_saves_build(self):
         self.assertFalse(self.import_dir.exists())
-        self.save()
+        with patch('guide2pob.cli._emit_buildfile') as emit:
+            self.save()
+        emit.assert_not_called()
         self.assertEqual((self.import_dir / 'guide.xml').read_text(encoding='utf-8'),
                          self.meta['xml'])
 
@@ -54,12 +56,18 @@ class TestImportedGuidesFolder(unittest.TestCase):
 
     def test_no_save_pob_does_not_create_folder(self):
         self.args.save_pob = False
-        self.save()
+        self.args.buildfile = True
+        with patch('guide2pob.cli._emit_buildfile') as emit:
+            self.save()
+        emit.assert_not_called()
         self.assertFalse(self.import_dir.exists())
         self.assertTrue((self.root / 'output.txt').is_file())
 
     def test_poe1_does_not_use_poe2_builds_folder(self):
-        self.save(game='poe1')
+        self.args.buildfile = True
+        with patch('guide2pob.cli._emit_buildfile') as emit:
+            self.save(game='poe1')
+        emit.assert_not_called()
         self.assertFalse(self.import_dir.exists())
 
     def test_in_game_export_receives_saved_path(self):

@@ -489,15 +489,34 @@ class TestCliEmitBuildfile(unittest.TestCase):
 
 
 class TestCliFlags(unittest.TestCase):
-    def test_buildfile_default_on(self):
+    def test_buildfile_default_off(self):
         from guide2pob.cli import _build_parser
         args = _build_parser().parse_args(['http://x'])
+        self.assertFalse(args.buildfile)
+
+    def test_buildfile_opt_in(self):
+        from guide2pob.cli import _build_parser
+        args = _build_parser().parse_args(['--buildfile', 'http://x'])
         self.assertTrue(args.buildfile)
 
     def test_no_buildfile_flag(self):
         from guide2pob.cli import _build_parser
         args = _build_parser().parse_args(['--no-buildfile', 'http://x'])
         self.assertFalse(args.buildfile)
+
+    def test_buildfile_dir_does_not_enable_export(self):
+        from guide2pob.cli import _build_parser
+        args = _build_parser().parse_args(['--buildfile-dir', 'custom', 'http://x'])
+        self.assertFalse(args.buildfile)
+        self.assertEqual(args.buildfile_dir, 'custom')
+
+    def test_conflicting_buildfile_flags_rejected(self):
+        import contextlib
+        import io
+        from guide2pob.cli import _build_parser
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+            _build_parser().parse_args(['--buildfile', '--no-buildfile', 'http://x'])
+        self.assertEqual(exc.exception.code, 2)
 
 
 if __name__ == '__main__':

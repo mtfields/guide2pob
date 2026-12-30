@@ -222,7 +222,7 @@ class TestImportIntegration(unittest.TestCase):
         return json.loads((self.planner_dir / (slug + '.build')).read_text(encoding='utf-8'))
 
     def test_maxroll_full_import_and_in_game_export(self):
-        self.run_import(self.maxroll)
+        self.run_import(self.maxroll, flags=('--buildfile',))
         root = self.verify_saved('maxroll-campaign')
         specs = root.findall('./Tree/Spec')
         self.assertEqual([s.get('nodes') for s in specs], [
@@ -246,7 +246,7 @@ class TestImportIntegration(unittest.TestCase):
         self.assertIn('BodyArmour', {i['inventory_id'] for i in doc['inventory_slots']})
 
     def test_mobalytics_full_import_and_in_game_export(self):
-        self.run_import(self.mob)
+        self.run_import(self.mob, flags=('--buildfile',))
         root = self.verify_saved('mobalytics-campaign')
         specs = root.findall('./Tree/Spec')
         self.assertEqual([s.get('title') for s in specs], ['Act 1', 'Act 3'])
@@ -277,15 +277,27 @@ class TestImportIntegration(unittest.TestCase):
         self.assertEqual(doc['skills'][1]['support_skills'][0]['additional_text'], 'Support priority 1')
 
     def test_mixed_local_batch_and_offline_defaults(self):
-        self.run_import(self.maxroll, self.mob)
+        with patch('guide2pob.cli._node_id_map') as node_map:
+            self.run_import(self.maxroll, self.mob)
+        node_map.assert_not_called()
         for slug in ('maxroll-campaign', 'mobalytics-campaign'):
             self.verify_saved(slug)
-            self.read_buildfile(slug)
+        self.assertFalse(self.planner_dir.exists())
         self.assertEqual({p.name for p in self.imports.glob('*.xml')},
                          {'maxroll-campaign.xml', 'mobalytics-campaign.xml'})
 
+    def test_default_reimport_preserves_existing_buildfile(self):
+        self.run_import(self.maxroll, flags=('--buildfile',))
+        buildfile = self.planner_dir / 'maxroll-campaign.build'
+        original = buildfile.read_bytes()
+        with patch('guide2pob.cli._node_id_map') as node_map:
+            self.run_import(self.maxroll)
+        node_map.assert_not_called()
+        self.assertEqual(buildfile.read_bytes(), original)
+        self.verify_saved('maxroll-campaign')
+
     def test_reimport_updates_only_generated_build(self):
-        self.run_import(self.maxroll, self.mob)
+        self.run_import(self.maxroll, self.mob, flags=('--buildfile',))
         unrelated = self.builds / 'unrelated.xml'
         unrelated.write_text('Manual build', encoding='utf-8')
         original = (self.imports / 'maxroll-campaign.xml').read_bytes()
@@ -295,7 +307,7 @@ class TestImportIntegration(unittest.TestCase):
         planner['passives']['variants'][0]['history'][-1]['add'].append(600)
         self.write_json(self.maxroll, planner)
         other = (self.imports / 'mobalytics-campaign.xml').read_bytes()
-        self.run_import(self.maxroll)
+        self.run_import(self.maxroll, flags=('--buildfile',))
         root = self.verify_saved('maxroll-campaign')
         self.assertIn('Updated synthetic guide', root.findtext('Notes'))
         self.assertIn('600', root.findall('./Tree/Spec')[2].get('nodes').split(','))
@@ -320,7 +332,7 @@ class TestImportIntegration(unittest.TestCase):
         self.assertEqual(len(list(self.imports.glob('*.xml'))), 2)
 
     def test_output_opt_outs(self):
-        self.run_import(self.maxroll, self.mob, flags=('--no-save-pob',))
+        self.run_import(self.maxroll, self.mob, flags=('--buildfile', '--no-save-pob'))
         self.assertFalse(self.imports.exists())
         self.assertFalse(self.planner_dir.exists())
         self.assertTrue((self.out / 'maxroll-campaign.txt').is_file())
@@ -344,7 +356,7 @@ class TestImportIntegration(unittest.TestCase):
         requests = Mock()
         requests.get.return_value.text = mobalytics_html(campaign_document())
         with patch.dict(sys.modules, {'curl_cffi': SimpleNamespace(requests=requests)}):
-            self.run_import(MAXROLL_URL, MOBALYTICS_URL, offline=False)
+            self.run_import(MAXROLL_URL, MOBALYTICS_URL, flags=('--buildfile',), offline=False)
         self.assertEqual(self.urlopen.call_count, 3)
         requests.get.assert_called_once_with(MOBALYTICS_URL, impersonate='chrome', timeout=30)
         requests.get.return_value.raise_for_status.assert_called_once_with()
