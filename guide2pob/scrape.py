@@ -31,7 +31,7 @@ def _fetch_compatible(url, timeout):
     except ImportError as e:
         raise ScrapeError(
             f"HTTP 403 fetching {url}; install the optional Mobalytics HTTP "
-            "support with python -m pip install 'guide2pob[mobalytics]', "
+            "support with python -m pip install curl_cffi, "
             "or save the public guide HTML in your browser and import it locally"
         ) from e
     try:

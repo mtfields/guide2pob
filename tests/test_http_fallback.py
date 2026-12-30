@@ -46,7 +46,7 @@ class TestHttpFallback(unittest.TestCase):
         with patch('guide2pob.scrape.urllib.request.urlopen',
                    side_effect=http_error(403)), patch.dict(
                        'sys.modules', {'curl_cffi': None}):
-            with self.assertRaisesRegex(ScrapeError, r'guide2pob\[mobalytics\]'):
+            with self.assertRaisesRegex(ScrapeError, 'python -m pip install curl_cffi'):
                 fetch_html(URL)
 
     def test_other_failures_do_not_retry(self):
