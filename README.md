@@ -125,10 +125,22 @@ PoE2 patch 0.5 added a native Build Planner that reads `.build` JSON files
 from `Documents/My Games/Path of Exile 2/BuildPlanner/`. Format
 spec: https://www.pathofexile.com/developer/docs/game
 
-**By default, every PoE2 import also writes a matching `.build`** into your
-BuildPlanner directory (named the same as the saved PoB build), so the build
-shows up in-game with no extra step. Disable with `--no-buildfile`, or change
-the destination with `--buildfile-dir`.
+**In-game Build Planner export is opt-in.** Normal imports write the PoB
+import code and save the build XML to the detected PoB Builds directory,
+without fetching the GGG passive-tree export or writing a `.build` file.
+
+Use `--buildfile` to additionally generate a matching `.build` in your
+BuildPlanner directory (named the same as the saved PoB build):
+
+```sh
+guide2pob <url> --buildfile
+guide2pob <url> --buildfile --buildfile-dir /path/to/BuildPlanner
+```
+
+Automatic in-game export still requires saving a PoE2 build to the PoB
+Builds directory. `--buildfile-dir` only chooses the destination; it does
+not enable export by itself. Existing scripts using `--no-buildfile` remain
+valid. Previously generated files are left untouched.
 
 The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
 
@@ -313,7 +325,7 @@ The CLI integration suite uses synthetic Maxroll/Mobalytics documents and a
 minimal temporary PoB installation plus a cached passive-tree export. It
 checks local imports, mocked provider HTTP, progression, priority annotations,
 weapon-set modes, generated XML/import codes and `.build` files, reimports,
-batch failures, and opt-out behavior without contacting live services.
+batch failures, and opt-in/opt-out behavior without contacting live services.
 
 Run it on its own with:
 
