@@ -180,7 +180,7 @@ def minimize_maxroll(guide_html, planner_html):
                                         ensure_ascii=True, separators=(',', ':'))
     # Retain the exact captured planner reference (the guide scraper searches
     # for this literal URL substring); omit the rest of the guide article.
-    minimal_guide = '<!doctype html>\n<!--' + match.group(0) + '-->\n'
+    minimal_guide = '<!doctype html>\n<!-- ' + match.group(0) + ' -->\n'
     minimal_planner = _state_html(MAXROLL_MARKER, _at_original_path(path, minimal_profile))
     return planner_url, minimal_guide, minimal_planner
 
