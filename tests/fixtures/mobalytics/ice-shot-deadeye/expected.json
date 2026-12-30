@@ -1,0 +1,2863 @@
+{
+  "ascendancy": "Deadeye",
+  "buildfile": {
+    "ascendancy": "Ranger1",
+    "description": "https://mobalytics.gg/poe-2/builds/ice-shot-deadeye-leveling-guide",
+    "inventory_slots": [
+      {
+        "additional_text": "Artillery Bow\n1. 5% increased Attack Speed\n2. 85% increased Physical Damage",
+        "inventory_id": "Weapon1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Primed Quiver\n1. Adds 11 to 18 Cold damage to Attacks\n2. +1 to Level of all Projectile Skills\n3. 26% increased Damage with Bow Skills",
+        "inventory_id": "Offhand1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Felt Cap\n1. +80 to maximum Life\n2. +21% to Fire Resistance\n3. +21% to Cold Resistance",
+        "inventory_id": "Helm",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Corsair Vest\n1. +6% to Cold Resistance\n2. +147 to Evasion Rating\n3. 68% increased Evasion Rating",
+        "inventory_id": "BodyArmour",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Bound Bracers\n1. Adds 1 to 3 Physical Damage to Attacks\n2. 5% increased Attack Speed\n3. Adds 1 to 2 Cold damage to Attacks",
+        "inventory_id": "Gloves",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Embossed Boots\n1. 10% increased Movement Speed",
+        "inventory_id": "Boots",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Lapis Amulet\n1. +120 to maximum Life\n2. +5 to Strength",
+        "inventory_id": "Amulet",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Rawhide Belt\n1. +100 to maximum Life\n2. +17 to Strength",
+        "inventory_id": "Belt",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Sapphire Ring\n1. Adds 12 to 18 Fire damage to Attacks\n2. Adds 9 to 15 Cold damage to Attacks",
+        "inventory_id": "Ring",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Ruby Ring\n1. Adds 5 to 9 Physical Damage to Attacks\n2. Adds 1 to 28 Lightning damage to Attacks",
+        "inventory_id": "Ring2",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Ultimate Life Flask\n1. 20% of Recovery applied Instantly",
+        "inventory_id": "Flask1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Greater Mana Flask",
+        "inventory_id": "Flask2",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Thawing Charm",
+        "inventory_id": "Charm1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      }
+    ],
+    "name": "Fixture",
+    "passives": [
+      {
+        "id": "fixture-node-56651"
+      },
+      {
+        "id": "fixture-node-35234"
+      },
+      {
+        "id": "fixture-node-6789"
+      },
+      {
+        "id": "fixture-node-4313"
+      },
+      {
+        "additional_text": "Passive priority 1",
+        "id": "fixture-node-28992"
+      },
+      {
+        "id": "fixture-node-22795"
+      },
+      {
+        "additional_text": "Passive priority 2",
+        "id": "fixture-node-42781"
+      },
+      {
+        "id": "fixture-node-55429"
+      },
+      {
+        "id": "fixture-node-22049"
+      },
+      {
+        "id": "fixture-node-60505"
+      },
+      {
+        "id": "fixture-node-28050"
+      },
+      {
+        "id": "fixture-node-63888"
+      },
+      {
+        "id": "fixture-node-35901"
+      },
+      {
+        "id": "fixture-node-26598"
+      },
+      {
+        "id": "fixture-node-11825"
+      },
+      {
+        "id": "fixture-node-54984"
+      },
+      {
+        "id": "fixture-node-36576"
+      },
+      {
+        "id": "fixture-node-25055"
+      },
+      {
+        "id": "fixture-node-34015"
+      },
+      {
+        "id": "fixture-node-24287"
+      },
+      {
+        "id": "fixture-node-5305"
+      },
+      {
+        "id": "fixture-node-3431"
+      },
+      {
+        "additional_text": "Passive priority 3",
+        "id": "fixture-node-43082"
+      },
+      {
+        "id": "fixture-node-48116"
+      },
+      {
+        "id": "fixture-node-2582"
+      },
+      {
+        "id": "fixture-node-27705"
+      },
+      {
+        "additional_text": "Passive priority 8",
+        "id": "fixture-node-16142"
+      },
+      {
+        "id": "fixture-node-32701"
+      },
+      {
+        "id": "fixture-node-21746"
+      },
+      {
+        "id": "fixture-node-48773"
+      },
+      {
+        "id": "fixture-node-43691"
+      },
+      {
+        "id": "fixture-node-24647"
+      },
+      {
+        "id": "fixture-node-56045"
+      },
+      {
+        "id": "fixture-node-53149"
+      },
+      {
+        "additional_text": "Passive priority 9",
+        "id": "fixture-node-32683"
+      },
+      {
+        "additional_text": "Passive priority 10",
+        "id": "fixture-node-34233"
+      },
+      {
+        "id": "fixture-node-14725"
+      },
+      {
+        "additional_text": "Passive priority 11",
+        "id": "fixture-node-49220"
+      },
+      {
+        "id": "fixture-node-40068"
+      },
+      {
+        "additional_text": "Passive priority 12",
+        "id": "fixture-node-48198"
+      },
+      {
+        "id": "fixture-node-15975"
+      },
+      {
+        "additional_text": "Passive priority 13",
+        "id": "fixture-node-62984"
+      },
+      {
+        "id": "fixture-node-21336"
+      },
+      {
+        "id": "fixture-node-13783"
+      },
+      {
+        "additional_text": "Passive priority 14",
+        "id": "fixture-node-30695"
+      },
+      {
+        "id": "fixture-node-31825"
+      },
+      {
+        "id": "fixture-node-3543"
+      },
+      {
+        "id": "fixture-node-38676"
+      },
+      {
+        "id": "fixture-node-15625"
+      },
+      {
+        "additional_text": "Passive priority 22",
+        "id": "fixture-node-22811"
+      },
+      {
+        "id": "fixture-node-27500"
+      },
+      {
+        "id": "fixture-node-19880"
+      },
+      {
+        "id": "fixture-node-11472"
+      },
+      {
+        "additional_text": "Passive priority 23",
+        "id": "fixture-node-40270"
+      },
+      {
+        "id": "fixture-node-65009"
+      },
+      {
+        "id": "fixture-node-29517"
+      },
+      {
+        "id": "fixture-node-18818"
+      },
+      {
+        "id": "fixture-node-21314"
+      },
+      {
+        "additional_text": "Passive priority 24",
+        "id": "fixture-node-50912"
+      },
+      {
+        "id": "fixture-node-144"
+      },
+      {
+        "id": "fixture-node-61246"
+      },
+      {
+        "id": "fixture-node-64213"
+      },
+      {
+        "additional_text": "Passive priority 26",
+        "id": "fixture-node-12611"
+      },
+      {
+        "id": "fixture-node-31683"
+      },
+      {
+        "id": "fixture-node-23253"
+      },
+      {
+        "id": "fixture-node-61461"
+      },
+      {
+        "additional_text": "Ascendancy priority 1",
+        "id": "fixture-node-42416"
+      },
+      {
+        "id": "fixture-node-46854"
+      },
+      {
+        "additional_text": "Ascendancy priority 2",
+        "id": "fixture-node-12033"
+      },
+      {
+        "id": "fixture-node-3987"
+      },
+      {
+        "additional_text": "Ascendancy priority 3",
+        "id": "fixture-node-30"
+      },
+      {
+        "id": "fixture-node-42794",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 6",
+        "id": "fixture-node-31433",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-26068",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-37389",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-28061",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-35878",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 7",
+        "id": "fixture-node-50884",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-52800",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-57615",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-32319",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 16",
+        "id": "fixture-node-33542",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-46782",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-53698",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 17",
+        "id": "fixture-node-20916",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-56847",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-28835",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 18",
+        "id": "fixture-node-28044",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 19",
+        "id": "fixture-node-41580",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-27910",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-53938",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 20",
+        "id": "fixture-node-36931",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-43877",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-51522",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 25",
+        "id": "fixture-node-56493",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-24786",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-30657",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-59064",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-28258",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-13624",
+        "weapon_set": 2
+      },
+      {
+        "additional_text": "Passive priority 4",
+        "id": "fixture-node-63830",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-44841",
+        "weapon_set": 2
+      },
+      {
+        "additional_text": "Passive priority 5",
+        "id": "fixture-node-44756",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-44932",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-50701",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-50277",
+        "weapon_set": 2
+      },
+      {
+        "additional_text": "Passive priority 15",
+        "id": "fixture-node-32301",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-26432",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-12890",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-42118",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-2408",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-35534",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-44280",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-21279",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-49485",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-12174",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-18864",
+        "weapon_set": 2
+      },
+      {
+        "additional_text": "Passive priority 21",
+        "id": "fixture-node-2745",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-45390",
+        "weapon_set": 2
+      }
+    ],
+    "skills": [
+      {
+        "id": "fixture-gem-3674a588b631cb92",
+        "level_interval": [
+          12,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 4",
+            "id": "fixture-gem-ee6241419af0e1a8",
+            "level_interval": [
+              39,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-b43dbf1ba80f5b96",
+            "level_interval": [
+              27,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-de02f61a79591162",
+            "level_interval": [
+              52,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-8d0c7ac992af2f49",
+            "level_interval": [
+              52,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-05ec7ecbd2c50a1f",
+        "level_interval": [
+          12,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-e8410fc231fc955e",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 4",
+            "id": "fixture-gem-6337d54fae0c56e4",
+            "level_interval": [
+              52,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-b43dbf1ba80f5b96",
+            "level_interval": [
+              27,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-d913ccdf2d0a9c8e",
+            "level_interval": [
+              39,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-b2c6eb9bdb43fcbe",
+        "level_interval": [
+          27,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-0698a513a7ece665",
+            "level_interval": [
+              52,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-c61fe717f67be85d",
+            "level_interval": [
+              52,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-300389f7e2244f15",
+            "level_interval": [
+              39,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-0e440cf8cccdb40b",
+        "level_interval": [
+          12,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-940b7bd0568c196f",
+            "level_interval": [
+              12,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-b43dbf1ba80f5b96",
+            "level_interval": [
+              27,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-d913ccdf2d0a9c8e",
+            "level_interval": [
+              39,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-0b88f58ef3bc5bf9",
+        "level_interval": [
+          12,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-602c5158b7411341",
+            "level_interval": [
+              27,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-1d82e11d4f6c807d",
+            "level_interval": [
+              52,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-d3a67fe8fb8e0b3e",
+        "level_interval": [
+          39,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-1b063b589835b6e3",
+            "level_interval": [
+              52,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-b43dbf1ba80f5b96",
+            "level_interval": [
+              27,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-940b7bd0568c196f",
+            "level_interval": [
+              12,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-c64d1de11bba35c5",
+        "level_interval": [
+          39,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-a45cd8e6950f5e38",
+            "level_interval": [
+              52,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-2d963c1df1fe88b2",
+            "level_interval": [
+              39,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-6dda4d17275a4a4a",
+        "level_interval": [
+          52,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-ab016c6bc3526c15",
+            "level_interval": [
+              52,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-199aeea521a8fab9",
+        "level_interval": [
+          52,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-c61fe717f67be85d",
+            "level_interval": [
+              52,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-a07268a4e4e0a5ff",
+            "level_interval": [
+              52,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-ee6241419af0e1a8",
+            "level_interval": [
+              39,
+              100
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "class": "Ranger",
+  "item_sets": [
+    {
+      "slots": {
+        "Amulet": "Rarity: RARE\nLapis Amulet\nLapis Amulet\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Strength",
+        "Belt": "Rarity: RARE\nRawhide Belt\nRawhide Belt\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Strength",
+        "Body Armour": "Rarity: RARE\nLeather Vest\nLeather Vest\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+6% to Fire Resistance\n+6% to Cold Resistance",
+        "Boots": "Rarity: RARE\nEmbossed Boots\nEmbossed Boots\n--------\nItem Level: 82\n--------\nImplicits: 0\n10% increased Movement Speed",
+        "Charm 1": "Rarity: RARE\nSapphire Charm\nSapphire Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: RARE\nGreater Life Flask\nGreater Life Flask\n--------\nItem Level: 82\n--------\nImplicits: 0\n20% of Recovery applied Instantly",
+        "Flask 2": "Rarity: RARE\nGreater Mana Flask\nGreater Mana Flask\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Gloves": "Rarity: RARE\nBound Bracers\nBound Bracers\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\n5% increased Attack Speed\nAdds 1 to 2 Cold damage to Attacks",
+        "Helmet": "Rarity: RARE\nFelt Cap\nFelt Cap\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Dexterity",
+        "Ring 1": "Rarity: RARE\nIron Ring\nIron Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Fire damage to Attacks\nAdds 1 to 2 Cold damage to Attacks",
+        "Ring 2": "Rarity: RARE\nIron Ring\nIron Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\nAdds 1 to 4 Lightning damage to Attacks",
+        "Weapon 1": "Rarity: RARE\nWarden Bow\nWarden Bow\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 4 Lightning Damage\n5% increased Attack Speed\n40% increased Physical Damage",
+        "Weapon 1 Swap": "Rarity: RARE\nChangeling Talisman\nChangeling Talisman\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Weapon 2": "Rarity: RARE\nBroadhead Quiver\nBroadhead Quiver\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\n+1 to Level of all Projectile Skills"
+      },
+      "title": "1-14/act 1"
+    },
+    {
+      "slots": {
+        "Amulet": "Rarity: RARE\nLapis Amulet\nLapis Amulet\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Strength",
+        "Belt": "Rarity: RARE\nRawhide Belt\nRawhide Belt\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Strength",
+        "Body Armour": "Rarity: RARE\nLeather Vest\nLeather Vest\n--------\nItem Level: 82\n--------\nImplicits: 0\n+100 to maximum Life\n43% increased Evasion Rating",
+        "Boots": "Rarity: RARE\nEmbossed Boots\nEmbossed Boots\n--------\nItem Level: 82\n--------\nImplicits: 0\n10% increased Movement Speed",
+        "Charm 1": "Rarity: RARE\nThawing Charm\nThawing Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: RARE\nGiant Life Flask\nGiant Life Flask\n--------\nItem Level: 82\n--------\nImplicits: 0\n20% of Recovery applied Instantly",
+        "Flask 2": "Rarity: RARE\nGreater Mana Flask\nGreater Mana Flask\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Gloves": "Rarity: RARE\nBound Bracers\nBound Bracers\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\n5% increased Attack Speed\nAdds 1 to 2 Cold damage to Attacks",
+        "Helmet": "Rarity: RARE\nFelt Cap\nFelt Cap\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Dexterity",
+        "Ring 1": "Rarity: RARE\nIron Ring\nIron Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Fire damage to Attacks\nAdds 1 to 2 Cold damage to Attacks",
+        "Ring 2": "Rarity: RARE\nIron Ring\nIron Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\nAdds 1 to 4 Lightning damage to Attacks",
+        "Weapon 1": "Rarity: RARE\nRecurve Bow\nRecurve Bow\n--------\nItem Level: 82\nSockets: S S\nRune: Lesser Storm Rune\nRune: Lesser Glacial Rune\n--------\nImplicits: 0\nAdds 1 to 4 Lightning Damage\n5% increased Attack Speed\n40% increased Physical Damage",
+        "Weapon 1 Swap": "Rarity: RARE\nChangeling Talisman\nChangeling Talisman\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Weapon 2": "Rarity: RARE\nBroadhead Quiver\nBroadhead Quiver\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\n+1 to Level of all Projectile Skills"
+      },
+      "title": "15-21/act 2"
+    },
+    {
+      "slots": {
+        "Amulet": "Rarity: RARE\nLapis Amulet\nLapis Amulet\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Strength",
+        "Belt": "Rarity: RARE\nRawhide Belt\nRawhide Belt\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Strength",
+        "Body Armour": "Rarity: RARE\nLeather Vest\nLeather Vest\n--------\nItem Level: 82\n--------\nImplicits: 0\n+100 to maximum Life\n56% increased Evasion Rating",
+        "Boots": "Rarity: RARE\nEmbossed Boots\nEmbossed Boots\n--------\nItem Level: 82\n--------\nImplicits: 0\n10% increased Movement Speed",
+        "Charm 1": "Rarity: RARE\nThawing Charm\nThawing Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: RARE\nGiant Life Flask\nGiant Life Flask\n--------\nItem Level: 82\n--------\nImplicits: 0\n20% of Recovery applied Instantly",
+        "Flask 2": "Rarity: RARE\nGreater Mana Flask\nGreater Mana Flask\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Gloves": "Rarity: RARE\nBound Bracers\nBound Bracers\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\n5% increased Attack Speed\nAdds 1 to 2 Cold damage to Attacks",
+        "Helmet": "Rarity: RARE\nFelt Cap\nFelt Cap\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Dexterity",
+        "Ring 1": "Rarity: RARE\nRuby Ring\nRuby Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\n+16% to Cold Resistance\nAdds 6 to 10 Fire damage to Attacks\nAdds 5 to 9 Cold damage to Attacks",
+        "Ring 2": "Rarity: RARE\nTopaz Ring\nTopaz Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\n+6% to Cold Resistance\nAdds 2 to 5 Physical Damage to Attacks\nAdds 1 to 16 Lightning damage to Attacks",
+        "Weapon 1": "Rarity: RARE\nRecurve Bow\nRecurve Bow\n--------\nItem Level: 82\nSockets: S S\nRune: Lesser Storm Rune\nRune: Lesser Glacial Rune\n--------\nImplicits: 0\nAdds 1 to 4 Lightning Damage\n5% increased Attack Speed\n40% increased Physical Damage",
+        "Weapon 2": "Rarity: RARE\nBroadhead Quiver\nBroadhead Quiver\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\n+1 to Level of all Projectile Skills"
+      },
+      "title": "lvl 22-30"
+    },
+    {
+      "slots": {
+        "Amulet": "Rarity: RARE\nLapis Amulet\nLapis Amulet\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Strength",
+        "Belt": "Rarity: RARE\nRawhide Belt\nRawhide Belt\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10 to maximum Life\n+5 to Strength",
+        "Body Armour": "Rarity: RARE\nCorsair Vest\nCorsair Vest\n--------\nItem Level: 82\n--------\nImplicits: 0\n+26% to Lightning Resistance\n+117 to Evasion Rating\n56% increased Evasion Rating",
+        "Boots": "Rarity: RARE\nEmbossed Boots\nEmbossed Boots\n--------\nItem Level: 82\n--------\nImplicits: 0\n10% increased Movement Speed",
+        "Charm 1": "Rarity: RARE\nThawing Charm\nThawing Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: RARE\nGargantuan Life Flask\nGargantuan Life Flask\n--------\nItem Level: 82\n--------\nImplicits: 0\n20% of Recovery applied Instantly",
+        "Flask 2": "Rarity: RARE\nGreater Mana Flask\nGreater Mana Flask\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Gloves": "Rarity: RARE\nBound Bracers\nBound Bracers\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\n5% increased Attack Speed\nAdds 1 to 2 Cold damage to Attacks",
+        "Helmet": "Rarity: RARE\nWoven Cap\nWoven Cap\n--------\nItem Level: 82\n--------\nImplicits: 0\n+80 to maximum Life\n+21% to Fire Resistance\n+21% to Cold Resistance",
+        "Ring 1": "Rarity: RARE\nTopaz Ring\nTopaz Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 6 to 10 Fire damage to Attacks\nAdds 5 to 9 Cold damage to Attacks",
+        "Ring 2": "Rarity: RARE\nSapphire Ring\nSapphire Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 2 to 5 Physical Damage to Attacks\nAdds 1 to 16 Lightning damage to Attacks",
+        "Weapon 1": "Rarity: RARE\nCultist Bow\nCultist Bow\n--------\nItem Level: 82\nSockets: S S\nRune: Iron Rune\nRune: Iron Rune\n--------\nImplicits: 0\n5% increased Attack Speed\nAdds 11 to 17 Cold Damage\n50% increased Physical Damage",
+        "Weapon 2": "Rarity: RARE\nBroadhead Quiver\nBroadhead Quiver\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\n+1 to Level of all Projectile Skills"
+      },
+      "title": "lvl 31-41"
+    },
+    {
+      "slots": {
+        "Amulet": "Rarity: RARE\nLapis Amulet\nLapis Amulet\n--------\nItem Level: 82\n--------\nImplicits: 0\n+80 to maximum Life\n+13 to Strength",
+        "Belt": "Rarity: RARE\nRawhide Belt\nRawhide Belt\n--------\nItem Level: 82\n--------\nImplicits: 0\n+100 to maximum Life\n+13 to Strength",
+        "Body Armour": "Rarity: RARE\nCorsair Vest\nCorsair Vest\n--------\nItem Level: 82\n--------\nImplicits: 0\n+21% to Lightning Resistance\n+117 to Evasion Rating\n56% increased Evasion Rating",
+        "Boots": "Rarity: RARE\nEmbossed Boots\nEmbossed Boots\n--------\nItem Level: 82\n--------\nImplicits: 0\n10% increased Movement Speed",
+        "Charm 1": "Rarity: RARE\nThawing Charm\nThawing Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: RARE\nGargantuan Life Flask\nGargantuan Life Flask\n--------\nItem Level: 82\n--------\nImplicits: 0\n20% of Recovery applied Instantly",
+        "Flask 2": "Rarity: RARE\nGreater Mana Flask\nGreater Mana Flask\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Gloves": "Rarity: RARE\nBound Bracers\nBound Bracers\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\n5% increased Attack Speed\nAdds 1 to 2 Cold damage to Attacks",
+        "Helmet": "Rarity: RARE\nFelt Cap\nFelt Cap\n--------\nItem Level: 82\n--------\nImplicits: 0\n+80 to maximum Life\n+6% to Fire Resistance\n+6% to Cold Resistance",
+        "Ring 1": "Rarity: RARE\nSapphire Ring\nSapphire Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 12 to 18 Fire damage to Attacks\nAdds 9 to 15 Cold damage to Attacks",
+        "Ring 2": "Rarity: RARE\nTopaz Ring\nTopaz Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 5 to 9 Physical Damage to Attacks\nAdds 1 to 28 Lightning damage to Attacks",
+        "Weapon 1": "Rarity: RARE\nArtillery Bow\nArtillery Bow\n--------\nItem Level: 82\nSockets: S S\nRune: Iron Rune\nRune: Iron Rune\n--------\nImplicits: 0\n5% increased Attack Speed\n85% increased Physical Damage",
+        "Weapon 2": "Rarity: RARE\nPrimed Quiver\nPrimed Quiver\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 9 to 15 Cold damage to Attacks\n+1 to Level of all Projectile Skills\n31% increased Damage with Bow Skills"
+      },
+      "title": "lvl 42-59"
+    },
+    {
+      "slots": {
+        "Amulet": "Rarity: RARE\nLapis Amulet\nLapis Amulet\n--------\nItem Level: 82\n--------\nImplicits: 0\n+120 to maximum Life\n+5 to Strength",
+        "Belt": "Rarity: RARE\nRawhide Belt\nRawhide Belt\n--------\nItem Level: 82\n--------\nImplicits: 0\n+100 to maximum Life\n+17 to Strength",
+        "Body Armour": "Rarity: RARE\nCorsair Vest\nCorsair Vest\n--------\nItem Level: 82\n--------\nImplicits: 0\n+6% to Cold Resistance\n+147 to Evasion Rating\n68% increased Evasion Rating",
+        "Boots": "Rarity: RARE\nEmbossed Boots\nEmbossed Boots\n--------\nItem Level: 82\n--------\nImplicits: 0\n10% increased Movement Speed",
+        "Charm 1": "Rarity: RARE\nThawing Charm\nThawing Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: RARE\nUltimate Life Flask\nUltimate Life Flask\n--------\nItem Level: 82\n--------\nImplicits: 0\n20% of Recovery applied Instantly",
+        "Flask 2": "Rarity: RARE\nGreater Mana Flask\nGreater Mana Flask\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Gloves": "Rarity: RARE\nBound Bracers\nBound Bracers\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 3 Physical Damage to Attacks\n5% increased Attack Speed\nAdds 1 to 2 Cold damage to Attacks",
+        "Helmet": "Rarity: RARE\nFelt Cap\nFelt Cap\n--------\nItem Level: 82\n--------\nImplicits: 0\n+80 to maximum Life\n+21% to Fire Resistance\n+21% to Cold Resistance",
+        "Ring 1": "Rarity: RARE\nSapphire Ring\nSapphire Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 12 to 18 Fire damage to Attacks\nAdds 9 to 15 Cold damage to Attacks",
+        "Ring 2": "Rarity: RARE\nRuby Ring\nRuby Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 5 to 9 Physical Damage to Attacks\nAdds 1 to 28 Lightning damage to Attacks",
+        "Weapon 1": "Rarity: RARE\nArtillery Bow\nArtillery Bow\n--------\nItem Level: 82\nSockets: S S\nRune: Iron Rune\nRune: Iron Rune\n--------\nImplicits: 0\n5% increased Attack Speed\n85% increased Physical Damage",
+        "Weapon 2": "Rarity: RARE\nPrimed Quiver\nPrimed Quiver\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 11 to 18 Cold damage to Attacks\n+1 to Level of all Projectile Skills\n26% increased Damage with Bow Skills"
+      },
+      "title": "lvl 60+"
+    }
+  ],
+  "level": "90",
+  "skill_sets": [
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Arrow",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Innervate",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Arrow"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Rod",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Rod"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Frost Bomb",
+              "quality": "0"
+            }
+          ],
+          "label": "Frost Bomb"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald of Thunder",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald of Thunder"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Electrocuting Arrow",
+              "quality": "0"
+            }
+          ],
+          "label": "Electrocuting Arrow"
+        }
+      ],
+      "title": "1-14/act 1"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice Shot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice-Bite-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Ice Shot"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Snipe",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Window-Of-Opportunity-I",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Snipe"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Frost Bomb",
+              "quality": "0"
+            }
+          ],
+          "label": "Frost Bomb"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald of Ice",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald of Ice"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Barrage",
+              "quality": "0"
+            }
+          ],
+          "label": "Barrage"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Salvo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freeze",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Salvo"
+        }
+      ],
+      "title": "15-21/act 2"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice Shot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice-Bite-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Ice Shot"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Snipe",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Window-Of-Opportunity-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Snipe"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Mark",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Prolonged-Duration-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Mark"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald of Ice",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald of Ice"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Barrage",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cooldown-Recovery-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Barrage"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Salvo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freeze",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Salvo"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Frost Bomb",
+              "quality": "0"
+            }
+          ],
+          "label": "Frost Bomb"
+        }
+      ],
+      "title": "lvl 22-30"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice Shot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice-Bite-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Ice Shot"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Snipe",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Window-Of-Opportunity-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Snipe"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Mark",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Prolonged-Duration-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Eternal-Mark",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Mark"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald of Ice",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Focus",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald of Ice"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Barrage",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cooldown-Recovery-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Barrage"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice-Tipped Arrows",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Ice-Tipped Arrows"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Salvo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freeze",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Salvo"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Combat Frenzy",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lunar-Bombardment",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Combat Frenzy"
+        }
+      ],
+      "title": "lvl 31-41"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice Shot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 4",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice-Bite-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fork",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Ice Shot"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Snipe",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Window-Of-Opportunity-Ii",
+              "note": "Support priority 4",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Focus",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Snipe"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Mark",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Charged-Mark",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Prolonged-Duration-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Eternal-Mark",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Mark"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald of Ice",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Focus",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald of Ice"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Barrage",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cooldown-Recovery-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Casting-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Barrage"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice-Tipped Arrows",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Short-Fuse-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-I",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Ice-Tipped Arrows"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Combat Frenzy",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Charge-Profusion-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lunar-Bombardment",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Combat Frenzy"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Wind Dancer",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Knockback",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Wind Dancer"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tornado Shot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Prolonged-Duration-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Overabundance-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Tornado Shot"
+        }
+      ],
+      "title": "lvl 42-59"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice Shot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 4",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice-Bite-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fork",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Ice Shot"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Snipe",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Window-Of-Opportunity-Ii",
+              "note": "Support priority 4",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Focus",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Snipe"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Mark",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Charged-Mark",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Prolonged-Duration-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Eternal-Mark",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Mark"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald of Ice",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Focus",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald of Ice"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Barrage",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cooldown-Recovery-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Casting-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Barrage"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ice-Tipped Arrows",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Short-Fuse-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-I",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Ice-Tipped Arrows"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Combat Frenzy",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Charge-Profusion-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lunar-Bombardment",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Combat Frenzy"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Wind Dancer",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Knockback",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Wind Dancer"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tornado Shot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Prolonged-Duration-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Overabundance-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Tornado Shot"
+        }
+      ],
+      "title": "lvl 60+"
+    }
+  ],
+  "tree_specs": [
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": []
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {
+        "12033": "Ascendancy priority 2",
+        "28992": "Passive priority 1",
+        "42416": "Ascendancy priority 1",
+        "42781": "Passive priority 2",
+        "50884": "Passive priority 3"
+      },
+      "nodes": [
+        "4313",
+        "6789",
+        "12033",
+        "22049",
+        "22795",
+        "26068",
+        "28050",
+        "28061",
+        "28992",
+        "35234",
+        "35878",
+        "37389",
+        "41875",
+        "42416",
+        "42781",
+        "46854",
+        "46990",
+        "50884",
+        "55429",
+        "56651",
+        "60505",
+        "61461",
+        "63888"
+      ],
+      "title": "1-14/act 1",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": []
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {
+        "12033": "Ascendancy priority 2",
+        "12611": "Passive priority 4",
+        "28992": "Passive priority 1",
+        "31433": "Passive priority 5",
+        "42416": "Ascendancy priority 1",
+        "42781": "Passive priority 2",
+        "50884": "Passive priority 3"
+      },
+      "nodes": [
+        "144",
+        "4313",
+        "6789",
+        "11825",
+        "12033",
+        "12611",
+        "22049",
+        "22795",
+        "25700",
+        "26068",
+        "27500",
+        "28050",
+        "28061",
+        "28992",
+        "31433",
+        "32155",
+        "35234",
+        "35878",
+        "35901",
+        "37389",
+        "41096",
+        "41875",
+        "42416",
+        "42781",
+        "42794",
+        "46854",
+        "50884",
+        "55429",
+        "56651",
+        "60505",
+        "61246",
+        "61461",
+        "63888",
+        "64213"
+      ],
+      "title": "15-21/act 2",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": []
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {
+        "12033": "Ascendancy priority 2",
+        "12611": "Passive priority 4",
+        "28992": "Passive priority 1",
+        "31433": "Passive priority 5",
+        "41580": "Passive priority 6",
+        "42416": "Ascendancy priority 1",
+        "42781": "Passive priority 2",
+        "43082": "Passive priority 7",
+        "50884": "Passive priority 3"
+      },
+      "nodes": [
+        "144",
+        "3431",
+        "4313",
+        "5305",
+        "6789",
+        "11825",
+        "12033",
+        "12611",
+        "22049",
+        "22795",
+        "24287",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "28050",
+        "28061",
+        "28992",
+        "31433",
+        "32155",
+        "34015",
+        "35234",
+        "35878",
+        "35901",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "41875",
+        "42416",
+        "42781",
+        "42794",
+        "43082",
+        "46854",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "60505",
+        "61246",
+        "61461",
+        "63888",
+        "64213"
+      ],
+      "title": "lvl 22-30",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": []
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {
+        "12033": "Ascendancy priority 2",
+        "12611": "Passive priority 3",
+        "16142": "Passive priority 10",
+        "28044": "Passive priority 9",
+        "28992": "Passive priority 1",
+        "30695": "Passive priority 11",
+        "31433": "Passive priority 12",
+        "39050": "Passive priority 13",
+        "41580": "Passive priority 4",
+        "42416": "Ascendancy priority 1",
+        "42781": "Passive priority 2",
+        "43082": "Passive priority 5",
+        "44756": "Passive priority 7",
+        "50884": "Passive priority 8",
+        "63830": "Passive priority 6"
+      },
+      "nodes": [
+        "144",
+        "2582",
+        "3431",
+        "3543",
+        "4313",
+        "5305",
+        "6660",
+        "6789",
+        "7526",
+        "11825",
+        "12033",
+        "12611",
+        "13624",
+        "13783",
+        "16142",
+        "21495",
+        "21572",
+        "22049",
+        "22795",
+        "24287",
+        "24786",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "27705",
+        "28044",
+        "28050",
+        "28061",
+        "28258",
+        "28835",
+        "28992",
+        "30657",
+        "30695",
+        "31433",
+        "31825",
+        "32155",
+        "34015",
+        "35234",
+        "35878",
+        "35901",
+        "36576",
+        "36927",
+        "37389",
+        "39050",
+        "41096",
+        "41580",
+        "41875",
+        "42416",
+        "42781",
+        "42794",
+        "43044",
+        "43082",
+        "44756",
+        "44841",
+        "45390",
+        "46854",
+        "48116",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "56847",
+        "59064",
+        "60505",
+        "61246",
+        "61461",
+        "63830",
+        "63888",
+        "64213"
+      ],
+      "title": "lvl 31-41",
+      "weapon_sets": {
+        "1": [
+          "6660",
+          "7526",
+          "21572",
+          "26068",
+          "28061",
+          "35878",
+          "37389",
+          "39050",
+          "43044",
+          "50884"
+        ],
+        "2": [
+          "13624",
+          "24786",
+          "28258",
+          "30657",
+          "36927",
+          "44756",
+          "44841",
+          "45390",
+          "59064",
+          "63830"
+        ]
+      }
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": []
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {
+        "12033": "Ascendancy priority 2",
+        "12611": "Passive priority 3",
+        "16142": "Passive priority 9",
+        "20916": "Passive priority 15",
+        "22811": "Passive priority 17",
+        "28044": "Passive priority 18",
+        "28992": "Passive priority 1",
+        "30": "Ascendancy priority 3",
+        "30695": "Passive priority 13",
+        "31433": "Passive priority 7",
+        "32301": "Passive priority 14",
+        "32683": "Passive priority 11",
+        "36931": "Passive priority 21",
+        "40270": "Passive priority 19",
+        "41580": "Passive priority 16",
+        "42416": "Ascendancy priority 1",
+        "42781": "Passive priority 2",
+        "43082": "Passive priority 4",
+        "44756": "Passive priority 6",
+        "48198": "Passive priority 12",
+        "50884": "Passive priority 8",
+        "50912": "Passive priority 20",
+        "56493": "Passive priority 10",
+        "63830": "Passive priority 5"
+      },
+      "nodes": [
+        "30",
+        "144",
+        "2582",
+        "3170",
+        "3431",
+        "3543",
+        "3987",
+        "4313",
+        "5305",
+        "6789",
+        "11472",
+        "11825",
+        "12033",
+        "12611",
+        "13624",
+        "13783",
+        "15625",
+        "16142",
+        "18818",
+        "19880",
+        "20916",
+        "21314",
+        "21746",
+        "22049",
+        "22795",
+        "22811",
+        "24287",
+        "24647",
+        "24786",
+        "25055",
+        "26068",
+        "26598",
+        "27500",
+        "27705",
+        "27910",
+        "28044",
+        "28050",
+        "28061",
+        "28258",
+        "28835",
+        "28992",
+        "29517",
+        "30657",
+        "30695",
+        "31433",
+        "31825",
+        "32301",
+        "32683",
+        "32701",
+        "34015",
+        "35234",
+        "35878",
+        "35901",
+        "36576",
+        "36927",
+        "36931",
+        "37389",
+        "38676",
+        "40068",
+        "40270",
+        "41580",
+        "41875",
+        "42416",
+        "42781",
+        "42794",
+        "43082",
+        "43691",
+        "43877",
+        "44756",
+        "44841",
+        "44932",
+        "45390",
+        "46782",
+        "46854",
+        "48116",
+        "48198",
+        "50277",
+        "50701",
+        "50884",
+        "50912",
+        "51522",
+        "53149",
+        "53698",
+        "53938",
+        "54984",
+        "55429",
+        "56045",
+        "56493",
+        "56651",
+        "56847",
+        "59064",
+        "60505",
+        "61246",
+        "61461",
+        "63830",
+        "63888",
+        "64213",
+        "65009",
+        "65161"
+      ],
+      "title": "lvl 42-59",
+      "weapon_sets": {
+        "1": [
+          "20916",
+          "26068",
+          "27910",
+          "28061",
+          "31433",
+          "35878",
+          "36931",
+          "37389",
+          "41580",
+          "42794",
+          "46782",
+          "50884",
+          "53698",
+          "53938"
+        ],
+        "2": [
+          "13624",
+          "24786",
+          "28258",
+          "30657",
+          "32301",
+          "36927",
+          "44756",
+          "44841",
+          "44932",
+          "45390",
+          "50277",
+          "50701",
+          "59064",
+          "63830"
+        ]
+      }
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": []
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {
+        "12033": "Ascendancy priority 2",
+        "12611": "Passive priority 26",
+        "16142": "Passive priority 8",
+        "20916": "Passive priority 17",
+        "22811": "Passive priority 22",
+        "2745": "Passive priority 21",
+        "28044": "Passive priority 18",
+        "28992": "Passive priority 1",
+        "30": "Ascendancy priority 3",
+        "30695": "Passive priority 14",
+        "31433": "Passive priority 6",
+        "32301": "Passive priority 15",
+        "32683": "Passive priority 9",
+        "33542": "Passive priority 16",
+        "34233": "Passive priority 10",
+        "36931": "Passive priority 20",
+        "40270": "Passive priority 23",
+        "41580": "Passive priority 19",
+        "42416": "Ascendancy priority 1",
+        "42781": "Passive priority 2",
+        "43082": "Passive priority 3",
+        "44756": "Passive priority 5",
+        "48198": "Passive priority 12",
+        "49220": "Passive priority 11",
+        "50884": "Passive priority 7",
+        "50912": "Passive priority 24",
+        "56493": "Passive priority 25",
+        "62984": "Passive priority 13",
+        "63830": "Passive priority 4"
+      },
+      "nodes": [
+        "30",
+        "144",
+        "2408",
+        "2582",
+        "2745",
+        "3431",
+        "3543",
+        "3987",
+        "4313",
+        "5305",
+        "6789",
+        "11472",
+        "11825",
+        "12033",
+        "12174",
+        "12611",
+        "12890",
+        "13624",
+        "13783",
+        "14725",
+        "15625",
+        "15975",
+        "16142",
+        "18818",
+        "18864",
+        "19880",
+        "20916",
+        "21279",
+        "21314",
+        "21336",
+        "21746",
+        "22049",
+        "22795",
+        "22811",
+        "23253",
+        "24287",
+        "24647",
+        "24786",
+        "25055",
+        "26068",
+        "26432",
+        "26598",
+        "27500",
+        "27705",
+        "27910",
+        "28044",
+        "28050",
+        "28061",
+        "28258",
+        "28835",
+        "28992",
+        "29517",
+        "30657",
+        "30695",
+        "31433",
+        "31683",
+        "31825",
+        "32301",
+        "32319",
+        "32683",
+        "32701",
+        "33542",
+        "34015",
+        "34233",
+        "35234",
+        "35534",
+        "35878",
+        "35901",
+        "36576",
+        "36931",
+        "37389",
+        "38676",
+        "40068",
+        "40270",
+        "41580",
+        "42118",
+        "42416",
+        "42781",
+        "42794",
+        "43082",
+        "43691",
+        "43877",
+        "44280",
+        "44756",
+        "44841",
+        "44932",
+        "45390",
+        "46782",
+        "46854",
+        "48116",
+        "48198",
+        "48773",
+        "49220",
+        "49485",
+        "50277",
+        "50701",
+        "50884",
+        "50912",
+        "51522",
+        "52800",
+        "53149",
+        "53698",
+        "53938",
+        "54984",
+        "55429",
+        "56045",
+        "56493",
+        "56651",
+        "56847",
+        "57615",
+        "59064",
+        "60505",
+        "61246",
+        "61461",
+        "62984",
+        "63830",
+        "63888",
+        "64213",
+        "65009"
+      ],
+      "title": "lvl 60+",
+      "weapon_sets": {
+        "1": [
+          "20916",
+          "26068",
+          "27910",
+          "28044",
+          "28061",
+          "28835",
+          "31433",
+          "32319",
+          "33542",
+          "35878",
+          "36931",
+          "37389",
+          "41580",
+          "42794",
+          "43877",
+          "46782",
+          "50884",
+          "51522",
+          "52800",
+          "53698",
+          "53938",
+          "56493",
+          "56847",
+          "57615"
+        ],
+        "2": [
+          "2408",
+          "2745",
+          "12174",
+          "12890",
+          "13624",
+          "18864",
+          "21279",
+          "24786",
+          "26432",
+          "28258",
+          "30657",
+          "32301",
+          "35534",
+          "42118",
+          "44280",
+          "44756",
+          "44841",
+          "44932",
+          "45390",
+          "49485",
+          "50277",
+          "50701",
+          "59064",
+          "63830"
+        ]
+      }
+    }
+  ]
+}
