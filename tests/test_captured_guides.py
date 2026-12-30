@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock, patch, call
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 from scripts.prepare_fixture import (
@@ -105,12 +105,19 @@ class TestPrepareFixture(unittest.TestCase):
 class TestCaptureFromSource(unittest.TestCase):
     def test_maxroll_url_automatically_fetches_linked_planner(self):
         guide = '<a href="' + PLANNER_URL + '">Planner</a>'
+        pages = {MAXROLL_URL: guide, PLANNER_URL: maxroll_html(campaign_planner())}
+
+        def respond(req, *args, **kwargs):
+            return io.BytesIO(pages[req.full_url].encode('utf-8'))
+
+        # Patch the transport, not the fetcher: run_fixture installs its own
+        # transport mock during replay and must exercise the real fetcher.
         with tempfile.TemporaryDirectory() as tmp, \
-                patch('scripts.prepare_fixture.scrape_maxroll.fetch_html',
-                      side_effect=[guide, maxroll_html(campaign_planner())]) as fetch:
+                patch('urllib.request.urlopen', side_effect=respond) as fetch:
             dest = capture_case(Path(tmp), MAXROLL_URL)
             self.assertEqual(dest, Path(tmp) / 'maxroll' / 'synthetic-campaign')
-            self.assertEqual(fetch.call_args_list, [call(MAXROLL_URL), call(PLANNER_URL)])
+            self.assertEqual([args[0].full_url for args, _ in fetch.call_args_list],
+                             [MAXROLL_URL, PLANNER_URL])
             manifest, pages = load_fixture(dest)
             self.assertEqual(manifest['planner_url'], PLANNER_URL)
             self.assertEqual(run_fixture(manifest, pages), json.loads(
