@@ -323,3 +323,7 @@ python -m unittest tests.test_import_integration -v
 
 Run all tests with `python -m unittest discover -v`. GitHub Actions runs the
 same suite on Ubuntu and Windows across the supported Python versions.
+
+For real-provider regression captures, see [tests/fixtures/README.md](tests/fixtures/README.md).
+The capture utility and regression harness run offline and require explicit review
+of semantic expectations before adding a captured guide to CI.
