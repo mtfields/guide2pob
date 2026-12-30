@@ -207,6 +207,11 @@ class TestImportIntegration(unittest.TestCase):
         root = ET.fromstring(xml)
         self.assertEqual(root.tag, 'PathOfBuilding2')
         self.assertEqual(root.find('Build').get('ascendClassName'), 'Lich')
+        gems = root.findall('.//Gem')
+        self.assertTrue(gems)
+        for gem in gems:
+            self.assertTrue(gem.get('gemId'), gem.attrib)
+            self.assertTrue(gem.get('skillId'), gem.attrib)
         ids = [item.get('id') for item in root.findall('./Items/Item')]
         self.assertEqual(len(ids), len(set(ids)))
         for ref in root.findall('.//Slot') + root.findall('.//Socket'):

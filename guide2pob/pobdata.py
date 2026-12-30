@@ -10,6 +10,8 @@ with prettified gem-name guesses and no unique base lookup.
 import os
 import re
 import glob
+from dataclasses import dataclass
+from typing import Optional
 
 # Common install locations; override with --pob-path or POB2_PATH env var.
 _DEFAULT_PATHS = [
@@ -84,12 +86,41 @@ def _balanced(s, i):
     return i
 
 
+@dataclass(frozen=True)
+class GemReference:
+    """The identity fields written by desktop PoB's SkillsTab:Save."""
+    name: str
+    game_id: Optional[str]
+    skill_id: Optional[str]
+    variant_id: Optional[str]
+    is_support: Optional[bool]
+
+
+def _gem_id_key(value):
+    # Normalize only lookup keys, never the authoritative value we export.
+    return (value.casefold().replace('/items/gem/', '/items/gems/')
+            .removeprefix('metadata/items/gems/'))
+
+
+def _gem_name_key(value):
+    # Mobalytics uses slugified names, including hyphenated Roman tiers.
+    # Keep the tier, but ignore spacing, case and apostrophes.
+    return re.sub(r'[^a-z0-9]', '', value.casefold())
+
+
+def _add_gem_alias(index, key, reference):
+    if key:
+        index.setdefault(key, set()).add(reference)
+
+
 class PoBData:
     """Lazily-loaded view over a Path of Building (PoE2) install."""
 
     def __init__(self, install_path):
         self.path = install_path
         self._gems = None
+        self._gem_ids = None
+        self._gem_names = None
         self._uniques = None
         self._tree_text = None
         self._tree_version = None
@@ -154,25 +185,100 @@ class PoBData:
         return self._jewel_socket_nodes
 
     # -- gems ------------------------------------------------------------
+    def _load_gems(self):
+        if self._gems is not None:
+            return
+        self._gems = {}
+        self._gem_ids = {}
+        self._gem_names = {}
+        path = os.path.join(self.path, 'Data', 'Gems.lua')
+        if not os.path.isfile(path):
+            return
+        with open(path, encoding='utf-8') as source:
+            text = source.read()
+
+        # Gems.lua is a generated Lua table. Its dictionary key is PoB's
+        # internal identifier, not necessarily the game's metadata path.
+        # Some legacy aliases repeat a key; Lua retains the last entry.
+        entries = []
+        current = {}
+        for match in re.finditer(r'\["([^"]+)"\]\s*=\s*\{(.*?)\n\t\}', text, re.S):
+            key, body = match.groups()
+            fields = {}
+            for field, value in re.findall(
+                    r'\b(name|gameId|variantId|grantedEffectId|gemType)\s*=\s*"([^"]+)"', body):
+                fields.setdefault(field, value)
+            if not fields.get('name'):
+                continue
+            reference = GemReference(
+                fields['name'], fields.get('gameId'), fields.get('grantedEffectId'),
+                fields.get('variantId'),
+                fields['gemType'] == 'Support' if 'gemType' in fields else None,
+            )
+            entries.append((key, reference))
+            current[key] = reference
+
+        for key, original in entries:
+            canonical = current[key]
+            # Old metadata paths can alias the same current skill. Do not
+            # turn a stale path into a different skill if a key was reused.
+            if original != canonical and (
+                    not original.skill_id or original.skill_id != canonical.skill_id
+                    or original.variant_id != canonical.variant_id):
+                continue
+            for alias in (key, original.game_id, original.skill_id, original.variant_id):
+                if alias:
+                    _add_gem_alias(self._gem_ids, _gem_id_key(alias), canonical)
+        for reference in current.values():
+            _add_gem_alias(self._gem_names, _gem_name_key(reference.name), reference)
+
+        # Retain the existing name-only lookup interface for older callers.
+        # Only unambiguous aliases are exposed.
+        for key, references in self._gem_ids.items():
+            if len(references) == 1:
+                name = next(iter(references)).name
+                self._gems[key] = name
+                self._gems['metadata/items/gems/' + key] = name
+
     @property
     def gems(self):
         """Lowercased id/effect -> display name."""
-        if self._gems is None:
-            self._gems = {}
-            f = os.path.join(self.path, 'Data', 'Gems.lua')
-            if os.path.isfile(f):
-                t = open(f, encoding='utf-8').read()
-                for blk in re.finditer(r'\{(.*?)\n\t\}', t, re.S):
-                    b = blk.group(1)
-                    nm = re.search(r'name = "([^"]+)"', b)
-                    if not nm:
-                        continue
-                    for key in re.findall(
-                            r'(?:variantId|grantedEffectId|gameId) = "([^"]+)"', b):
-                        k = key.lower()
-                        self._gems[k] = nm.group(1)
-                        self._gems[k.replace('metadata/items/gems/', '')] = nm.group(1)
+        self._load_gems()
         return self._gems
+
+    def resolve_gem(self, source_id, name=None, support=None):
+        """Resolve an exact source identity or an unambiguous display name.
+
+        Never discard a support tier or choose arbitrarily between distinct
+        gems with the same display name. An explicit ID takes precedence
+        over display names; the caller can supply the expected gem category
+        to disambiguate names shared by active and support gems.
+        """
+        self._load_gems()
+        if source_id:
+            matches = self._gem_ids.get(_gem_id_key(source_id), set())
+            if len(matches) == 1:
+                return next(iter(matches))
+            if matches:
+                # A shared metadata ID can have multiple variants. Require
+                # an exact name match within those variants, not a guess.
+                candidates = {ref for ref in matches
+                              if name and _gem_name_key(ref.name) == _gem_name_key(name)}
+                if len(candidates) == 1:
+                    return next(iter(candidates))
+                return None
+        for candidate in (source_id, name):
+            if not candidate:
+                continue
+            matches = self._gem_names.get(_gem_name_key(candidate), set())
+            if support is not None:
+                matches = {ref for ref in matches
+                           if ref.is_support is None or ref.is_support == support}
+            if len(matches) == 1:
+                return next(iter(matches))
+            if matches:
+                return None
+        return None
 
     # -- uniques ---------------------------------------------------------
     @property
