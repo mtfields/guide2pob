@@ -154,10 +154,18 @@ def _build_parser():
 
 
 def _load_pob(args):
+    args._pob_builds_dir = None
     if args.no_pob:
         args._pob = None
         return None
     install = find_install(args.pob_path)
+    if args.save_pob:
+        args._pob_builds_dir = find_builds_dir(install=install)
+        if not args._pob_builds_dir:
+            print('warning: could not locate Path of Building (PoE2) Builds '
+                  'directory; skipping automatic save to Imported Guides '
+                  '(set POB2_BUILDS_PATH to the Builds root)',
+                  file=sys.stderr)
     if not install:
         print('note: no Path of Building (PoE2) install found - gem names '
               'will be approximate and class detection needs --ascendancy',
@@ -165,10 +173,6 @@ def _load_pob(args):
         args._pob = None
         return None
     print(f'using Path of Building data: {install}', file=sys.stderr)
-    if args.save_pob:
-        builds_dir = find_builds_dir()
-        if builds_dir:
-            args._pob_builds_dir = builds_dir
     exe = find_exe(install)
     if exe:
         args._pob_exe = exe
