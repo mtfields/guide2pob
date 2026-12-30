@@ -117,13 +117,31 @@ def _ascendancy_node_ids(variant):
 
 
 def _weapon_set_tree_nodes(variant):
-    """Weapon-set node allocations as {1: [ids], 2: [ids]} (only sets with data)."""
+    """Return weapon-specific allocations, excluding common main-tree nodes.
+
+    Mobalytics can repeat an already allocated main-tree node in its
+    weapon-set trees. PoB stores one allocation mode per node, with mode
+    zero for common nodes. Keep explicitly common nodes in mode zero.
+    """
     tree = variant.get('passiveTree') or {}
+    common = set()
+    for key in ('mainTree', 'ascendancyTree'):
+        common.update(_slug_ids((tree.get(key) or {}).get('selectedSlugs')))
     sets = {}
-    for idx, key in ((1, 'set1Tree'), (2, 'set2Tree')):
-        ids = _slug_ids((tree.get(key) or {}).get('selectedSlugs'))
+    assigned = set()
+    for idx in (1, 2, 3):
+        key = f'set{idx}Tree'
+        ids = list(dict.fromkeys(
+            nid for nid in _slug_ids((tree.get(key) or {}).get('selectedSlugs'))
+            if nid not in common))
+        conflicts = assigned.intersection(ids)
+        if conflicts:
+            raise ValueError('Passive nodes assigned to multiple weapon sets without '
+                             'a common allocation: '
+                             + ', '.join(sorted(conflicts, key=int)))
         if ids:
             sets[idx] = ids
+            assigned.update(ids)
     return sets
 
 
