@@ -23,6 +23,18 @@ class TestExtractUserNotes(unittest.TestCase):
     def test_no_notes_element(self):
         self.assertIsNone(extract_user_notes('<PathOfBuilding2/>'))
 
+    def test_spec_notes_are_not_build_notes(self):
+        tree = '<Tree><Spec><Notes><Note nodeId="1">Priority 1</Note></Notes></Spec></Tree>'
+        xml = '<PathOfBuilding2>' + tree + '<Notes>Source\n' + BLOCK + '</Notes></PathOfBuilding2>'
+        self.assertEqual(extract_user_notes(xml), BLOCK)
+        new = BLOCK.replace('level as grenades', 'updated notes')
+        result = inject_user_notes(xml, new)
+        self.assertIn(tree, result)
+        self.assertEqual(extract_user_notes(result), new)
+        without_build_notes = '<PathOfBuilding2>' + tree + '</PathOfBuilding2>'
+        self.assertIsNone(extract_user_notes(without_build_notes))
+        self.assertEqual(inject_user_notes(without_build_notes, BLOCK), without_build_notes)
+
 
 class TestInjectUserNotes(unittest.TestCase):
     def test_append_when_absent(self):

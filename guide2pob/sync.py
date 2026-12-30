@@ -34,7 +34,9 @@ URL_RE = re.compile(
     r'maxroll\.gg/poe2/[^\s<>"\']+)',
     re.IGNORECASE,
 )
-NOTES_RE = re.compile(r'<Notes>(.*?)</Notes>', re.DOTALL)
+# Build Notes are plain escaped XML text. Spec-level Notes instead contain
+# child <Note nodeId="..."> elements and must not be mistaken for build Notes.
+NOTES_RE = re.compile(r'<Notes>([^<]*)</Notes>', re.DOTALL)
 
 # A user-authored notes block wrapped in these markers is carried across syncs
 # (sync otherwise regenerates <Notes> entirely from the source guide).

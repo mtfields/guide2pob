@@ -1,6 +1,6 @@
 # guide2pob
 
-[![CI](https://github.com/maxrenke/guide2pob/actions/workflows/ci.yml/badge.svg)](https://github.com/maxrenke/guide2pob/actions/workflows/ci.yml)
+[![CI](https://github.com/mtfields/guide2pob/actions/workflows/ci.yml/badge.svg)](https://github.com/mtfields/guide2pob/actions/workflows/ci.yml)
 
 Convert [Mobalytics](https://mobalytics.gg/poe-2) and [Maxroll](https://maxroll.gg/poe2)
 Path of Exile build guides into [Path of Building](https://pathofbuilding.community/) import codes.
@@ -19,15 +19,27 @@ from it.
 - **Guide text** injected into PoB Notes so the full write-up travels with the build.
 - **Path of Building integration** (optional) - uses a local PoB2 install for accurate gem names,
   unique item base types, and the current tree version.
-- Pure Python 3.9+ standard library. No dependencies.
+- Python 3.9+ with no required runtime dependencies; optional Mobalytics HTTP support.
 
 ## Install
 
 ```sh
-git clone https://github.com/maxrenke/guide2pob
+git clone https://github.com/mtfields/guide2pob
 cd guide2pob
 pip install -e .          # provides the `guide2pob` command
 ```
+
+For Mobalytics guides that return HTTP 403, install the optional HTTP client
+in the same Python environment used to run guide2pob:
+
+```sh
+python -m pip install -e '.[mobalytics]'
+```
+
+The converter tries the standard library first and retries a 403 once with
+`curl_cffi` when installed. Other HTTP failures are reported normally.
+If retrieval is still denied, use a locally saved copy of a public guide
+instead.
 
 Or run it without installing:
 
@@ -45,14 +57,67 @@ guide2pob https://mobalytics.gg/poe-2/builds/ronarray-minion-lich
 guide2pob https://maxroll.gg/poe2/build-guides/disciple-of-varashta-plant-build-guide
 
 # Convert a specific variant/phase by index
-guide2pob <url> --variant 1 -o build.txt
+guide2pob <url> --no-merge --variant 1 -o build.txt
 
 # Convert every variant into ./out/ as separate builds
-guide2pob <url> --variant all -o out/ --xml
+guide2pob <url> --no-merge --variant all -o out/ --xml
 
-# Upload to pobb.in and print a shareable link (opens directly in PoB)
-guide2pob <url> --merge --upload
+# Upload to pobb.in and print a shareable link (opt-in)
+guide2pob <url> --upload
+
+# Import a previously exported Maxroll planner JSON
+guide2pob ~/Downloads/planner.json --xml --no-save-pob
 ```
+
+### Local builds and Linux Flatpak
+
+After launching the PoE2 Flatpak at least once, guide2pob detects the standard
+Builds directory under its userdata folder. An explicit `POB2_BUILDS_PATH`
+still takes precedence as the Builds root. Saved guide XML is placed in
+its `Imported Guides` subfolder, created automatically on the first
+successful save. Previously saved builds are not moved or deleted.
+
+PoB caches its build list. To refresh without restarting, navigate into
+`Imported Guides` from the Builds root (or leave and re-enter the folder
+if it is already open). If the new folder is not visible on the first
+import, open PoB's Options from the build selection screen and click Save
+to rescan the root. Close any build being regenerated before importing it
+again, to avoid PoB overwriting the new file on save or exit.
+
+Local Mobalytics HTML/JSON inputs use the input filename (or the guide name
+for generic filenames such as `build.html`) instead of always saving as
+`build.xml`. Converting a source again can replace its generated build;
+use a separate filename for manually edited copies.
+
+### Mobalytics PoE2 guide priorities
+
+Explicit passive and ascendancy priorities are written as per-node notes,
+and gem priorities are written as per-gem notes scoped to the associated
+active skill. Current PoB2 versions display author notes in tooltips and
+allow editing with Shift+right-click. Each imported variant retains its own
+ordering. The build Notes tab also lists all priorities, including entries
+that cannot be matched to an allocated node or an imported gem. Unranked
+entries are not given invented priorities. Maxroll continues to preserve its
+allocation history and guide notes rather than inferring a separate ranking.
+
+### Maxroll campaign progression
+
+Merged builds preserve each passive route and its cumulative allocation steps
+as separate Tree specs, while the Skills and Items tabs retain their own
+named sets. These lists need not have the same lengths. Tree step numbers
+describe the planner's allocation history, not campaign acts. Attribute and
+jewel selections use the final choices supplied by Maxroll for nodes already
+allocated in each snapshot. Verify character and gem levels in PoB.
+
+On Linux, the Rusty Path of Building 2 data directory, including the standard
+Flathub installation, is detected automatically after PoB has been launched.
+Use `--pob-path` or `POB2_PATH` to override detection. Upload/open is opt-in;
+the import code is written locally by default. For local TXT and XML output
+only, use `--xml --no-save-pob`.
+
+`--no-merge --variant N` exports the final tree for passive route N, selecting
+equipment and skills by index (or the last available set). Use merged mode
+for complete progression and independent selection.
 
 ### Generate in-game .build files
 
@@ -67,14 +132,23 @@ the destination with `--buildfile-dir`.
 
 The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
 
-- **Passives** — the full endgame tree (a superset of any single Mobalytics
-  variant), as `{ "id": ... }` objects. Node string IDs come from GGG's
+- **Passives** — the largest imported tree, including weapon-set modes,
+  per-node priority notes and attribute allocation hints as supported by
+  PoE2's Build Planner. Node string IDs come from GGG's
   [poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export).
-- **Skills** — every gem group with `support_skills`, plus a per-gem
-  `level_interval` (see *progression* below). Gem IDs come from your local
+- **Skills** — gem groups with `support_skills`, per-gem priority notes and
+  a `level_interval` (see *progression* below). Gem IDs come from your local
   PoB2 install's `Data/Gems.lua`.
 - **Inventory** — one entry per slot with `additional_text` (the item's base
   and explicit mods), `level_interval`, and slot position.
+
+The default .build target uses the largest passive tree with a uniquely
+matching named skill/item set when available, or the last populated set
+for each independently. Passive checkpoint indices are not used to infer
+skill/equipment phases. To export exactly the selections active in a saved
+PoB file, use `guide2pob-buildfile --prefer active`. A .build is a target
+snapshot with approximate level intervals, not a lossless copy of every
+PoB route or equipment variant.
 
 **Progression / per-gem level intervals.** Each gem's start level is
 `max(tier_level, variant_level)`:
@@ -171,7 +245,7 @@ Paste the resulting code into Path of Building 2:
 | `-o, --out PATH` | Output file (single) or directory (`all`). Default: ~/Downloads. |
 | `--xml` | Also write the raw build XML. |
 | `--upload` | Upload to [pobb.in](https://pobb.in) and print both a web link and a `pob2://` link. |
-| `--open` | After saving, launch Path of Building (default: on). |
+| `--open` | Open Path of Building; may upload to pobb.in (opt-in). |
 | `-p, --print-code` | Print the import code to stdout even when `-o` is set. |
 | `--info` | Print build name, variants, and class without converting. |
 | `--json` | Dump the scraped build data as JSON and exit. |
@@ -232,3 +306,25 @@ CI runs the test suite on Python 3.9-3.13 on Ubuntu and Windows.
 ## License
 
 MIT - see [LICENSE](LICENSE).
+
+### Offline import integration tests
+
+The CLI integration suite uses synthetic Maxroll/Mobalytics documents and a
+minimal temporary PoB installation plus a cached passive-tree export. It
+checks local imports, mocked provider HTTP, progression, priority annotations,
+weapon-set modes, generated XML/import codes and `.build` files, reimports,
+batch failures, and opt-out behavior without contacting live services.
+
+Run it on its own with:
+
+```sh
+python -m unittest tests.test_import_integration -v
+```
+
+Run all tests with `python -m unittest discover -v`. GitHub Actions runs the
+same suite on Ubuntu and Windows across the supported Python versions.
+
+For real-provider regression captures, see [tests/fixtures/README.md](tests/fixtures/README.md).
+The capture utility downloads guides through the normal importer or accepts saved
+HTML. Regression replay runs offline and requires explicit review of semantic
+expectations before adding a captured guide to CI.

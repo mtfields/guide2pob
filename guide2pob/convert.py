@@ -96,12 +96,18 @@ def _slug_ids(slugs):
 
 
 def _tree_nodes(variant):
-    """Return all allocated passive node IDs (main tree + ascendancy)."""
+    """Return all allocated node IDs, including weapon-set allocations.
+
+    PoB loads allocations from Spec.nodes; WeaponSet elements only mark
+    the allocation mode of nodes already in that list.
+    """
     tree = variant.get('passiveTree') or {}
     out = []
     for group in ('mainTree', 'ascendancyTree'):
         out += _slug_ids((tree.get(group) or {}).get('selectedSlugs'))
-    return out
+    for nodes in _weapon_set_tree_nodes(variant).values():
+        out.extend(nodes)
+    return list(dict.fromkeys(out))
 
 
 def _ascendancy_node_ids(variant):
@@ -111,13 +117,31 @@ def _ascendancy_node_ids(variant):
 
 
 def _weapon_set_tree_nodes(variant):
-    """Weapon-set node allocations as {1: [ids], 2: [ids]} (only sets with data)."""
+    """Return weapon-specific allocations, excluding common main-tree nodes.
+
+    Mobalytics can repeat an already allocated main-tree node in its
+    weapon-set trees. PoB stores one allocation mode per node, with mode
+    zero for common nodes. Keep explicitly common nodes in mode zero.
+    """
     tree = variant.get('passiveTree') or {}
+    common = set()
+    for key in ('mainTree', 'ascendancyTree'):
+        common.update(_slug_ids((tree.get(key) or {}).get('selectedSlugs')))
     sets = {}
-    for idx, key in ((1, 'set1Tree'), (2, 'set2Tree')):
-        ids = _slug_ids((tree.get(key) or {}).get('selectedSlugs'))
+    assigned = set()
+    for idx in (1, 2, 3):
+        key = f'set{idx}Tree'
+        ids = list(dict.fromkeys(
+            nid for nid in _slug_ids((tree.get(key) or {}).get('selectedSlugs'))
+            if nid not in common))
+        conflicts = assigned.intersection(ids)
+        if conflicts:
+            raise ValueError('Passive nodes assigned to multiple weapon sets without '
+                             'a common allocation: '
+                             + ', '.join(sorted(conflicts, key=int)))
         if ids:
             sets[idx] = ids
+            assigned.update(ids)
     return sets
 
 
@@ -325,24 +349,90 @@ def _jewels(variant):
 
 
 # -- priority list --------------------------------------------------------
-def _priority_notes(variant):
-    """Return formatted priority info for a variant: ascendancy, equipment, gems.
+def _passive_priority_groups(variant):
+    """Yield explicit priority lists, in their own source order."""
+    tree = variant.get('passiveTree') or {}
+    for key, label in (('mainTree', 'Passive'), ('ascendancyTree', 'Ascendancy'),
+                       ('set1Tree', 'Weapon set 1'), ('set2Tree', 'Weapon set 2'),
+                       ('set3Tree', 'Weapon set 3')):
+        entries = (tree.get(key) or {}).get('priorityList') or []
+        if entries:
+            yield label, entries
 
-    Returns an empty string when no useful data is present.
-    """
+
+def _priority_details(entry):
+    """Keep authored text, not internal passive-description identifiers."""
+    details = []
+    for key in ('notes', 'description'):
+        value = entry.get(key)
+        if not isinstance(value, str):
+            continue
+        value = value.strip()
+        if not value or re.fullmatch(r'passive-[\w-]+', value):
+            continue
+        if value not in details:
+            details.append(value)
+    return details
+
+
+def _priority_note(label, rank, entry):
+    return '\n'.join([f'{label} priority {rank}'] + _priority_details(entry))
+
+
+def _node_priority_notes(variant):
+    """Attach rankings by node ID, only to allocated nodes in this spec."""
+    allocated = set(_tree_nodes(variant))
+    notes = {}
+    for label, entries in _passive_priority_groups(variant):
+        for rank, entry in enumerate(entries, 1):
+            ids = _slug_ids([entry.get('slug', '')])
+            if ids and ids[0] in allocated:
+                notes.setdefault(ids[0], []).append(
+                    _priority_note(label, rank, entry))
+    return {nid: '\n\n'.join(parts) for nid, parts in notes.items()}
+
+
+def _gem_priority_groups(variant):
+    """Group priority entries by exact parent skill, preserving source order."""
+    groups = {}
+    for entry in (variant.get('skillGems') or {}).get('priorityGems') or []:
+        parent = (entry.get('parentActiveSkillGemSlug') or '').casefold()
+        slug = (entry.get('gemSlug') or '').casefold()
+        # Active skills may identify themselves as their own parent.
+        if parent == slug and entry.get('gemType') != 'SUPPORT':
+            parent = ''
+        groups.setdefault(parent, []).append(entry)
+    return groups
+
+
+def _gem_priority_note(groups, parent, gem_slug, active):
+    """Do not apply an unscoped support ranking to an arbitrary skill."""
+    slug = (gem_slug or '').casefold()
+    parent = (parent or '').casefold()
+    if not slug or (not active and not parent):
+        return ''
+    notes = []
+    for rank, entry in enumerate(groups.get('' if active else parent, []), 1):
+        if (entry.get('gemSlug') or '').casefold() != slug:
+            continue
+        if active and entry.get('gemType') == 'SUPPORT':
+            continue
+        notes.append(_priority_note('Skill' if active else 'Support', rank, entry))
+    return '\n\n'.join(notes)
+
+
+def _priority_notes(variant):
+    """Keep complete explicit priority lists as a fallback in build Notes."""
     parts = []
 
-    # Ascendancy node priority
-    asc_pl = ((variant.get('passiveTree') or {})
-              .get('ascendancyTree') or {}).get('priorityList') or []
-    if asc_pl:
-        lines = ['Ascendancy Priority:']
-        for i, entry in enumerate(asc_pl, 1):
+    for label, entries in _passive_priority_groups(variant):
+        lines = [f'{label} Priority:']
+        for i, entry in enumerate(entries, 1):
             name = entry.get('name') or entry.get('slug', '')
             lines.append(f'  {i}. {name}')
+            lines.extend('     ' + detail for detail in _priority_details(entry))
         parts.append('\n'.join(lines))
 
-    # Equipment priority list
     eq_pl = (variant.get('equipment') or {}).get('priorityList') or []
     if eq_pl:
         lines = ['Equipment Priority:']
@@ -352,32 +442,25 @@ def _priority_notes(variant):
             lines.append(f'  {i}. {name}' + (f' ({slot})' if slot else ''))
         parts.append('\n'.join(lines))
 
-    # Skill gem priority (grouped by parent active skill).
-    # Build slug->display-name map from the skillGems.gems list first so we
-    # get proper names like "Essence Drain" instead of "essencedrainplayer".
-    pg = (variant.get('skillGems') or {}).get('priorityGems') or []
-    if pg:
-        slug_to_name: dict = {}
-        for grp in (variant.get('skillGems') or {}).get('gems', []):
+    groups = _gem_priority_groups(variant)
+    if groups:
+        slug_to_name = {}
+        for grp in (variant.get('skillGems') or {}).get('gems') or []:
             act = grp.get('activeSkill') or {}
-            s = (act.get('gemSlug') or '').lower()
-            n = act.get('name') or ''
-            if s and n:
-                slug_to_name[s] = n
-        groups: dict = {}
-        for gem in pg:
-            parent = (gem.get('parentActiveSkillGemSlug') or '').lower()
-            label = slug_to_name.get(parent) or slug_to_name.get(
-                re.sub(r'(player.*|two|three|four)$', '', parent))
-            if not label:
-                # Last-resort: strip suffix + title-case the slug
-                label = re.sub(r'(player.*|two|three|four)$', '', parent)
-                label = label.strip().title() or 'General'
-            gem_name_str = gem.get('name') or gem.get('gemSlug', '')
-            groups.setdefault(label, []).append(gem_name_str)
+            slug = (act.get('gemSlug') or '').casefold()
+            name = act.get('name') or ''
+            if slug and name:
+                slug_to_name[slug] = name
         lines = ['Gem Priorities:']
-        for label, names in groups.items():
-            lines.append(f'  {label}: {", ".join(names)}')
+        for parent, entries in groups.items():
+            label = slug_to_name.get(parent)
+            if not label:
+                label = parent or 'General'
+            lines.append(f'  {label}:')
+            for rank, entry in enumerate(entries, 1):
+                name = entry.get('name') or entry.get('gemSlug', '')
+                lines.append(f'    {rank}. {name}')
+                lines.extend('       ' + detail for detail in _priority_details(entry))
         parts.append('\n'.join(lines))
 
     return '\n\n'.join(parts)
@@ -415,19 +498,35 @@ def _spec_xml(variant, cls_info, tree_version, title=None):
         % (','.join(overrides['str']), ','.join(overrides['dex']),
            ','.join(overrides['int'])))
 
+    node_notes = _node_priority_notes(variant)
+    if node_notes:
+        children.append('<Notes>' + ''.join(
+            '<Note nodeId="%s">%s</Note>' % (nid, _esc(note))
+            for nid, note in node_notes.items()) + '</Notes>')
+
     return '<Spec %s>\n%s\n</Spec>' % (attrs, '\n'.join(children))
 
 
 def _skillset_xml(variant, pob, set_id, title=None):
     skills = []
+    priorities = _gem_priority_groups(variant)
     for grp in _skill_groups(variant):
         gem_xml = []
-        for g in grp['gems']:
+        parent = grp['gems'][0]['slug'] if grp['gems'] else ''
+        for index, g in enumerate(grp['gems']):
             nm = g['name'] or gem_name(g['slug'], pob)
+            note = _gem_priority_note(priorities, parent, g['slug'], index == 0)
+            # XML attribute whitespace is normalized by parsers; preserve
+            # multiline author text as character references.
+            note_attr = ''
+            if note:
+                escaped = (_esc(note).replace('\r\n', '\n').replace('\r', '\n')
+                           .replace('\n', '&#10;').replace('\t', '&#9;'))
+                note_attr = ' note="%s"' % escaped
             gem_xml.append(
                 '<Gem level="20" quality="0" qualityId="Default" enabled="true" '
-                'enableGlobal1="true" enableGlobal2="true" nameSpec="%s"/>'
-                % _esc(nm))
+                'enableGlobal1="true" enableGlobal2="true" nameSpec="%s"%s/>'
+                % (_esc(nm), note_attr))
         skills.append('<Skill mainActiveSkill="1" enabled="true" label="%s">\n%s\n</Skill>'
                        % (_esc(grp['label']), '\n'.join(gem_xml)))
     head = '<SkillSet id="%d"%s>' % (

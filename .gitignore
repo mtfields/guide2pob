@@ -27,3 +27,6 @@ game-pob-builds/
 
 .coverage
 My STRONGEST Starter Ever! Spirit Walker Summoner Guide.txt
+
+# Unreviewed captured guide baselines
+/tests/fixtures/**/expected.candidate.json

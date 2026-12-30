@@ -20,6 +20,7 @@ dependencies = []
 
 [project.optional-dependencies]
 analyze = []
+mobalytics = ["curl_cffi"]
 
 [project.scripts]
 guide2pob = "guide2pob.cli:main"

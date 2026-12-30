@@ -1,0 +1,3506 @@
+{
+  "ascendancy": "Deadeye",
+  "buildfile": {
+    "ascendancy": "Ranger1",
+    "description": "https://maxroll.gg/poe2/build-guides/lightning-arrow-deadeye-leveling-build-guide",
+    "inventory_slots": [
+      {
+        "additional_text": "Composite Bow",
+        "inventory_id": "Weapon1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Item",
+        "inventory_id": "Offhand1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Freebooter Cap",
+        "inventory_id": "Helm",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Corsair Coat",
+        "inventory_id": "BodyArmour",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Polished Bracers",
+        "inventory_id": "Gloves",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Sekhema Sandals",
+        "inventory_id": "Boots",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Tenebrous Amulet",
+        "inventory_id": "Amulet",
+        "level_interval": [
+          22,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Fine Belt",
+        "inventory_id": "Belt",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Tenebrous Ring",
+        "inventory_id": "Ring",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Tenebrous Ring",
+        "inventory_id": "Ring2",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Ultimate Life Flask",
+        "inventory_id": "Flask1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Ultimate Mana Flask",
+        "inventory_id": "Flask2",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Silver Charm",
+        "inventory_id": "Charm1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Silver Charm",
+        "inventory_id": "Charm2",
+        "level_interval": [
+          22,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      }
+    ],
+    "name": "Fixture",
+    "passives": [
+      {
+        "id": "fixture-node-56651"
+      },
+      {
+        "id": "fixture-node-35234"
+      },
+      {
+        "id": "fixture-node-6789"
+      },
+      {
+        "id": "fixture-node-4313"
+      },
+      {
+        "id": "fixture-node-28992"
+      },
+      {
+        "id": "fixture-node-22795"
+      },
+      {
+        "id": "fixture-node-42781"
+      },
+      {
+        "id": "fixture-node-55429"
+      },
+      {
+        "id": "fixture-node-22049"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-60505"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-28050"
+      },
+      {
+        "id": "fixture-node-63888"
+      },
+      {
+        "id": "fixture-node-26068"
+      },
+      {
+        "id": "fixture-node-37389"
+      },
+      {
+        "id": "fixture-node-28061"
+      },
+      {
+        "id": "fixture-node-35878"
+      },
+      {
+        "id": "fixture-node-50884"
+      },
+      {
+        "id": "fixture-node-35901"
+      },
+      {
+        "id": "fixture-node-41096"
+      },
+      {
+        "id": "fixture-node-25700"
+      },
+      {
+        "id": "fixture-node-32155"
+      },
+      {
+        "id": "fixture-node-12611"
+      },
+      {
+        "id": "fixture-node-27500"
+      },
+      {
+        "id": "fixture-node-11825"
+      },
+      {
+        "id": "fixture-node-42794"
+      },
+      {
+        "id": "fixture-node-31433"
+      },
+      {
+        "id": "fixture-node-54984"
+      },
+      {
+        "id": "fixture-node-36576"
+      },
+      {
+        "id": "fixture-node-13799"
+      },
+      {
+        "id": "fixture-node-41580"
+      },
+      {
+        "id": "fixture-node-3987"
+      },
+      {
+        "id": "fixture-node-30"
+      },
+      {
+        "id": "fixture-node-62464"
+      },
+      {
+        "id": "fixture-node-17854"
+      },
+      {
+        "id": "fixture-node-34015"
+      },
+      {
+        "id": "fixture-node-24287"
+      },
+      {
+        "id": "fixture-node-5305"
+      },
+      {
+        "id": "fixture-node-3431"
+      },
+      {
+        "id": "fixture-node-43082"
+      },
+      {
+        "id": "fixture-node-48116"
+      },
+      {
+        "id": "fixture-node-2582"
+      },
+      {
+        "id": "fixture-node-56847"
+      },
+      {
+        "id": "fixture-node-28835"
+      },
+      {
+        "id": "fixture-node-28044"
+      },
+      {
+        "id": "fixture-node-21112"
+      },
+      {
+        "id": "fixture-node-31055"
+      },
+      {
+        "id": "fixture-node-18969"
+      },
+      {
+        "id": "fixture-node-44141"
+      },
+      {
+        "id": "fixture-node-21788"
+      },
+      {
+        "id": "fixture-node-34612"
+      },
+      {
+        "id": "fixture-node-60764"
+      },
+      {
+        "id": "fixture-node-13828"
+      },
+      {
+        "id": "fixture-node-49691"
+      },
+      {
+        "id": "fixture-node-61106"
+      },
+      {
+        "id": "fixture-node-59653"
+      },
+      {
+        "id": "fixture-node-35987"
+      },
+      {
+        "id": "fixture-node-21495"
+      },
+      {
+        "id": "fixture-node-43044"
+      },
+      {
+        "id": "fixture-node-7526"
+      },
+      {
+        "id": "fixture-node-21572"
+      },
+      {
+        "id": "fixture-node-6660"
+      },
+      {
+        "id": "fixture-node-39050"
+      },
+      {
+        "additional_text": "Allocate Dexterity",
+        "id": "fixture-node-61461"
+      },
+      {
+        "additional_text": "Allocate Dexterity",
+        "id": "fixture-node-42416"
+      },
+      {
+        "id": "fixture-node-61976"
+      },
+      {
+        "id": "fixture-node-18923"
+      },
+      {
+        "id": "fixture-node-17118"
+      },
+      {
+        "id": "fixture-node-62510"
+      },
+      {
+        "id": "fixture-node-56818"
+      },
+      {
+        "id": "fixture-node-43423"
+      },
+      {
+        "id": "fixture-node-51336"
+      },
+      {
+        "id": "fixture-node-64140"
+      },
+      {
+        "id": "fixture-node-3985"
+      },
+      {
+        "id": "fixture-node-53965"
+      },
+      {
+        "id": "fixture-node-12337"
+      },
+      {
+        "id": "fixture-node-5295"
+      },
+      {
+        "id": "fixture-node-5961"
+      },
+      {
+        "id": "fixture-node-11315"
+      },
+      {
+        "id": "fixture-node-48846"
+      },
+      {
+        "id": "fixture-node-44566"
+      },
+      {
+        "id": "fixture-node-54675"
+      },
+      {
+        "id": "fixture-node-58814"
+      },
+      {
+        "id": "fixture-node-244"
+      },
+      {
+        "id": "fixture-node-63731"
+      },
+      {
+        "id": "fixture-node-37767"
+      },
+      {
+        "id": "fixture-node-9020"
+      },
+      {
+        "id": "fixture-node-52354"
+      },
+      {
+        "id": "fixture-node-61356"
+      },
+      {
+        "id": "fixture-node-12498"
+      },
+      {
+        "id": "fixture-node-30341"
+      },
+      {
+        "id": "fixture-node-46854"
+      },
+      {
+        "id": "fixture-node-12033"
+      }
+    ],
+    "skills": [
+      {
+        "id": "fixture-gem-5935340f88209c4c",
+        "level_interval": [
+          1,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-9414886b1ebf025d",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-6a88e63fb11f3453",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-2d8f548dd35b0307",
+            "level_interval": [
+              22,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-150af07e5ac63cc9",
+        "level_interval": [
+          1,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-00737d7ec693aa34",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-d5dc1bd8f65985b5",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-c09ca3043a6d3eda",
+            "level_interval": [
+              1,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-e7dbfe9baabf89fb",
+        "level_interval": [
+          1,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-71a55e1e830f1f23",
+            "level_interval": [
+              33,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-736c6e7a2d174b5d",
+            "level_interval": [
+              1,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-3afe2ae638f20b82",
+        "level_interval": [
+          1,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-00737d7ec693aa34",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-c09ca3043a6d3eda",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-8392699b2e153e8c",
+            "level_interval": [
+              22,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-0b88f58ef3bc5bf9",
+        "level_interval": [
+          1,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-736c6e7a2d174b5d",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-3a8426bafe44e1e8",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-5ec2537023a749f6",
+            "level_interval": [
+              40,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-21ef907969e1704a",
+        "level_interval": [
+          1,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-af20a4cdb149e87b",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-18e8c5fb069b1a69",
+            "level_interval": [
+              12,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-bddba76df9563772",
+        "level_interval": [
+          12,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-0d2a4d0e13a3e16b",
+            "level_interval": [
+              12,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-1183ce1cdef4a37f",
+            "level_interval": [
+              12,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-6dda4d17275a4a4a",
+        "level_interval": [
+          22,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-e5b84c89f624a40c",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-a4b51f1e0e4e0979",
+            "level_interval": [
+              40,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-199aeea521a8fab9",
+        "level_interval": [
+          22,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-5e1e0e4adf531796",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-15c4abc318ebb617",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-0d2a4d0e13a3e16b",
+            "level_interval": [
+              12,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-3d285c1ab2acd854",
+        "level_interval": [
+          40,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-f63afe3fb2d30312",
+            "level_interval": [
+              40,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-0e7335a709c7e720",
+            "level_interval": [
+              40,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-e931aac0a6a734c2",
+            "level_interval": [
+              40,
+              100
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "class": "Ranger",
+  "item_sets": [
+    {
+      "slots": {
+        "Belt": "Rarity: MAGIC\nFine Belt\nFine Belt\n--------\nItem Level: 5\n--------\nImplicits: 0",
+        "Body Armour": "Rarity: RARE\nCorpse Wrap\nCorsair Coat\n--------\nItem Level: 5\n--------\nSockets: S\n--------\nImplicits: 0",
+        "Boots": "Rarity: MAGIC\nSekhema Sandals\nSekhema Sandals\n--------\nItem Level: 4\n--------\nImplicits: 0",
+        "Charm 1": "Rarity: MAGIC\nSilver Charm\nSilver Charm\n--------\nItem Level: 9\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: MAGIC\nUltimate Life Flask\nUltimate Life Flask\n--------\nItem Level: 13\n--------\nImplicits: 0",
+        "Flask 2": "Rarity: MAGIC\nUltimate Mana Flask\nUltimate Mana Flask\n--------\nItem Level: 15\n--------\nImplicits: 0",
+        "Gloves": "Rarity: RARE\nBlood Knuckle\nPolished Bracers\n--------\nItem Level: 8\n--------\nImplicits: 0",
+        "Helmet": "Rarity: RARE\nGrim Veil\nFreebooter Cap\n--------\nItem Level: 8\n--------\nImplicits: 0",
+        "Ring 1": "Rarity: MAGIC\nTenebrous Ring\nTenebrous Ring\n--------\nItem Level: 7\n--------\nImplicits: 0",
+        "Ring 2": "Rarity: MAGIC\nTenebrous Ring\nTenebrous Ring\n--------\nItem Level: 14\n--------\nImplicits: 0",
+        "Weapon 1": "Rarity: RARE\nSkull Nock\nComposite Bow\n--------\nItem Level: 11\n--------\nSockets: S S\n--------\nImplicits: 0",
+        "Weapon 2": "Rarity: MAGIC\nItem\nItem\n--------\nItem Level: 11\n--------\nImplicits: 0"
+      },
+      "title": "Act 1"
+    },
+    {
+      "slots": {
+        "Amulet": "Rarity: RARE\nMind Scarab\nTenebrous Amulet\n--------\nItem Level: 33\n--------\nImplicits: 0",
+        "Belt": "Rarity: RARE\nWrath Lock\nFine Belt\n--------\nItem Level: 35\n--------\nImplicits: 0",
+        "Body Armour": "Rarity: RARE\nCorpse Wrap\nCorsair Coat\n--------\nItem Level: 5\n--------\nSockets: S\n--------\nImplicits: 0",
+        "Boots": "Rarity: RARE\nWrath Spur\nSekhema Sandals\n--------\nItem Level: 30\n--------\nImplicits: 0",
+        "Charm 1": "Rarity: MAGIC\nSilver Charm\nSilver Charm\n--------\nItem Level: 8\n--------\nImplicits: 0",
+        "Charm 2": "Rarity: MAGIC\nSilver Charm\nSilver Charm\n--------\nItem Level: 34\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: MAGIC\nUltimate Life Flask\nUltimate Life Flask\n--------\nItem Level: 13\n--------\nImplicits: 0",
+        "Flask 2": "Rarity: MAGIC\nUltimate Mana Flask\nUltimate Mana Flask\n--------\nItem Level: 36\n--------\nImplicits: 0",
+        "Gloves": "Rarity: RARE\nSoul Grip\nPolished Bracers\n--------\nItem Level: 40\n--------\nImplicits: 0",
+        "Helmet": "Rarity: RARE\nFate Keep\nFreebooter Cap\n--------\nItem Level: 22\n--------\nSockets: S\n--------\nImplicits: 0",
+        "Ring 1": "Rarity: MAGIC\nTenebrous Ring\nTenebrous Ring\n--------\nItem Level: 31\n--------\nImplicits: 0",
+        "Ring 2": "Rarity: RARE\nRift Spiral\nTenebrous Ring\n--------\nItem Level: 25\n--------\nImplicits: 0",
+        "Weapon 1": "Rarity: RARE\nBeast Barrage\nComposite Bow\n--------\nItem Level: 30\n--------\nSockets: S S\n--------\nImplicits: 0",
+        "Weapon 2": "Rarity: RARE\nVengeance Rod\nItem\n--------\nItem Level: 39\n--------\nImplicits: 0"
+      },
+      "title": "Act 3"
+    }
+  ],
+  "level": "90",
+  "skill_sets": [
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Arrow",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Chain",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Martial Tempo",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Arrow"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Rod",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Primal Armament",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Scattershot",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Rod"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Frost Bomb",
+              "quality": "0"
+            }
+          ],
+          "label": "Frost Bomb"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald Of Thunder",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Primal Armament",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated Effect",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald Of Thunder"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Barrage",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Arcane Tempo",
+              "quality": "0"
+            }
+          ],
+          "label": "Barrage"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Salvo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Hourglass",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Salvo"
+        }
+      ],
+      "title": "Act 1"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Arrow",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Chain",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Martial Tempo",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Arrow"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Rod",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Primal Armament",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Scattershot",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Rod"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Frost Bomb",
+              "quality": "0"
+            }
+          ],
+          "label": "Frost Bomb"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald Of Thunder",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Primal Armament",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated Effect",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald Of Thunder"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Barrage",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Arcane Tempo",
+              "quality": "0"
+            }
+          ],
+          "label": "Barrage"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Salvo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Hourglass",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Glaciation",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Salvo"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Voltaic Mark",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Persistence",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Mark Of Siphoning",
+              "quality": "0"
+            }
+          ],
+          "label": "Voltaic Mark"
+        }
+      ],
+      "title": "Act 2"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Arrow",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Chain",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Martial Tempo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Charged Shots",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Arrow"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Rod",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Primal Armament",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Scattershot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated Effect",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Rod"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Frost Bomb",
+              "quality": "0"
+            }
+          ],
+          "label": "Frost Bomb"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald Of Thunder",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Primal Armament",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated Effect",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental Focus",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald Of Thunder"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Barrage",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Arcane Tempo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Ingenuity",
+              "quality": "0"
+            }
+          ],
+          "label": "Barrage"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Salvo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Hourglass",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Glaciation",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Salvo"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Voltaic Mark",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Persistence",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Mark Of Siphoning",
+              "quality": "0"
+            }
+          ],
+          "label": "Voltaic Mark"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Wind Dancer",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Blind",
+              "quality": "0"
+            }
+          ],
+          "label": "Wind Dancer"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tornado Shot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Overabundance",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Maim",
+              "quality": "0"
+            }
+          ],
+          "label": "Tornado Shot"
+        }
+      ],
+      "title": "Act 3"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Arrow",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Chain",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Martial Tempo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Charged Shots",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Arrow"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Rod",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Primal Armament",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Scattershot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated Effect",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Rod"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Frost Bomb",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Strip Away",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Arcane Tempo",
+              "quality": "0"
+            }
+          ],
+          "label": "Frost Bomb"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald Of Thunder",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Primal Armament",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated Effect",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental Focus",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald Of Thunder"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Barrage",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Arcane Tempo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Ingenuity",
+              "quality": "0"
+            }
+          ],
+          "label": "Barrage"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Salvo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Hourglass",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Glaciation",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Salvo"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Voltaic Mark",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Persistence",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Mark Of Siphoning",
+              "quality": "0"
+            }
+          ],
+          "label": "Voltaic Mark"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Wind Dancer",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Blind",
+              "quality": "0"
+            }
+          ],
+          "label": "Wind Dancer"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tornado Shot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Overabundance",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Maim",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Persistence",
+              "quality": "0"
+            }
+          ],
+          "label": "Tornado Shot"
+        }
+      ],
+      "title": "Act 4"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Arrow",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Chain",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Martial Tempo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Charged Shots",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Arrow"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Lightning Rod",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Primal Armament",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Scattershot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated Effect",
+              "quality": "0"
+            }
+          ],
+          "label": "Lightning Rod"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Frost Bomb",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Strip Away",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Arcane Tempo",
+              "quality": "0"
+            }
+          ],
+          "label": "Frost Bomb"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald Of Thunder",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Primal Armament",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated Effect",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental Focus",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald Of Thunder"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Barrage",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Arcane Tempo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Ingenuity",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Second Wind",
+              "quality": "0"
+            }
+          ],
+          "label": "Barrage"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Freezing Salvo",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Hourglass",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Glaciation",
+              "quality": "0"
+            }
+          ],
+          "label": "Freezing Salvo"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Voltaic Mark",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Persistence",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Mark Of Siphoning",
+              "quality": "0"
+            }
+          ],
+          "label": "Voltaic Mark"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Wind Dancer",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Blind",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cannibalism",
+              "quality": "0"
+            }
+          ],
+          "label": "Wind Dancer"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tornado Shot",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Overabundance",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Maim",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Persistence",
+              "quality": "0"
+            }
+          ],
+          "label": "Tornado Shot"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Summon Beast",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Meat Shield",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Last Gasp",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "1",
+              "nameSpec": "Loyalty",
+              "quality": "0"
+            }
+          ],
+          "label": "Summon Beast"
+        }
+      ],
+      "title": "Act 5 / End of Campaign"
+    }
+  ],
+  "tree_specs": [
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "4313",
+        "6789",
+        "22049",
+        "22795",
+        "26068",
+        "28050",
+        "28061",
+        "28992",
+        "35234",
+        "35878",
+        "37389",
+        "42781",
+        "50884",
+        "55429",
+        "56651",
+        "60505",
+        "63888"
+      ],
+      "title": "Damage First - Step 01 (17 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "4313",
+        "6789",
+        "12611",
+        "22049",
+        "22795",
+        "25700",
+        "26068",
+        "28050",
+        "28061",
+        "28992",
+        "32155",
+        "35234",
+        "35878",
+        "35901",
+        "37389",
+        "41096",
+        "42781",
+        "50884",
+        "55429",
+        "56651",
+        "60505",
+        "63888"
+      ],
+      "title": "Damage First - Step 02 (22 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "4313",
+        "6789",
+        "11825",
+        "12611",
+        "22049",
+        "22795",
+        "25700",
+        "26068",
+        "27500",
+        "28050",
+        "28061",
+        "28992",
+        "31433",
+        "32155",
+        "35234",
+        "35878",
+        "35901",
+        "37389",
+        "41096",
+        "42781",
+        "42794",
+        "50884",
+        "55429",
+        "56651",
+        "60505",
+        "63888"
+      ],
+      "title": "Damage First - Step 03 (26 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "3987",
+        "4313",
+        "6789",
+        "11825",
+        "12611",
+        "13799",
+        "22049",
+        "22795",
+        "25700",
+        "26068",
+        "27500",
+        "28050",
+        "28061",
+        "28992",
+        "31433",
+        "32155",
+        "35234",
+        "35878",
+        "35901",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "42781",
+        "42794",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "60505",
+        "63888"
+      ],
+      "title": "Damage First - Step 04 (32 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "3431",
+        "3987",
+        "4313",
+        "5305",
+        "6789",
+        "11825",
+        "12611",
+        "13799",
+        "17854",
+        "22049",
+        "22795",
+        "24287",
+        "25700",
+        "26068",
+        "27500",
+        "28050",
+        "28061",
+        "28992",
+        "31433",
+        "32155",
+        "34015",
+        "35234",
+        "35878",
+        "35901",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "42781",
+        "42794",
+        "43082",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "60505",
+        "62464",
+        "63888"
+      ],
+      "title": "Damage First - Step 05 (39 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "2582",
+        "3431",
+        "3987",
+        "4313",
+        "5305",
+        "6789",
+        "11825",
+        "12611",
+        "13799",
+        "17854",
+        "22049",
+        "22795",
+        "24287",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31433",
+        "32155",
+        "34015",
+        "35234",
+        "35878",
+        "35901",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "42781",
+        "42794",
+        "43082",
+        "48116",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "56847",
+        "60505",
+        "62464",
+        "63888"
+      ],
+      "title": "Damage First - Step 06 (44 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "2582",
+        "3431",
+        "3987",
+        "4313",
+        "5305",
+        "6789",
+        "11825",
+        "12611",
+        "13799",
+        "17854",
+        "18969",
+        "21112",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "42781",
+        "42794",
+        "43082",
+        "44141",
+        "48116",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "56847",
+        "60505",
+        "60764",
+        "62464",
+        "63888"
+      ],
+      "title": "Damage First - Step 07 (51 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "2582",
+        "3431",
+        "3987",
+        "4313",
+        "5305",
+        "6789",
+        "11825",
+        "12611",
+        "13799",
+        "13828",
+        "17854",
+        "18969",
+        "21112",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "42781",
+        "42794",
+        "43082",
+        "44141",
+        "48116",
+        "49691",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "56847",
+        "59653",
+        "60505",
+        "60764",
+        "61106",
+        "62464",
+        "63888"
+      ],
+      "title": "Damage First - Step 08 (56 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [
+          "42416",
+          "61461"
+        ],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "2582",
+        "3431",
+        "3987",
+        "4313",
+        "5305",
+        "6660",
+        "6789",
+        "7526",
+        "11825",
+        "12611",
+        "13799",
+        "13828",
+        "17854",
+        "18969",
+        "21112",
+        "21495",
+        "21572",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "39050",
+        "41096",
+        "41580",
+        "42416",
+        "42781",
+        "42794",
+        "43044",
+        "43082",
+        "44141",
+        "48116",
+        "49691",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "56847",
+        "59653",
+        "60505",
+        "60764",
+        "61106",
+        "61461",
+        "62464",
+        "63888"
+      ],
+      "title": "Damage First - Step 09 (64 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [
+          "42416",
+          "61461"
+        ],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "2582",
+        "3431",
+        "3985",
+        "3987",
+        "4313",
+        "5295",
+        "5305",
+        "5961",
+        "6660",
+        "6789",
+        "7526",
+        "11315",
+        "11825",
+        "12337",
+        "12611",
+        "13799",
+        "13828",
+        "17118",
+        "17854",
+        "18923",
+        "18969",
+        "21112",
+        "21495",
+        "21572",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "39050",
+        "41096",
+        "41580",
+        "42416",
+        "42781",
+        "42794",
+        "43044",
+        "43082",
+        "43423",
+        "44141",
+        "44566",
+        "48116",
+        "48846",
+        "49691",
+        "50884",
+        "51336",
+        "53965",
+        "54984",
+        "55429",
+        "56651",
+        "56818",
+        "56847",
+        "59653",
+        "60505",
+        "60764",
+        "61106",
+        "61461",
+        "61976",
+        "62464",
+        "62510",
+        "63888",
+        "64140"
+      ],
+      "title": "Damage First - Step 10 (80 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [
+          "42416",
+          "61461"
+        ],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "244",
+        "2582",
+        "3431",
+        "3985",
+        "3987",
+        "4313",
+        "5295",
+        "5305",
+        "5961",
+        "6660",
+        "6789",
+        "7526",
+        "9020",
+        "11315",
+        "11825",
+        "12337",
+        "12611",
+        "13799",
+        "13828",
+        "17118",
+        "17854",
+        "18923",
+        "18969",
+        "21112",
+        "21495",
+        "21572",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "37767",
+        "39050",
+        "41096",
+        "41580",
+        "42416",
+        "42781",
+        "42794",
+        "43044",
+        "43082",
+        "43423",
+        "44141",
+        "44566",
+        "48116",
+        "48846",
+        "49691",
+        "50884",
+        "51336",
+        "52354",
+        "53965",
+        "54675",
+        "54984",
+        "55429",
+        "56651",
+        "56818",
+        "56847",
+        "58814",
+        "59653",
+        "60505",
+        "60764",
+        "61106",
+        "61461",
+        "61976",
+        "62464",
+        "62510",
+        "63731",
+        "63888",
+        "64140"
+      ],
+      "title": "Damage First - Step 11 (87 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [
+          "42416",
+          "61461"
+        ],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "244",
+        "2582",
+        "3431",
+        "3985",
+        "3987",
+        "4313",
+        "5295",
+        "5305",
+        "5961",
+        "6660",
+        "6789",
+        "7526",
+        "9020",
+        "11315",
+        "11825",
+        "12033",
+        "12337",
+        "12498",
+        "12611",
+        "13799",
+        "13828",
+        "17118",
+        "17854",
+        "18923",
+        "18969",
+        "21112",
+        "21495",
+        "21572",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "30341",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "37767",
+        "39050",
+        "41096",
+        "41580",
+        "42416",
+        "42781",
+        "42794",
+        "43044",
+        "43082",
+        "43423",
+        "44141",
+        "44566",
+        "46854",
+        "48116",
+        "48846",
+        "49691",
+        "50884",
+        "51336",
+        "52354",
+        "53965",
+        "54675",
+        "54984",
+        "55429",
+        "56651",
+        "56818",
+        "56847",
+        "58814",
+        "59653",
+        "60505",
+        "60764",
+        "61106",
+        "61356",
+        "61461",
+        "61976",
+        "62464",
+        "62510",
+        "63731",
+        "63888",
+        "64140"
+      ],
+      "title": "Damage First - Step 12 (92 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "4313",
+        "6789",
+        "22049",
+        "22795",
+        "26068",
+        "28050",
+        "28061",
+        "28992",
+        "35234",
+        "35878",
+        "37389",
+        "42781",
+        "50884",
+        "55429",
+        "56651",
+        "60505",
+        "63888"
+      ],
+      "title": "Movement Speed Early - Step 01 (17 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "4313",
+        "6789",
+        "13828",
+        "22049",
+        "22795",
+        "26068",
+        "28050",
+        "28061",
+        "28992",
+        "35234",
+        "35878",
+        "35987",
+        "37389",
+        "42781",
+        "49691",
+        "50884",
+        "55429",
+        "56651",
+        "59653",
+        "60505",
+        "61106",
+        "63888"
+      ],
+      "title": "Movement Speed Early - Step 02 (22 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "4313",
+        "6789",
+        "12611",
+        "13828",
+        "22049",
+        "22795",
+        "25700",
+        "26068",
+        "28050",
+        "28061",
+        "28992",
+        "32155",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "37389",
+        "41096",
+        "42781",
+        "49691",
+        "50884",
+        "55429",
+        "56651",
+        "59653",
+        "60505",
+        "61106",
+        "63888"
+      ],
+      "title": "Movement Speed Early - Step 03 (27 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "4313",
+        "6789",
+        "12611",
+        "13828",
+        "17854",
+        "22049",
+        "22795",
+        "25700",
+        "26068",
+        "28050",
+        "28061",
+        "28992",
+        "32155",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "37389",
+        "41096",
+        "42781",
+        "49691",
+        "50884",
+        "55429",
+        "56651",
+        "59653",
+        "60505",
+        "61106",
+        "62464",
+        "63888"
+      ],
+      "title": "Movement Speed Early - Step 04 (29 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "3987",
+        "4313",
+        "6789",
+        "11825",
+        "12611",
+        "13828",
+        "17854",
+        "22049",
+        "22795",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "28050",
+        "28061",
+        "28992",
+        "32155",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "42781",
+        "49691",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "59653",
+        "60505",
+        "61106",
+        "62464",
+        "63888"
+      ],
+      "title": "Movement Speed Early - Step 05 (37 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "3431",
+        "3987",
+        "4313",
+        "5305",
+        "6789",
+        "11825",
+        "12611",
+        "13828",
+        "17854",
+        "22049",
+        "22795",
+        "24287",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "28050",
+        "28061",
+        "28992",
+        "32155",
+        "34015",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "42781",
+        "43082",
+        "49691",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "59653",
+        "60505",
+        "61106",
+        "62464",
+        "63888"
+      ],
+      "title": "Movement Speed Early - Step 06 (42 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "3431",
+        "3987",
+        "4313",
+        "5305",
+        "6789",
+        "11825",
+        "12611",
+        "13828",
+        "17854",
+        "22049",
+        "22795",
+        "24287",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "28050",
+        "28061",
+        "28992",
+        "31433",
+        "32155",
+        "34015",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "42781",
+        "42794",
+        "43082",
+        "49691",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "59653",
+        "60505",
+        "61106",
+        "62464",
+        "63888"
+      ],
+      "title": "Movement Speed Early - Step 07 (44 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "2582",
+        "3431",
+        "3987",
+        "4313",
+        "5305",
+        "6789",
+        "11825",
+        "12611",
+        "13828",
+        "17854",
+        "22049",
+        "22795",
+        "24287",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31433",
+        "32155",
+        "34015",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "42781",
+        "42794",
+        "43082",
+        "48116",
+        "49691",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "56847",
+        "59653",
+        "60505",
+        "61106",
+        "62464",
+        "63888"
+      ],
+      "title": "Movement Speed Early - Step 08 (49 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [
+          "42416",
+          "61461"
+        ],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "2582",
+        "3431",
+        "3987",
+        "4313",
+        "5305",
+        "6789",
+        "11825",
+        "12611",
+        "13828",
+        "17854",
+        "18969",
+        "21112",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "41096",
+        "41580",
+        "42416",
+        "42781",
+        "42794",
+        "43082",
+        "44141",
+        "48116",
+        "49691",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "56847",
+        "59653",
+        "60505",
+        "60764",
+        "61106",
+        "61461",
+        "62464",
+        "63888"
+      ],
+      "title": "Movement Speed Early - Step 09 (58 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [
+          "42416",
+          "61461"
+        ],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "2582",
+        "3431",
+        "3987",
+        "4313",
+        "5305",
+        "6660",
+        "6789",
+        "7526",
+        "11825",
+        "12611",
+        "13828",
+        "17854",
+        "18969",
+        "21112",
+        "21495",
+        "21572",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "39050",
+        "41096",
+        "41580",
+        "42416",
+        "42781",
+        "42794",
+        "43044",
+        "43082",
+        "44141",
+        "48116",
+        "49691",
+        "50884",
+        "54984",
+        "55429",
+        "56651",
+        "56847",
+        "59653",
+        "60505",
+        "60764",
+        "61106",
+        "61461",
+        "62464",
+        "63888"
+      ],
+      "title": "Movement Speed Early - Step 10 (64 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [
+          "42416",
+          "61461"
+        ],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "2582",
+        "3431",
+        "3985",
+        "3987",
+        "4313",
+        "5295",
+        "5305",
+        "5961",
+        "6660",
+        "6789",
+        "7526",
+        "11315",
+        "11825",
+        "12337",
+        "12611",
+        "13828",
+        "17118",
+        "17854",
+        "18923",
+        "18969",
+        "21112",
+        "21495",
+        "21572",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "39050",
+        "41096",
+        "41580",
+        "42416",
+        "42781",
+        "42794",
+        "43044",
+        "43082",
+        "43423",
+        "44141",
+        "44566",
+        "48116",
+        "48846",
+        "49691",
+        "50884",
+        "51336",
+        "53965",
+        "54984",
+        "55429",
+        "56651",
+        "56818",
+        "56847",
+        "59653",
+        "60505",
+        "60764",
+        "61106",
+        "61461",
+        "61976",
+        "62464",
+        "62510",
+        "63888",
+        "64140"
+      ],
+      "title": "Movement Speed Early - Step 11 (80 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [
+          "42416",
+          "61461"
+        ],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "244",
+        "2582",
+        "3431",
+        "3985",
+        "3987",
+        "4313",
+        "5295",
+        "5305",
+        "5961",
+        "6660",
+        "6789",
+        "7526",
+        "9020",
+        "11315",
+        "11825",
+        "12337",
+        "12611",
+        "13828",
+        "17118",
+        "17854",
+        "18923",
+        "18969",
+        "21112",
+        "21495",
+        "21572",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "37767",
+        "39050",
+        "41096",
+        "41580",
+        "42416",
+        "42781",
+        "42794",
+        "43044",
+        "43082",
+        "43423",
+        "44141",
+        "44566",
+        "48116",
+        "48846",
+        "49691",
+        "50884",
+        "51336",
+        "52354",
+        "53965",
+        "54675",
+        "54984",
+        "55429",
+        "56651",
+        "56818",
+        "56847",
+        "58814",
+        "59653",
+        "60505",
+        "60764",
+        "61106",
+        "61461",
+        "61976",
+        "62464",
+        "62510",
+        "63731",
+        "63888",
+        "64140"
+      ],
+      "title": "Movement Speed Early - Step 12 (87 nodes)",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [
+          "42416",
+          "61461"
+        ],
+        "intNodes": [],
+        "strNodes": [
+          "28050",
+          "60505"
+        ]
+      },
+      "class_id": "1",
+      "jewels": {},
+      "node_notes": {},
+      "nodes": [
+        "30",
+        "244",
+        "2582",
+        "3431",
+        "3985",
+        "3987",
+        "4313",
+        "5295",
+        "5305",
+        "5961",
+        "6660",
+        "6789",
+        "7526",
+        "9020",
+        "11315",
+        "11825",
+        "12033",
+        "12337",
+        "12498",
+        "12611",
+        "13828",
+        "17118",
+        "17854",
+        "18923",
+        "18969",
+        "21112",
+        "21495",
+        "21572",
+        "21788",
+        "22049",
+        "22795",
+        "24287",
+        "25055",
+        "25700",
+        "26068",
+        "27500",
+        "28044",
+        "28050",
+        "28061",
+        "28835",
+        "28992",
+        "30341",
+        "31055",
+        "31433",
+        "32155",
+        "34015",
+        "34612",
+        "35234",
+        "35878",
+        "35901",
+        "35987",
+        "36576",
+        "37389",
+        "37767",
+        "39050",
+        "41096",
+        "41580",
+        "42416",
+        "42781",
+        "42794",
+        "43044",
+        "43082",
+        "43423",
+        "44141",
+        "44566",
+        "46854",
+        "48116",
+        "48846",
+        "49691",
+        "50884",
+        "51336",
+        "52354",
+        "53965",
+        "54675",
+        "54984",
+        "55429",
+        "56651",
+        "56818",
+        "56847",
+        "58814",
+        "59653",
+        "60505",
+        "60764",
+        "61106",
+        "61356",
+        "61461",
+        "61976",
+        "62464",
+        "62510",
+        "63731",
+        "63888",
+        "64140"
+      ],
+      "title": "Movement Speed Early - Step 13 (92 nodes)",
+      "weapon_sets": {}
+    }
+  ]
+}

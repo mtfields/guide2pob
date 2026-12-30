@@ -1,0 +1,2991 @@
+{
+  "ascendancy": "Titan",
+  "buildfile": {
+    "ascendancy": "Warrior1",
+    "description": "https://mobalytics.gg/poe-2/profile/imexile/builds/1-0-sunder-titan-campaign",
+    "inventory_slots": [
+      {
+        "additional_text": "Massive Greathammer\n1. 234% increased Physical Damage\n2. Adds 37 to 62 Physical Damage\n3. +159 to Accuracy Rating\n4. 28% increased Attack Speed\n5. 30% reduced Attribute Requirements\n6. +4 to Level of all Melee Skills",
+        "inventory_id": "Weapon1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Simple Dagger\n1. +36 to Accuracy Rating\n2. 10% increased Light Radius\n3. 24% increased Attack Speed",
+        "inventory_id": "Weapon2",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Chernobog's Pillar",
+        "inventory_id": "Offhand1",
+        "level_interval": [
+          65,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Simple Dagger\n1. +10% to Critical Damage Bonus\n2. 24% increased Attack Speed",
+        "inventory_id": "Offhand2",
+        "level_interval": [
+          65,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Imperial Greathelm\n1. +213 to Armour\n2. 98% increased Armour\n3. +168 to maximum Life\n4. +42% to Fire Resistance\n5. +42% to Lightning Resistance\n6. +43% of Armour also applies to Elemental Damage",
+        "inventory_id": "Helm",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Warlord Cuirass\n1. +299 to Armour\n2. 107% increased Armour\n3. +234 to maximum Life\n4. +33 to Strength\n5. +42% to Cold Resistance\n6. +49% of Armour also applies to Elemental Damage",
+        "inventory_id": "BodyArmour",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Massive Mitts\n1. +171 to Armour\n2. 94% increased Armour\n3. +149 to maximum Life\n4. +2 to Level of all Melee Skills\n5. 15% increased Attack Speed\n6. Leech 8.51% of Physical Attack Damage as Mana",
+        "inventory_id": "Gloves",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Tasalian Greaves\n1. 35% increased Movement Speed\n2. 89% increased Armour\n3. +136 to maximum Life\n4. +32 to Strength\n5. +39% to Cold Resistance\n6. +40% of Armour also applies to Elemental Damage",
+        "inventory_id": "Boots",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Defiance of Destiny",
+        "inventory_id": "Amulet",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Mageblood",
+        "inventory_id": "Belt",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Amethyst Ring\n1. Adds 13 to 23 Physical Damage to Attacks\n2. +126 to maximum Life\n3. +157 to maximum Mana\n4. +33 to Strength\n5. +15% to all Elemental Resistances\n6. +27% to Chaos Resistance",
+        "inventory_id": "Ring",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Kalandra's Touch",
+        "inventory_id": "Ring2",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Ultimate Life Flask\n1. 50% reduced Amount Recovered\n2. Instant Recovery\n3. 17% reduced Charges per use",
+        "inventory_id": "Flask1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Ultimate Mana Flask\n1. Gains 0.25 Charges per Second\n2. 55% increased Recovery rate",
+        "inventory_id": "Flask2",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Rite of Passage",
+        "inventory_id": "Charm1",
+        "level_interval": [
+          1,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Thawing Charm",
+        "inventory_id": "Charm2",
+        "level_interval": [
+          65,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      },
+      {
+        "additional_text": "Silver Charm",
+        "inventory_id": "Charm3",
+        "level_interval": [
+          65,
+          100
+        ],
+        "slot_x": 0,
+        "slot_y": 0
+      }
+    ],
+    "name": "Fixture",
+    "passives": [
+      {
+        "id": "fixture-node-3936"
+      },
+      {
+        "id": "fixture-node-46325"
+      },
+      {
+        "id": "fixture-node-33556"
+      },
+      {
+        "id": "fixture-node-55473"
+      },
+      {
+        "id": "fixture-node-43164"
+      },
+      {
+        "additional_text": "Passive priority 1",
+        "id": "fixture-node-5710"
+      },
+      {
+        "id": "fixture-node-6529"
+      },
+      {
+        "additional_text": "Passive priority 2",
+        "id": "fixture-node-32416"
+      },
+      {
+        "id": "fixture-node-58528"
+      },
+      {
+        "additional_text": "Passive priority 3",
+        "id": "fixture-node-45363"
+      },
+      {
+        "id": "fixture-node-19011"
+      },
+      {
+        "id": "fixture-node-64284"
+      },
+      {
+        "additional_text": "Allocate Intelligence",
+        "id": "fixture-node-27373"
+      },
+      {
+        "additional_text": "Allocate Intelligence",
+        "id": "fixture-node-53405"
+      },
+      {
+        "id": "fixture-node-16090"
+      },
+      {
+        "id": "fixture-node-50302"
+      },
+      {
+        "id": "fixture-node-63470"
+      },
+      {
+        "additional_text": "Passive priority 4",
+        "id": "fixture-node-9908"
+      },
+      {
+        "id": "fixture-node-15484"
+      },
+      {
+        "id": "fixture-node-26798"
+      },
+      {
+        "id": "fixture-node-9638"
+      },
+      {
+        "additional_text": "Passive priority 5",
+        "id": "fixture-node-39083"
+      },
+      {
+        "additional_text": "Allocate Intelligence",
+        "id": "fixture-node-16725"
+      },
+      {
+        "additional_text": "Allocate Intelligence",
+        "id": "fixture-node-54811"
+      },
+      {
+        "id": "fixture-node-36163"
+      },
+      {
+        "id": "fixture-node-30390"
+      },
+      {
+        "additional_text": "Passive priority 6",
+        "id": "fixture-node-33978"
+      },
+      {
+        "additional_text": "Allocate Intelligence",
+        "id": "fixture-node-57703"
+      },
+      {
+        "id": "fixture-node-54485"
+      },
+      {
+        "additional_text": "Passive priority 7",
+        "id": "fixture-node-25482"
+      },
+      {
+        "id": "fixture-node-61472"
+      },
+      {
+        "additional_text": "Allocate Intelligence",
+        "id": "fixture-node-16845"
+      },
+      {
+        "additional_text": "Passive priority 8",
+        "id": "fixture-node-14540"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-63114"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-21387"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-53719"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-27082"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-3446"
+      },
+      {
+        "id": "fixture-node-41147"
+      },
+      {
+        "id": "fixture-node-23797"
+      },
+      {
+        "id": "fixture-node-31370"
+      },
+      {
+        "additional_text": "Passive priority 9",
+        "id": "fixture-node-32448"
+      },
+      {
+        "additional_text": "Passive priority 10",
+        "id": "fixture-node-32349"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-62498"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-51561"
+      },
+      {
+        "id": "fixture-node-7716"
+      },
+      {
+        "id": "fixture-node-11786"
+      },
+      {
+        "id": "fixture-node-29447"
+      },
+      {
+        "additional_text": "Passive priority 11",
+        "id": "fixture-node-18157"
+      },
+      {
+        "id": "fixture-node-14511"
+      },
+      {
+        "id": "fixture-node-18207"
+      },
+      {
+        "id": "fixture-node-53261"
+      },
+      {
+        "id": "fixture-node-30780"
+      },
+      {
+        "additional_text": "Passive priority 12",
+        "id": "fixture-node-5410"
+      },
+      {
+        "id": "fixture-node-55190"
+      },
+      {
+        "additional_text": "Passive priority 13",
+        "id": "fixture-node-4331"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-59777"
+      },
+      {
+        "id": "fixture-node-13937"
+      },
+      {
+        "id": "fixture-node-14693"
+      },
+      {
+        "additional_text": "Passive priority 14",
+        "id": "fixture-node-13980"
+      },
+      {
+        "id": "fixture-node-12276"
+      },
+      {
+        "id": "fixture-node-26725"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-27296"
+      },
+      {
+        "additional_text": "Allocate Dexterity",
+        "id": "fixture-node-52298"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-4527"
+      },
+      {
+        "id": "fixture-node-25591"
+      },
+      {
+        "id": "fixture-node-25315"
+      },
+      {
+        "id": "fixture-node-19820"
+      },
+      {
+        "additional_text": "Passive priority 15",
+        "id": "fixture-node-5686"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-59945"
+      },
+      {
+        "id": "fixture-node-64807"
+      },
+      {
+        "id": "fixture-node-46674"
+      },
+      {
+        "id": "fixture-node-35921"
+      },
+      {
+        "additional_text": "Passive priority 16",
+        "id": "fixture-node-5642"
+      },
+      {
+        "id": "fixture-node-53308"
+      },
+      {
+        "id": "fixture-node-17138"
+      },
+      {
+        "id": "fixture-node-51903"
+      },
+      {
+        "id": "fixture-node-55058"
+      },
+      {
+        "id": "fixture-node-63790"
+      },
+      {
+        "additional_text": "Passive priority 17",
+        "id": "fixture-node-48014"
+      },
+      {
+        "id": "fixture-node-40415"
+      },
+      {
+        "additional_text": "Allocate Intelligence",
+        "id": "fixture-node-22975"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-27439"
+      },
+      {
+        "additional_text": "Allocate Strength",
+        "id": "fixture-node-8600"
+      },
+      {
+        "id": "fixture-node-26568"
+      },
+      {
+        "id": "fixture-node-51732"
+      },
+      {
+        "id": "fixture-node-35863"
+      },
+      {
+        "additional_text": "Passive priority 18",
+        "id": "fixture-node-10774"
+      },
+      {
+        "id": "fixture-node-64870"
+      },
+      {
+        "id": "fixture-node-34090"
+      },
+      {
+        "id": "fixture-node-14655"
+      },
+      {
+        "additional_text": "Passive priority 19",
+        "id": "fixture-node-372"
+      },
+      {
+        "id": "fixture-node-49023"
+      },
+      {
+        "id": "fixture-node-49198"
+      },
+      {
+        "additional_text": "Passive priority 20",
+        "id": "fixture-node-22967"
+      },
+      {
+        "id": "fixture-node-4128"
+      },
+      {
+        "id": "fixture-node-21286"
+      },
+      {
+        "id": "fixture-node-45992"
+      },
+      {
+        "additional_text": "Passive priority 21",
+        "id": "fixture-node-17029"
+      },
+      {
+        "id": "fixture-node-35453"
+      },
+      {
+        "additional_text": "Ascendancy priority 1",
+        "id": "fixture-node-42275"
+      },
+      {
+        "id": "fixture-node-38014"
+      },
+      {
+        "additional_text": "Ascendancy priority 2",
+        "id": "fixture-node-3762"
+      },
+      {
+        "id": "fixture-node-19424"
+      },
+      {
+        "additional_text": "Ascendancy priority 3",
+        "id": "fixture-node-60634"
+      },
+      {
+        "id": "fixture-node-27418"
+      },
+      {
+        "additional_text": "Ascendancy priority 4",
+        "id": "fixture-node-30115"
+      },
+      {
+        "additional_text": "Passive priority 22",
+        "id": "fixture-node-1155",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 23",
+        "id": "fixture-node-1466",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 24",
+        "id": "fixture-node-2645",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-3980",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-8987",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-18073",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 25",
+        "id": "fixture-node-18505",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-19674",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-21426",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-22200",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-29646",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-30118",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-33496",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 26",
+        "id": "fixture-node-35220",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-36027",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-40121",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-40321",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-41493",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-43235",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 27",
+        "id": "fixture-node-44424",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-45090",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 28",
+        "id": "fixture-node-50253",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-52829",
+        "weapon_set": 1
+      },
+      {
+        "id": "fixture-node-60598",
+        "weapon_set": 1
+      },
+      {
+        "additional_text": "Passive priority 29",
+        "id": "fixture-node-1169",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-3949",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-3988",
+        "weapon_set": 2
+      },
+      {
+        "additional_text": "Passive priority 30",
+        "id": "fixture-node-9187",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-12418",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-15247",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-17999",
+        "weapon_set": 2
+      },
+      {
+        "additional_text": "Passive priority 31",
+        "id": "fixture-node-26070",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-27540",
+        "weapon_set": 2
+      },
+      {
+        "additional_text": "Passive priority 32",
+        "id": "fixture-node-28613",
+        "weapon_set": 2
+      },
+      {
+        "additional_text": "Passive priority 33",
+        "id": "fixture-node-31373",
+        "weapon_set": 2
+      },
+      {
+        "additional_text": "Passive priority 34",
+        "id": "fixture-node-35876",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-37226",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-38130",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-39598",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-42026",
+        "weapon_set": 2
+      },
+      {
+        "additional_text": "Passive priority 35",
+        "id": "fixture-node-46683",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-47429",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-50561",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-53194",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-62216",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-62973",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-63813",
+        "weapon_set": 2
+      },
+      {
+        "id": "fixture-node-63979",
+        "weapon_set": 2
+      }
+    ],
+    "skills": [
+      {
+        "id": "fixture-gem-68682538de1e16a0",
+        "level_interval": [
+          1,
+          100
+        ],
+        "support_skills": [
+          {
+            "id": "fixture-gem-3c0f647d0b18abbd",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-a16bee1d07c8c88b",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "id": "fixture-gem-c2d12777b1f085e2",
+            "level_interval": [
+              1,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-805d81af26e2c52f",
+        "level_interval": [
+          65,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-c61fe717f67be85d",
+            "level_interval": [
+              65,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-c943dc7030b6ef8a",
+            "level_interval": [
+              22,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-3f45514b748a2e99",
+        "level_interval": [
+          22,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-85fa41d89463066b",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-d43985ff5f268ec3",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-6fda93fea089e3e7",
+            "level_interval": [
+              65,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 4",
+            "id": "fixture-gem-c943dc7030b6ef8a",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 5",
+            "id": "fixture-gem-9961a5bb772ca51c",
+            "level_interval": [
+              65,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-a7b6ea8de02d641c",
+        "level_interval": [
+          65,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-c2d12777b1f085e2",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-3c0f647d0b18abbd",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-a16bee1d07c8c88b",
+            "level_interval": [
+              22,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-f79a136f76ab0e79",
+        "level_interval": [
+          22,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-b43dbf1ba80f5b96",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-6fda93fea089e3e7",
+            "level_interval": [
+              65,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-d913ccdf2d0a9c8e",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 4",
+            "id": "fixture-gem-66dd38f865637af9",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 5",
+            "id": "fixture-gem-739a6671950825b7",
+            "level_interval": [
+              65,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-9e31f4c4698c8a0a",
+        "level_interval": [
+          22,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-c943dc7030b6ef8a",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-6fda93fea089e3e7",
+            "level_interval": [
+              65,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-d43985ff5f268ec3",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 4",
+            "id": "fixture-gem-3d875f2725f27ef9",
+            "level_interval": [
+              65,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 5",
+            "id": "fixture-gem-9961a5bb772ca51c",
+            "level_interval": [
+              65,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-da4990983c4b1536",
+        "level_interval": [
+          22,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-678df1dd43147c2a",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-63fb95241d1d8169",
+            "level_interval": [
+              65,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-70326b0f579b2627",
+        "level_interval": [
+          65,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1\n\nSupport priority 4",
+            "id": "fixture-gem-3c0f647d0b18abbd",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3\n\nSupport priority 5",
+            "id": "fixture-gem-c2d12777b1f085e2",
+            "level_interval": [
+              1,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2\n\nSupport priority 6",
+            "id": "fixture-gem-a16bee1d07c8c88b",
+            "level_interval": [
+              22,
+              100
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fixture-gem-0652cc8a439320ec",
+        "level_interval": [
+          65,
+          100
+        ],
+        "support_skills": [
+          {
+            "additional_text": "Support priority 1",
+            "id": "fixture-gem-ee6241419af0e1a8",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 2",
+            "id": "fixture-gem-678df1dd43147c2a",
+            "level_interval": [
+              22,
+              100
+            ]
+          },
+          {
+            "additional_text": "Support priority 3",
+            "id": "fixture-gem-c9caa769313c77a7",
+            "level_interval": [
+              65,
+              100
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "class": "Warrior",
+  "item_sets": [
+    {
+      "slots": {
+        "Amulet": "Rarity: RARE\nBloodstone Amulet\nBloodstone Amulet\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Belt": "Rarity: RARE\nRawhide Belt\nRawhide Belt\n--------\nItem Level: 82\n--------\nImplicits: 0\n+20 to maximum Life",
+        "Body Armour": "Rarity: RARE\nIron Cuirass\nIron Cuirass\n--------\nItem Level: 82\n--------\nImplicits: 0\n+30 to maximum Life\n+52 to Armour",
+        "Boots": "Rarity: RARE\nBronze Greaves\nBronze Greaves\n--------\nItem Level: 82\n--------\nImplicits: 0\n15% increased Movement Speed",
+        "Charm 1": "Rarity: RARE\nThawing Charm\nThawing Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: RARE\nGreater Life Flask\nGreater Life Flask\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 2": "Rarity: RARE\nGreater Mana Flask\nGreater Mana Flask\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Gloves": "Rarity: RARE\nRingmail Gauntlets\nRingmail Gauntlets\n--------\nItem Level: 82\n--------\nImplicits: 0\n+20 to maximum Life\n+11% to Fire Resistance\nAdds 2 to 5 Physical Damage to Attacks\n+1 to Level of all Melee Skills",
+        "Helmet": "Rarity: RARE\nSoldier Greathelm\nSoldier Greathelm\n--------\nItem Level: 82\n--------\nImplicits: 0\n+30 to maximum Life",
+        "Ring 1": "Rarity: RARE\nSapphire Ring\nSapphire Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\n+30 to maximum Life\n+16% to Lightning Resistance\nAdds 1 to 10 Lightning damage to Attacks",
+        "Ring 2": "Rarity: RARE\nRuby Ring\nRuby Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\n+20 to maximum Life\nAdds 2 to 5 Physical Damage to Attacks",
+        "Weapon 1": "Rarity: RARE\nOak Greathammer\nOak Greathammer\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 1 to 36 Lightning Damage\n8% increased Attack Speed\n65% increased Physical Damage\nAdds 6 to 11 Physical Damage",
+        "Weapon 1 Swap": "Rarity: RARE\nFrenzied Talisman\nFrenzied Talisman\n--------\nItem Level: 82\n--------\nImplicits: 0\n5% increased Attack Speed"
+      },
+      "title": "1-31"
+    },
+    {
+      "slots": {
+        "Amulet": "Rarity: RARE\nBloodstone Amulet\nBloodstone Amulet\n--------\nItem Level: 82\n--------\nImplicits: 0\n+40 to maximum Life\n+16% to Fire Resistance\n+26% to Lightning Resistance",
+        "Belt": "Rarity: RARE\nRawhide Belt\nRawhide Belt\n--------\nItem Level: 82\n--------\nImplicits: 0\n+20 to maximum Life",
+        "Body Armour": "Rarity: RARE\nFull Plate\nFull Plate\n--------\nItem Level: 82\nSockets: S\nRune: Greater Iron Rune\n--------\nImplicits: 0\n+60 to maximum Life\n+21% to Fire Resistance\n+21% to Lightning Resistance\n+69 to Armour\n33% increased Armour",
+        "Boots": "Rarity: RARE\nTrimmed Greaves\nTrimmed Greaves\n--------\nItem Level: 82\n--------\nImplicits: 0\n+60 to maximum Life\n+21% to Lightning Resistance\n+52 to Armour\n20% increased Movement Speed",
+        "Charm 1": "Rarity: RARE\nThawing Charm\nThawing Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: RARE\nGreater Life Flask\nGreater Life Flask\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 2": "Rarity: RARE\nGreater Mana Flask\nGreater Mana Flask\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Gloves": "Rarity: RARE\nRiveted Mitts\nRiveted Mitts\n--------\nItem Level: 82\n--------\nImplicits: 0\n+40 to maximum Life\n+21% to Fire Resistance\nAdds 4 to 8 Physical Damage to Attacks\n+1 to Level of all Melee Skills",
+        "Helmet": "Rarity: RARE\nSpired Greathelm\nSpired Greathelm\n--------\nItem Level: 82\nSockets: S\nRune: Greater Storm Rune\n--------\nImplicits: 0\n+30 to maximum Life\n+16% to Lightning Resistance\n+108 to Armour",
+        "Ring 1": "Rarity: RARE\nSapphire Ring\nSapphire Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\n+40 to maximum Life\n+21% to Fire Resistance\n+26% to Lightning Resistance\nAdds 1 to 16 Lightning damage to Attacks",
+        "Ring 2": "Rarity: RARE\nRuby Ring\nRuby Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\n+40 to maximum Life\n+21% to Cold Resistance\n+21% to Lightning Resistance\nAdds 4 to 8 Physical Damage to Attacks",
+        "Weapon 1": "Rarity: RARE\nLeaden Greathammer\nLeaden Greathammer\n--------\nItem Level: 82\nSockets: S S\nRune: Greater Iron Rune\nRune: Greater Storm Rune\n--------\nImplicits: 0\nAdds 1 to 55 Lightning Damage\n8% increased Attack Speed\n85% increased Physical Damage\nAdds 10 to 18 Physical Damage",
+        "Weapon 1 Swap": "Rarity: RARE\nFrenzied Talisman\nFrenzied Talisman\n--------\nItem Level: 82\n--------\nImplicits: 0\n14% increased Attack Speed"
+      },
+      "title": "31+ Sunder"
+    },
+    {
+      "slots": {
+        "Amulet": "Rarity: RARE\nBloodstone Amulet\nBloodstone Amulet\n--------\nItem Level: 82\n--------\nanointment-shapeshifting18 (enchant)\n--------\nImplicits: 0\n+20% to Chaos Resistance\n+100 to maximum Life\n+26% to Fire Resistance\n+31% to Lightning Resistance\n33% increased Armour",
+        "Belt": "Rarity: RARE\nRawhide Belt\nRawhide Belt\n--------\nItem Level: 82\n--------\nImplicits: 0\n+20% to Chaos Resistance\n+140 to maximum Life\n+26% to Fire Resistance\n+31% to Cold Resistance\n+150 to maximum Mana",
+        "Body Armour": "Rarity: RARE\nOrnate Plate\nOrnate Plate\n--------\nItem Level: 82\nSockets: S S\nRune: Greater Iron Rune\nRune: Greater Iron Rune\n--------\nImplicits: 0\n+160 to maximum Life\n+21% to Fire Resistance\n+21% to Lightning Resistance\n+141 to Armour\n+32% of Armour also applies to Elemental Damage\n92% increased Armour",
+        "Boots": "Rarity: RARE\nVaal Greaves\nVaal Greaves\n--------\nItem Level: 82\nSockets: S\nRune: Soul Core Of Tacati\n--------\nImplicits: 0\n+100 to maximum Life\n+21% to Lightning Resistance\n+141 to Armour\n+32% of Armour also applies to Elemental Damage\n30% increased Movement Speed",
+        "Charm 1": "Rarity: RARE\nThawing Charm\nThawing Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Charm 2": "Rarity: RARE\nGolden Charm\nGolden Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Charm 3": "Rarity: RARE\nAmethyst Charm\nAmethyst Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: RARE\nUltimate Life Flask\nUltimate Life Flask\n--------\nItem Level: 82\n--------\nImplicits: 0\nGains 0.25 Charges per Second\nInstant Recovery\n50% reduced Amount Recovered",
+        "Flask 2": "Rarity: RARE\nUltimate Mana Flask\nUltimate Mana Flask\n--------\nItem Level: 82\n--------\nImplicits: 0\nGains 0.25 Charges per Second\n41% increased Recovery rate",
+        "Gloves": "Rarity: RARE\nVaal Mitts\nVaal Mitts\n--------\nItem Level: 82\nSockets: S\nRune: Greater Desert Rune\n--------\nImplicits: 0\n+120 to maximum Life\n+31% to Fire Resistance\nAdds 6 to 12 Physical Damage to Attacks\nLeeches 6% of Physical Damage as Mana\n+2 to Level of all Melee Skills",
+        "Helmet": "Rarity: RARE\nGuardian Greathelm\nGuardian Greathelm\n--------\nItem Level: 82\nSockets: S\nRune: Greater Storm Rune\n--------\nImplicits: 0\n+16% to Chaos Resistance\n+160 to maximum Life\n+16% to Lightning Resistance\n+226 to Armour\n+26% of Armour also applies to Elemental Damage",
+        "Ring 1": "Rarity: RARE\nSapphire Ring\nSapphire Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\n+16% to Chaos Resistance\n+80 to maximum Life\n+31% to Fire Resistance\n+31% to Lightning Resistance\n+150 to maximum Mana\nAdds 1 to 28 Lightning damage to Attacks",
+        "Ring 2": "Rarity: RARE\nRuby Ring\nRuby Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\n+180 to maximum Life\n+21% to Cold Resistance\n+21% to Lightning Resistance\nAdds 7 to 14 Physical Damage to Attacks\n+105 to maximum Mana",
+        "Weapon 1": "Rarity: RARE\nGiant Maul\nGiant Maul\n--------\nItem Level: 82\nSockets: S S\nRune: Greater Iron Rune\nRune: Greater Storm Rune\n--------\nImplicits: 0\nAdds 1 to 55 Lightning Damage\n8% increased Attack Speed\nSkills which create Fissures have a 15% chance to create an additional Fissure\n135% increased Physical Damage\nAdds 16 to 28 Physical Damage",
+        "Weapon 1 Swap": "Rarity: RARE\nGlass Shank\nGlass Shank\n--------\nItem Level: 82\n--------\nImplicits: 0\n14% increased Attack Speed",
+        "Weapon 2 Swap": "Rarity: RARE\nGlass Shank\nGlass Shank\n--------\nItem Level: 82\n--------\nImplicits: 0\n11% increased Attack Speed"
+      },
+      "title": "Early Endgame goals"
+    },
+    {
+      "slots": {
+        "Amulet": "Rarity: UNIQUE\nDefiance of Destiny\nDefiance of Destiny\n--------\nItem Level: 82\n--------\nanointment-all_attributes6 (enchant)\n--------\nImplicits: 0",
+        "Belt": "Rarity: UNIQUE\nMageblood\nMageblood\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Body Armour": "Rarity: RARE\nWarlord Cuirass\nWarlord Cuirass\n--------\nItem Level: 82\nSockets: S S S\nRune: Perfect Iron Rune\nRune: Perfect Iron Rune\nRune: Perfect Iron Rune\n--------\nImplicits: 0\n+299 to Armour\n107% increased Armour\n+234 to maximum Life\n+33 to Strength\n+42% to Cold Resistance\n+49% of Armour also applies to Elemental Damage",
+        "Boots": "Rarity: RARE\nTasalian Greaves\nTasalian Greaves\n--------\nItem Level: 82\nSockets: S S\nRune: Farruls Rune Of The Chase\nRune: Perfect Iron Rune\n--------\nImplicits: 0\n35% increased Movement Speed\n89% increased Armour\n+136 to maximum Life\n+32 to Strength\n+39% to Cold Resistance\n+40% of Armour also applies to Elemental Damage",
+        "Charm 1": "Rarity: UNIQUE\nRite of Passage\nGolden Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Charm 2": "Rarity: RARE\nThawing Charm\nThawing Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Charm 3": "Rarity: RARE\nSilver Charm\nSilver Charm\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Flask 1": "Rarity: RARE\nUltimate Life Flask\nUltimate Life Flask\n--------\nItem Level: 82\n--------\nImplicits: 0\n50% reduced Amount Recovered\nInstant Recovery\n17% reduced Charges per use",
+        "Flask 2": "Rarity: RARE\nUltimate Mana Flask\nUltimate Mana Flask\n--------\nItem Level: 82\n--------\nImplicits: 0\nGains 0.25 Charges per Second\n55% increased Recovery rate",
+        "Gloves": "Rarity: RARE\nMassive Mitts\nMassive Mitts\n--------\nItem Level: 82\nSockets: S\nRune: Greater Storm Rune\n--------\nImplicits: 0\n+171 to Armour\n94% increased Armour\n+149 to maximum Life\n+2 to Level of all Melee Skills\n15% increased Attack Speed\nLeech 8.51% of Physical Attack Damage as Mana",
+        "Helmet": "Rarity: RARE\nImperial Greathelm\nImperial Greathelm\n--------\nItem Level: 82\nSockets: S\nRune: Legacy Of Ezomyte Peak\n--------\nImplicits: 0\n+213 to Armour\n98% increased Armour\n+168 to maximum Life\n+42% to Fire Resistance\n+42% to Lightning Resistance\n+43% of Armour also applies to Elemental Damage",
+        "Ring 1": "Rarity: RARE\nAmethyst Ring\nAmethyst Ring\n--------\nItem Level: 82\n--------\nImplicits: 0\nAdds 13 to 23 Physical Damage to Attacks\n+126 to maximum Life\n+157 to maximum Mana\n+33 to Strength\n+15% to all Elemental Resistances\n+27% to Chaos Resistance",
+        "Ring 2": "Rarity: UNIQUE\nKalandra's Touch\nKalandra's Touch\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Weapon 1": "Rarity: RARE\nMassive Greathammer\nMassive Greathammer\n--------\nItem Level: 82\nSockets: S S\nRune: Greater Iron Rune\nRune: Iron Rune\n--------\nImplicits: 0\n234% increased Physical Damage\nAdds 37 to 62 Physical Damage\n+159 to Accuracy Rating\n28% increased Attack Speed\n30% reduced Attribute Requirements\n+4 to Level of all Melee Skills",
+        "Weapon 1 Swap": "Rarity: RARE\nSimple Dagger\nSimple Dagger\n--------\nItem Level: 82\n--------\nImplicits: 0\n+36 to Accuracy Rating\n10% increased Light Radius\n24% increased Attack Speed",
+        "Weapon 2": "Rarity: UNIQUE\nChernobog's Pillar\nChernobog's Pillar\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "Weapon 2 Swap": "Rarity: RARE\nSimple Dagger\nSimple Dagger\n--------\nItem Level: 82\n--------\nImplicits: 0\n+10% to Critical Damage Bonus\n24% increased Attack Speed"
+      },
+      "title": "Aspirational Gear"
+    }
+  ],
+  "level": "90",
+  "skill_sets": [
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Mace Strike",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Concentrated-Area",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Mace Strike"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rolling Slam",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Brink-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Rolling Slam"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Boneshatter",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Impact-Shockwave",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Boneshatter"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Pounce",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Pounce"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald of Ash",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald of Ash"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Perfect Strike",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Window-Of-Opportunity-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Perfect Strike"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Infernal Cry",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tireless",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Raging-Cry",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Infernal Cry"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ferocious Roar",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Infernal-Cry",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tireless",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Ferocious Roar"
+        }
+      ],
+      "title": "1-31"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Sunder",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fist-Of-War-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Aftershock-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 4",
+              "quality": "0"
+            }
+          ],
+          "label": "Sunder"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Forge Hammer",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fist-Of-War-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fire-Attunement",
+              "note": "Support priority 3",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Focus",
+              "note": "Support priority 4",
+              "quality": "0"
+            }
+          ],
+          "label": "Forge Hammer"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Earthshatter",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rage-Iii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Aftershock-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fist-Of-War-Ii",
+              "note": "Support priority 4",
+              "quality": "0"
+            }
+          ],
+          "label": "Earthshatter"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Herald of Ash",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Herald of Ash"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Ferocious Roar",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Infernal-Cry",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tireless",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Echoing-Cry",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Ferocious Roar"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Pounce",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-I",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cooldown-Recovery-I",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Pounce"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Time of Need",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cooldown-Recovery-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            }
+          ],
+          "label": "Time of Need"
+        }
+      ],
+      "title": "31+ Sunder"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Sunder",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fist-Of-War-Iii",
+              "note": "Support priority 5",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Aftershock-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Heavy-Swing",
+              "note": "Support priority 4",
+              "quality": "0"
+            }
+          ],
+          "label": "Sunder"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Forge Hammer",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fist-Of-War-Iii",
+              "note": "Support priority 5",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fire-Attunement",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Focus",
+              "note": "Support priority 3",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Penetration",
+              "note": "Support priority 4",
+              "quality": "0"
+            }
+          ],
+          "label": "Forge Hammer"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Earthshatter",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rage-Iii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Aftershock-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fist-Of-War-Iii",
+              "note": "Support priority 4",
+              "quality": "0"
+            }
+          ],
+          "label": "Earthshatter"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Time of Need",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cooldown-Recovery-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Vitality-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Time of Need"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Whispers of the Damned",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tireless",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Raging-Cry",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Echoing-Cry",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Whispers of the Damned"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "War Banner",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Prolonged-Duration-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Mobility",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "War Banner"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Infernal Cry",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tireless",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Raging-Cry",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Echoing-Cry",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Infernal Cry"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Shroud",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cooldown-Recovery-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Resilient-Shades-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Shroud"
+        }
+      ],
+      "title": "Early Endgame goals"
+    },
+    {
+      "groups": [
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Infernal Cry",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tireless",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Echoing-Cry",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Raging-Cry",
+              "quality": "0"
+            }
+          ],
+          "label": "Infernal Cry"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "War Banner",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Prolonged-Duration-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "War Banner"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Earthshatter",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rage-Iii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Aftershock-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fist-Of-War-Iii",
+              "note": "Support priority 3",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-Ii",
+              "note": "Support priority 4",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Life-Leech-Iii",
+              "note": "Support priority 5",
+              "quality": "0"
+            }
+          ],
+          "label": "Earthshatter"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Seismic Cry",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Raging-Cry",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tireless",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Echoing-Cry",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Seismic Cry"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Forge Hammer",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Armament-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fist-Of-War-Iii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Elemental-Focus",
+              "note": "Support priority 3",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fire-Attunement",
+              "note": "Support priority 4",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rakiatas-Flow",
+              "note": "Support priority 5",
+              "quality": "0"
+            }
+          ],
+          "label": "Forge Hammer"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Sunder",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Magnified-Area-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Fist-Of-War-Iii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Aftershock-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Heavy-Swing",
+              "note": "Support priority 4",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Life-Leech-Iii",
+              "note": "Support priority 5",
+              "quality": "0"
+            }
+          ],
+          "label": "Sunder"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Time of Need",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cooldown-Recovery-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Vitality-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            }
+          ],
+          "label": "Time of Need"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Whispers of the Damned",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Tireless",
+              "note": "Support priority 1\n\nSupport priority 4",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Raging-Cry",
+              "note": "Support priority 3\n\nSupport priority 5",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Echoing-Cry",
+              "note": "Support priority 2\n\nSupport priority 6",
+              "quality": "0"
+            }
+          ],
+          "label": "Whispers of the Damned"
+        },
+        {
+          "enabled": "true",
+          "gems": [
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Shroud",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Rapid-Attacks-Ii",
+              "note": "Support priority 1",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Cooldown-Recovery-Ii",
+              "note": "Support priority 2",
+              "quality": "0"
+            },
+            {
+              "enabled": "true",
+              "level": "20",
+              "nameSpec": "Resilient-Shades-Ii",
+              "note": "Support priority 3",
+              "quality": "0"
+            }
+          ],
+          "label": "Shroud"
+        }
+      ],
+      "title": "Aspirational Gear"
+    }
+  ],
+  "tree_specs": [
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [
+          "38323"
+        ],
+        "strNodes": []
+      },
+      "class_id": "3",
+      "jewels": {},
+      "node_notes": {
+        "14540": "Passive priority 4",
+        "18505": "Passive priority 5",
+        "30115": "Ascendancy priority 2",
+        "39083": "Passive priority 6",
+        "45363": "Passive priority 2",
+        "48006": "Passive priority 7",
+        "52392": "Passive priority 3",
+        "5710": "Passive priority 1",
+        "60634": "Ascendancy priority 1"
+      },
+      "nodes": [
+        "3936",
+        "5710",
+        "5920",
+        "9638",
+        "14540",
+        "16725",
+        "16845",
+        "18073",
+        "18505",
+        "19011",
+        "19424",
+        "26092",
+        "26798",
+        "27373",
+        "27418",
+        "30115",
+        "30123",
+        "33556",
+        "34210",
+        "36027",
+        "36629",
+        "38323",
+        "39083",
+        "43164",
+        "45090",
+        "45363",
+        "46325",
+        "48006",
+        "51921",
+        "52392",
+        "52574",
+        "53405",
+        "54811",
+        "55473",
+        "55478",
+        "57703",
+        "58528",
+        "60634",
+        "63114",
+        "64284",
+        "64939"
+      ],
+      "title": "1-31",
+      "weapon_sets": {}
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [
+          "38323"
+        ],
+        "strNodes": []
+      },
+      "class_id": "3",
+      "jewels": {},
+      "node_notes": {
+        "1155": "Passive priority 9",
+        "12000": "Ascendancy priority 1",
+        "13980": "Passive priority 8",
+        "14540": "Passive priority 3",
+        "18157": "Passive priority 19",
+        "18505": "Passive priority 7",
+        "25482": "Passive priority 17",
+        "26070": "Passive priority 15",
+        "27950": "Passive priority 16",
+        "28613": "Passive priority 21",
+        "31373": "Passive priority 13",
+        "32416": "Passive priority 11",
+        "35220": "Passive priority 10",
+        "35876": "Passive priority 14",
+        "39083": "Passive priority 4",
+        "44424": "Passive priority 18",
+        "45363": "Passive priority 2",
+        "46683": "Passive priority 20",
+        "48006": "Passive priority 5",
+        "52392": "Passive priority 6",
+        "5710": "Passive priority 1",
+        "7721": "Passive priority 12"
+      },
+      "nodes": [
+        "1155",
+        "3446",
+        "3936",
+        "3949",
+        "3988",
+        "4128",
+        "5710",
+        "6529",
+        "7716",
+        "7721",
+        "8987",
+        "9638",
+        "11786",
+        "12000",
+        "12276",
+        "12418",
+        "13937",
+        "13980",
+        "14540",
+        "14693",
+        "15247",
+        "16168",
+        "16725",
+        "16845",
+        "18073",
+        "18157",
+        "18505",
+        "19011",
+        "21387",
+        "21426",
+        "25482",
+        "26070",
+        "26092",
+        "26324",
+        "26725",
+        "26798",
+        "27082",
+        "27296",
+        "27373",
+        "27540",
+        "27726",
+        "27950",
+        "28613",
+        "29447",
+        "29646",
+        "30118",
+        "30123",
+        "31373",
+        "32416",
+        "33496",
+        "33556",
+        "34210",
+        "35220",
+        "35876",
+        "36027",
+        "38130",
+        "38323",
+        "39083",
+        "39598",
+        "40121",
+        "40321",
+        "43164",
+        "43235",
+        "44424",
+        "45090",
+        "45363",
+        "46325",
+        "46683",
+        "48006",
+        "50561",
+        "51561",
+        "51690",
+        "52392",
+        "52829",
+        "53194",
+        "53405",
+        "53719",
+        "54232",
+        "54283",
+        "54485",
+        "54811",
+        "55473",
+        "55478",
+        "57703",
+        "58528",
+        "59777",
+        "60598",
+        "62498",
+        "62973",
+        "63114",
+        "64284",
+        "64939"
+      ],
+      "title": "31+ Sunder",
+      "weapon_sets": {
+        "1": [
+          "1155",
+          "8987",
+          "18073",
+          "18505",
+          "21426",
+          "26092",
+          "29646",
+          "30118",
+          "30123",
+          "33496",
+          "34210",
+          "35220",
+          "36027",
+          "43235",
+          "45090",
+          "52392",
+          "64939"
+        ],
+        "2": [
+          "3949",
+          "3988",
+          "12418",
+          "15247",
+          "26070",
+          "27540",
+          "28613",
+          "31373",
+          "35876",
+          "38130",
+          "39598",
+          "46683",
+          "50561",
+          "53194",
+          "62973"
+        ]
+      }
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [],
+        "intNodes": [
+          "38323"
+        ],
+        "strNodes": []
+      },
+      "class_id": "3",
+      "jewels": {},
+      "node_notes": {
+        "10774": "Passive priority 22",
+        "1155": "Passive priority 7",
+        "1169": "Passive priority 25",
+        "13980": "Passive priority 6",
+        "14540": "Passive priority 3",
+        "1466": "Passive priority 26",
+        "18157": "Passive priority 17",
+        "18505": "Passive priority 5",
+        "25482": "Passive priority 16",
+        "26070": "Passive priority 14",
+        "2645": "Passive priority 13",
+        "27950": "Passive priority 15",
+        "28613": "Passive priority 19",
+        "30115": "Ascendancy priority 2",
+        "31373": "Passive priority 9",
+        "32416": "Passive priority 11",
+        "32448": "Passive priority 24",
+        "35220": "Passive priority 8",
+        "35876": "Passive priority 10",
+        "372": "Passive priority 23",
+        "3762": "Ascendancy priority 4",
+        "39083": "Passive priority 4",
+        "42275": "Ascendancy priority 3",
+        "4331": "Passive priority 29",
+        "44424": "Passive priority 21",
+        "45363": "Passive priority 2",
+        "46683": "Passive priority 18",
+        "48014": "Passive priority 27",
+        "50253": "Passive priority 12",
+        "5410": "Passive priority 28",
+        "5642": "Passive priority 30",
+        "5710": "Passive priority 1",
+        "60634": "Ascendancy priority 1",
+        "9187": "Passive priority 20",
+        "9908": "Passive priority 31"
+      },
+      "nodes": [
+        "372",
+        "1155",
+        "1169",
+        "1466",
+        "2645",
+        "3446",
+        "3762",
+        "3936",
+        "3949",
+        "3980",
+        "3988",
+        "4128",
+        "4331",
+        "4527",
+        "5410",
+        "5642",
+        "5710",
+        "6529",
+        "7716",
+        "8600",
+        "8987",
+        "9187",
+        "9638",
+        "9908",
+        "10774",
+        "11786",
+        "12276",
+        "12418",
+        "13937",
+        "13980",
+        "14511",
+        "14540",
+        "14655",
+        "14693",
+        "15247",
+        "15484",
+        "16090",
+        "16725",
+        "16845",
+        "17138",
+        "17999",
+        "18073",
+        "18157",
+        "18207",
+        "18505",
+        "19011",
+        "19424",
+        "19674",
+        "21387",
+        "21426",
+        "22200",
+        "22975",
+        "23797",
+        "25482",
+        "26070",
+        "26324",
+        "26568",
+        "26725",
+        "26798",
+        "27082",
+        "27296",
+        "27373",
+        "27418",
+        "27439",
+        "27540",
+        "27950",
+        "28613",
+        "29447",
+        "29646",
+        "30115",
+        "30118",
+        "30780",
+        "31370",
+        "31373",
+        "32416",
+        "32448",
+        "33496",
+        "33556",
+        "34090",
+        "35220",
+        "35453",
+        "35863",
+        "35876",
+        "35921",
+        "36027",
+        "36389",
+        "37226",
+        "38014",
+        "38130",
+        "38323",
+        "39083",
+        "39598",
+        "40121",
+        "40321",
+        "40415",
+        "41147",
+        "41493",
+        "42026",
+        "42275",
+        "43164",
+        "43235",
+        "44424",
+        "45090",
+        "45363",
+        "46325",
+        "46674",
+        "46683",
+        "47429",
+        "48014",
+        "50253",
+        "50302",
+        "50561",
+        "51561",
+        "51732",
+        "51903",
+        "52298",
+        "52829",
+        "53194",
+        "53261",
+        "53308",
+        "53405",
+        "53719",
+        "54283",
+        "54485",
+        "54811",
+        "55058",
+        "55190",
+        "55473",
+        "57703",
+        "58528",
+        "59777",
+        "59945",
+        "60598",
+        "60634",
+        "61472",
+        "62498",
+        "62973",
+        "63114",
+        "63470",
+        "63790",
+        "63813",
+        "64284",
+        "64807",
+        "64870"
+      ],
+      "title": "Early Endgame goals",
+      "weapon_sets": {
+        "1": [
+          "1155",
+          "2645",
+          "8987",
+          "18073",
+          "18505",
+          "19674",
+          "21426",
+          "22200",
+          "29646",
+          "30118",
+          "33496",
+          "35220",
+          "36027",
+          "36389",
+          "40121",
+          "40321",
+          "41493",
+          "43235",
+          "44424",
+          "45090",
+          "50253",
+          "52829",
+          "60598"
+        ],
+        "2": [
+          "1169",
+          "3949",
+          "3988",
+          "9187",
+          "12418",
+          "15247",
+          "17999",
+          "26070",
+          "27540",
+          "28613",
+          "31373",
+          "35876",
+          "37226",
+          "38130",
+          "39598",
+          "42026",
+          "46683",
+          "47429",
+          "50561",
+          "53194",
+          "62973",
+          "63813"
+        ]
+      }
+    },
+    {
+      "ascendancy_id": "1",
+      "attributes": {
+        "dexNodes": [
+          "52298"
+        ],
+        "intNodes": [
+          "16725",
+          "16845",
+          "22975",
+          "27373",
+          "53405",
+          "54811",
+          "57703"
+        ],
+        "strNodes": [
+          "3446",
+          "4527",
+          "8600",
+          "21387",
+          "27082",
+          "27296",
+          "27439",
+          "51561",
+          "53719",
+          "59777",
+          "59945",
+          "62498",
+          "63114"
+        ]
+      },
+      "class_id": "3",
+      "jewels": {
+        "15484": "Rarity: UNIQUE\nHeart Of The Well\nHeart Of The Well\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "26725": "Rarity: RARE\nDiamond\nDiamond\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "40415": "Rarity: UNIQUE\nPale Sovereigns Demand\nPale Sovereigns Demand\n--------\nItem Level: 82\n--------\nImplicits: 0",
+        "55190": "Rarity: RARE\nDiamond\nDiamond\n--------\nItem Level: 82\n--------\nImplicits: 0"
+      },
+      "node_notes": {
+        "10774": "Passive priority 18",
+        "1155": "Passive priority 22",
+        "1169": "Passive priority 29",
+        "13980": "Passive priority 14",
+        "14540": "Passive priority 8",
+        "1466": "Passive priority 23",
+        "17029": "Passive priority 21",
+        "18157": "Passive priority 11",
+        "18505": "Passive priority 25",
+        "22967": "Passive priority 20",
+        "25482": "Passive priority 7",
+        "26070": "Passive priority 31",
+        "2645": "Passive priority 24",
+        "28613": "Passive priority 32",
+        "30115": "Ascendancy priority 4",
+        "31373": "Passive priority 33",
+        "32349": "Passive priority 10",
+        "32416": "Passive priority 2",
+        "32448": "Passive priority 9",
+        "33978": "Passive priority 6",
+        "35220": "Passive priority 26",
+        "35876": "Passive priority 34",
+        "372": "Passive priority 19",
+        "3762": "Ascendancy priority 2",
+        "39083": "Passive priority 5",
+        "42275": "Ascendancy priority 1",
+        "4331": "Passive priority 13",
+        "44424": "Passive priority 27",
+        "45363": "Passive priority 3",
+        "46683": "Passive priority 35",
+        "48014": "Passive priority 17",
+        "50253": "Passive priority 28",
+        "5410": "Passive priority 12",
+        "5642": "Passive priority 16",
+        "5686": "Passive priority 15",
+        "5710": "Passive priority 1",
+        "60634": "Ascendancy priority 3",
+        "9187": "Passive priority 30",
+        "9908": "Passive priority 4"
+      },
+      "nodes": [
+        "372",
+        "1155",
+        "1169",
+        "1466",
+        "2645",
+        "3446",
+        "3762",
+        "3936",
+        "3949",
+        "3980",
+        "3988",
+        "4128",
+        "4331",
+        "4527",
+        "5410",
+        "5642",
+        "5686",
+        "5710",
+        "6529",
+        "7716",
+        "8600",
+        "8987",
+        "9187",
+        "9638",
+        "9908",
+        "10774",
+        "11786",
+        "12276",
+        "12418",
+        "13937",
+        "13980",
+        "14511",
+        "14540",
+        "14655",
+        "14693",
+        "15247",
+        "15484",
+        "16090",
+        "16725",
+        "16845",
+        "17029",
+        "17138",
+        "17999",
+        "18073",
+        "18157",
+        "18207",
+        "18505",
+        "19011",
+        "19424",
+        "19674",
+        "19820",
+        "21286",
+        "21387",
+        "21426",
+        "22200",
+        "22967",
+        "22975",
+        "23797",
+        "25315",
+        "25482",
+        "25591",
+        "26070",
+        "26568",
+        "26725",
+        "26798",
+        "27082",
+        "27296",
+        "27373",
+        "27418",
+        "27439",
+        "27540",
+        "28613",
+        "29447",
+        "29646",
+        "30115",
+        "30118",
+        "30390",
+        "30780",
+        "31370",
+        "31373",
+        "32349",
+        "32416",
+        "32448",
+        "33496",
+        "33556",
+        "33978",
+        "34090",
+        "35220",
+        "35453",
+        "35863",
+        "35876",
+        "35921",
+        "36027",
+        "36163",
+        "37226",
+        "38014",
+        "38130",
+        "39083",
+        "39598",
+        "40121",
+        "40321",
+        "40415",
+        "41147",
+        "41493",
+        "42026",
+        "42275",
+        "43164",
+        "43235",
+        "44424",
+        "45090",
+        "45363",
+        "45992",
+        "46325",
+        "46674",
+        "46683",
+        "47429",
+        "48014",
+        "49023",
+        "49198",
+        "50253",
+        "50302",
+        "50561",
+        "51561",
+        "51732",
+        "51903",
+        "52298",
+        "52829",
+        "53194",
+        "53261",
+        "53308",
+        "53405",
+        "53719",
+        "54485",
+        "54811",
+        "55058",
+        "55190",
+        "55473",
+        "57703",
+        "58528",
+        "59777",
+        "59945",
+        "60598",
+        "60634",
+        "61472",
+        "62216",
+        "62498",
+        "62973",
+        "63114",
+        "63470",
+        "63790",
+        "63813",
+        "63979",
+        "64284",
+        "64807",
+        "64870"
+      ],
+      "title": "Aspirational Gear",
+      "weapon_sets": {
+        "1": [
+          "1155",
+          "1466",
+          "2645",
+          "3980",
+          "8987",
+          "18073",
+          "18505",
+          "19674",
+          "21426",
+          "22200",
+          "29646",
+          "30118",
+          "33496",
+          "35220",
+          "36027",
+          "40121",
+          "40321",
+          "41493",
+          "43235",
+          "44424",
+          "45090",
+          "50253",
+          "52829",
+          "60598"
+        ],
+        "2": [
+          "1169",
+          "3949",
+          "3988",
+          "9187",
+          "12418",
+          "15247",
+          "17999",
+          "26070",
+          "27540",
+          "28613",
+          "31373",
+          "35876",
+          "37226",
+          "38130",
+          "39598",
+          "42026",
+          "46683",
+          "47429",
+          "50561",
+          "53194",
+          "62216",
+          "62973",
+          "63813",
+          "63979"
+        ]
+      }
+    }
+  ]
+}

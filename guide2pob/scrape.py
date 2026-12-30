@@ -2,13 +2,15 @@
 
 Mobalytics is a Next.js app that embeds the full structured build inside a
 ``window.__PRELOADED_STATE__`` blob in the page HTML, so no login, browser
-automation, or API key is needed - a plain HTTP GET with browser-like headers
-is enough.
+automation, or API key is needed. Public guides normally work with urllib;
+an optional HTTP client provides compatibility with sites that reject it.
 """
 import html as _html
 import json
 import re
+import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 
 _HEADERS = {
     'User-Agent': ('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) '
@@ -22,15 +24,40 @@ class ScrapeError(RuntimeError):
     pass
 
 
+def _fetch_compatible(url, timeout):
+    """Retry a public Mobalytics page once using the optional HTTP client."""
+    try:
+        from curl_cffi import requests
+    except ImportError as e:
+        raise ScrapeError(
+            f"HTTP 403 fetching {url}; install the optional Mobalytics HTTP "
+            "support with python -m pip install curl_cffi, "
+            "or save the public guide HTML in your browser and import it locally"
+        ) from e
+    try:
+        response = requests.get(url, impersonate="chrome", timeout=timeout)
+        response.raise_for_status()
+        return response.text
+    except Exception as e:
+        raise ScrapeError(f"failed to fetch {url} with optional HTTP client: {e}") from e
+
+
 def fetch_html(url, timeout=30):
-    """Download a Mobalytics build page."""
-    if 'mobalytics.gg' not in url:
+    """Download a public Mobalytics build page, retrying HTTP 403 once."""
+    parsed = urlsplit(url)
+    if parsed.scheme not in ('http', 'https') or parsed.hostname not in (
+            'mobalytics.gg', 'www.mobalytics.gg'):
         raise ScrapeError(f"not a mobalytics URL: {url}")
     req = urllib.request.Request(url, headers=_HEADERS)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.read().decode('utf-8', errors='replace')
-    except Exception as e:  # noqa: BLE001 - surface any network failure cleanly
+    except urllib.error.HTTPError as e:
+        e.close()
+        if e.code == 403:
+            return _fetch_compatible(url, timeout)
+        raise ScrapeError(f"failed to fetch {url}: {e}") from e
+    except Exception as e:
         raise ScrapeError(f"failed to fetch {url}: {e}") from e
 
 

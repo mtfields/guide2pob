@@ -142,6 +142,104 @@ class TestParsePobXml(unittest.TestCase):
         self.assertIn('mobalytics.gg', p['notes'])
 
 
+class TestBuildPlannerMetadata(unittest.TestCase):
+    XML = """<PathOfBuilding2>
+      <Build className="Witch" ascendClassName="Lich" level="90"/>
+      <Tree activeSpec="1">
+        <Spec title="Route - Step 01" nodes="1,2,3,4,5">
+          <WeaponSet1 nodes="2,999"/>
+          <WeaponSet2 nodes="3"/>
+          <WeaponSet3 nodes="4"/>
+          <Overrides><AttributeOverride strNodes="1" dexNodes="5" intNodes=""/></Overrides>
+          <Notes><Note nodeId="2">Passive priority 1</Note>
+            <Note nodeId="5">Use after Strength &amp; life.</Note>
+            <Note nodeId="999">Not allocated</Note></Notes>
+        </Spec>
+        <Spec title="Other route" nodes="1,2"/>
+      </Tree>
+      <Skills activeSkillSet="7">
+        <SkillSet id="7" title="Act 1">
+          <Skill><Gem nameSpec="Essence Drain"/></Skill>
+        </SkillSet>
+        <SkillSet id="8" title="Act 3">
+          <Skill><Gem nameSpec="Essence Drain" note="Skill priority 1"/>
+            <Gem nameSpec="Unmapped support" enabled="false" note="Ignore"/>
+            <Gem nameSpec="Controlled Destruction" note="Support priority 2 &amp; more&#10;Upgrade later."/>
+          </Skill>
+          <Skill label="Second group"><Gem nameSpec="Essence Drain"/>
+            <Gem nameSpec="Controlled Destruction" note="Support priority 1"/>
+          </Skill>
+        </SkillSet>
+        <SkillSet id="9" title="Empty"/>
+      </Skills>
+      <Items activeItemSet="5">
+        <Item id="1">Rarity: RARE
+Early
+Withered Wand</Item>
+        <Item id="2">Rarity: RARE
+Late
+Withered Wand</Item>
+        <ItemSet id="5" title="Act 1"><Slot name="Weapon 1" itemId="1"/></ItemSet>
+        <ItemSet id="9" title="Act 3"><Slot name="Weapon 1" itemId="2"/></ItemSet>
+        <ItemSet id="10" title="Empty"/>
+      </Items>
+      <Notes>Build notes</Notes>
+    </PathOfBuilding2>"""
+
+    def test_weapon_sets_notes_and_attribute_recommendations(self):
+        parsed = parse_pob_xml(self.XML)
+        self.assertEqual(parsed['node_ids'], ['1', '2', '3', '4', '5'])
+        self.assertEqual(parsed['weapon_sets'], {'2': 1, '3': 2, '4': 3})
+        self.assertNotIn('999', parsed['node_notes'])
+        self.assertEqual(parsed['notes'], 'Build notes')
+        result = build_dotbuild(parsed, node_id_map={str(i): str(i) for i in range(1, 6)})
+        self.assertEqual(result['passives'], [
+            {'id': '1', 'additional_text': 'Allocate Strength'},
+            {'id': '2', 'weapon_set': 1, 'additional_text': 'Passive priority 1'},
+            {'id': '3', 'weapon_set': 2},
+            {'id': '4', 'weapon_set': 3},
+            {'id': '5', 'additional_text':
+             '<rgb(134, 189, 163)>{Allocate Dexterity}\nUse after Strength & life.'},
+        ])
+
+    def test_independent_sets_and_gem_instance_notes(self):
+        parsed = parse_pob_xml(self.XML)
+        self.assertEqual(parsed['slot_map']['Weapon 1'], '2')
+        result = build_dotbuild(parsed, pob=_fake_pob_with_gems(), node_id_map={})
+        first, second = result['skills']
+        self.assertEqual(first['additional_text'], 'Skill priority 1')
+        self.assertEqual(first['support_skills'][0]['additional_text'],
+                         'Support priority 2 & more\nUpgrade later.')
+        self.assertEqual(second['support_skills'][0]['additional_text'], 'Support priority 1')
+        self.assertNotIn('additional_text', second)
+
+    def test_active_selection_uses_ids_and_keeps_early_sets(self):
+        parsed = parse_pob_xml(self.XML, prefer='active')
+        self.assertEqual(parsed['slot_map']['Weapon 1'], '1')
+        self.assertEqual(parsed['skill_groups'][0]['gems'], ['Essence Drain'])
+        self.assertEqual(parsed['weapon_sets'], {'2': 1, '3': 2, '4': 3})
+
+    def test_unique_title_preserves_explicit_pairing(self):
+        xml = self.XML.replace('title="Route - Step 01"', 'title="Act 1"')
+        parsed = parse_pob_xml(xml)
+        self.assertEqual(parsed['slot_map']['Weapon 1'], '1')
+        self.assertEqual(parsed['skill_groups'][0]['gems'], ['Essence Drain'])
+
+    def test_invalid_active_indices_fall_back(self):
+        xml = self.XML.replace('activeSpec="1"', 'activeSpec="99"')
+        xml = xml.replace('activeSkillSet="7"', 'activeSkillSet="99"')
+        xml = xml.replace('activeItemSet="5"', 'activeItemSet="bad"')
+        parsed = parse_pob_xml(xml, prefer='active')
+        self.assertEqual(parsed['node_ids'], ['1', '2', '3', '4', '5'])
+        self.assertEqual(parsed['slot_map']['Weapon 1'], '1')
+        self.assertEqual(parsed['skill_groups'][0]['gems'], ['Essence Drain'])
+
+    def test_conflicting_weapon_modes_are_rejected(self):
+        xml = self.XML.replace('<WeaponSet2 nodes="3"/>', '<WeaponSet2 nodes="2,3"/>')
+        with self.assertRaisesRegex(ValueError, 'Conflicting weapon-set'):
+            parse_pob_xml(xml)
+
+
 class TestItemHelpers(unittest.TestCase):
     def test_unique_detected(self):
         name, uniq = _item_name_and_unique('Rarity: UNIQUE\nAtziri\'s Disdain\nHubris Circlet')

@@ -119,12 +119,24 @@ def load_build(source, timeout=30):
     text = open(source, encoding='utf-8').read()
     if source.endswith('.json'):
         data = json.loads(text)
-        if 'planner' in data and 'items' in data:
-            # Raw outer JSON (as saved from the planner page)
+        if not isinstance(data, dict):
+            raise ScrapeError("JSON file not recognized as Maxroll planner data")
+        if 'passives' in data:
+            inner = dict(data)
+        elif isinstance(data.get('planner'), dict):
             inner = dict(data['planner'])
-            inner['items'] = data.get('items') or {}
-            return {'name': 'build', 'class': '', 'ascendancy': ''}, inner, None
-        raise ScrapeError("JSON file not recognized as Maxroll planner data")
+        elif isinstance(data.get('profiles'), list) and data['profiles']:
+            idx = data.get('activeProfile', 0)
+            if type(idx) is not int or not 0 <= idx < len(data['profiles']):
+                raise ScrapeError("Invalid Maxroll active profile")
+            inner = dict(data['profiles'][idx])
+        else:
+            raise ScrapeError("JSON file not recognized as Maxroll planner data")
+        if 'passives' not in inner:
+            raise ScrapeError("JSON file has no Maxroll passive tree data")
+        inner['items'] = data.get('items') or inner.get('items') or {}
+        return {'name': inner.get('name') or 'build',
+                'ascendancy': inner.get('ascendancy', '')}, inner, None
     profile, planner = _parse_planner_html(text)
     return profile, planner, text
 
