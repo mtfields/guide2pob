@@ -22,7 +22,7 @@ from .convert import convert, convert_merged
 from .convert_maxroll import (
     convert as convert_maxroll,
     convert_merged as convert_merged_maxroll,
-    _resolve as _resolve_maxroll)
+    _resolve as _resolve_maxroll, _tree_progression)
 from .convert_poe1 import (
     convert as convert_poe1,
     convert_merged as convert_merged_poe1,
@@ -68,7 +68,19 @@ def _detect_game(source):
 
 
 def _is_maxroll(source):
-    return 'maxroll.gg' in source
+    if 'maxroll.gg' in source:
+        return True
+    if source.lower().endswith('.json') and os.path.isfile(source):
+        try:
+            with open(source, encoding='utf-8-sig') as file:
+                data = json.load(file)
+            return isinstance(data, dict) and ('passives' in data or
+                isinstance(data.get('planner'), dict) and 'passives' in data['planner'] or
+                isinstance(data.get('profiles'), list) and
+                any(isinstance(p, dict) and 'passives' in p for p in data['profiles']))
+        except (OSError, ValueError):
+            return False
+    return False
 
 
 def _build_parser():
@@ -108,9 +120,8 @@ def _build_parser():
                    help='upload to pobb.in and print a shareable link')
     p.add_argument('-p', '--print-code', action='store_true',
                    help='print the import code to stdout even when -o is set')
-    p.add_argument('--open', action='store_true', default=True,
-                   help='upload to pobb.in and open the build in Path of Building '
-                        '(default: on)')
+    p.add_argument('--open', action='store_true', default=False,
+                   help='open the build in Path of Building (may upload to pobb.in; opt-in)')
     p.add_argument('--no-open', dest='open', action='store_false',
                    help='disable auto-open in Path of Building')
     p.add_argument('--info', action='store_true',
@@ -543,21 +554,16 @@ def _run_maxroll(source, args):
     p_vars = passive_variants(planner)
     e_vars = equipment_variants(planner)
     s_steps_list = skill_steps(planner)
-    n = max(len(p_vars), len(e_vars), len(s_steps_list), 1)
+    n = len(p_vars)
 
-    name = profile.get('name', 'build')
-    print(f'build: {name}  ({n} phase{"s" if n != 1 else ""})',
+    name = profile.get('name') or planner.get('name') or 'build'
+    print(f'build: {name}  ({n} passive variant{"s" if n != 1 else ""})',
           file=sys.stderr)
     print('game:  PoE2', file=sys.stderr)
 
-    # Build titles from the longest list
-    longest = max(p_vars, e_vars, s_steps_list, key=lambda lst: len(lst))
-    titles = [(v.get('name') if isinstance(v, dict) else f'Phase {i}')
-              for i, v in enumerate(longest)]
-    while len(titles) < n:
-        titles.append(f'Phase {len(titles)}')
-
-    slug = slug_from_url_maxroll(source) or 'build'
+    titles = [variant.get('name') or f'Tree {i + 1}'
+              for i, variant in enumerate(p_vars)]
+    slug = slug_from_url_maxroll(source) or os.path.splitext(os.path.basename(source))[0] or 'build'
 
     notes_parts = [name, source]
     if guide_html:
@@ -568,7 +574,7 @@ def _run_maxroll(source, args):
         if gt:
             notes_parts.append(gt)
     if titles:
-        lines = ['Phases:'] + [f'  {i}: {t}' for i, t in enumerate(titles)]
+        lines = ['Passive variants:'] + [f'  {i}: {t}' for i, t in enumerate(titles)]
         notes_parts.append('\n'.join(lines))
     notes = '\n\n'.join(p for p in notes_parts if p)
 
@@ -586,10 +592,17 @@ def _run_maxroll(source, args):
         except ValueError:
             asc_raw = planner.get('ascendancy', '')
             print(f'class:    {asc_raw} (unresolved - use --ascendancy)')
-        print(f'phases:   {n}')
-        for i, t in enumerate(titles):
-            n_nodes = len(_parse_history(p_vars[i].get('history') if i < len(p_vars) else {})[0])
-            print(f'  [{i}] {t:<30}  {n_nodes} nodes')
+        try:
+            progression = _tree_progression(planner, progression_order=not args.no_reorder)
+        except ValueError as e:
+            print(f'error: {e}', file=sys.stderr)
+            return 1
+        print(f'tree snapshots: {len(progression)}')
+        for i, (title, history, _) in enumerate(progression):
+            main, second = _parse_history(history)
+            print(f'  [{i}] {title}: {len(main) + len(second)} nodes')
+        print(f'skill sets: {len(s_steps_list)}')
+        print(f'equipment sets: {len(e_vars)}')
         return 0
 
     if args.json:
@@ -608,12 +621,17 @@ def _run_maxroll(source, args):
             print(f'error: {e}', file=sys.stderr)
             return 1
         print(f"# merged: {meta['class']} / {meta['ascendancy']}  "
-              f"- {meta['variant_count']} phases, tree {meta['tree_version']}",
+              f"- {meta['variant_count']} trees, {meta['skill_set_count']} skill sets, "
+              f"{meta['item_set_count']} equipment sets, tree {meta['tree_version']}",
               file=sys.stderr)
         _output(meta, slug, None, args, None, game='poe2')
         return 0
 
-    # Single variant
+    # A standalone export selects the final tree of a passive route, using
+    # the corresponding skill/equipment index (or last available set).
+    if not n:
+        print('error: no passive variants', file=sys.stderr)
+        return 1
     variant_arg = args.variant if args.variant is not None else str(n - 1)
     if variant_arg == 'all':
         indices = list(range(n))
@@ -630,7 +648,7 @@ def _run_maxroll(source, args):
 
     rc = 0
     for idx in indices:
-        title = titles[idx] if idx < len(titles) else None
+        title = titles[idx] if 0 <= idx < len(titles) else None
         try:
             meta = convert_maxroll(
                 planner, profile, variant_idx=idx, pob=pob,

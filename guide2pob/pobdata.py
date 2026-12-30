@@ -17,12 +17,16 @@ _DEFAULT_PATHS = [
     os.path.expandvars(r'%PROGRAMFILES%\Path of Building Community (PoE2)'),
     os.path.expanduser('~/Library/Application Support/Path of Building Community (PoE2)'),
     os.path.expanduser('~/.local/share/Path of Building Community (PoE2)'),
+    os.path.expanduser('~/.local/share/RustyPathOfBuilding2'),
+    os.path.expanduser('~/.var/app/community.pathofbuilding.PathOfBuilding/data/RustyPathOfBuilding2'),
 ]
 
 
 def find_install(explicit=None):
     """Return a valid PoB2 install path, or None."""
     for cand in [explicit, os.environ.get('POB2_PATH'), *_DEFAULT_PATHS]:
+        if cand:
+            cand = os.path.expanduser(os.path.expandvars(cand))
         if cand and os.path.isdir(cand) and os.path.isdir(os.path.join(cand, 'TreeData')):
             return cand
     return None
@@ -104,6 +108,13 @@ class PoBData:
             f = os.path.join(self.path, 'TreeData', self.tree_version, 'tree.lua')
             self._tree_text = open(f, encoding='utf-8').read()
         return self._tree_text
+
+    @property
+    def passive_node_ids(self):
+        """Numeric node keys from the installed passive tree."""
+        if not hasattr(self, '_passive_node_ids'):
+            self._passive_node_ids = set(re.findall(r'\[(\d+)\]\s*=\s*\{', self._tree))
+        return self._passive_node_ids
 
     def ascendancy_of_node(self, node_id):
         """Return the ascendancy name for a passive node ID, or None."""

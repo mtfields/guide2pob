@@ -1,6 +1,6 @@
 # guide2pob
 
-[![CI](https://github.com/maxrenke/guide2pob/actions/workflows/ci.yml/badge.svg)](https://github.com/maxrenke/guide2pob/actions/workflows/ci.yml)
+[![CI](https://github.com/mtfields/guide2pob/actions/workflows/ci.yml/badge.svg)](https://github.com/mtfields/guide2pob/actions/workflows/ci.yml)
 
 Convert [Mobalytics](https://mobalytics.gg/poe-2) and [Maxroll](https://maxroll.gg/poe2)
 Path of Exile build guides into [Path of Building](https://pathofbuilding.community/) import codes.
@@ -24,7 +24,7 @@ from it.
 ## Install
 
 ```sh
-git clone https://github.com/maxrenke/guide2pob
+git clone https://github.com/mtfields/guide2pob
 cd guide2pob
 pip install -e .          # provides the `guide2pob` command
 ```
@@ -45,14 +45,36 @@ guide2pob https://mobalytics.gg/poe-2/builds/ronarray-minion-lich
 guide2pob https://maxroll.gg/poe2/build-guides/disciple-of-varashta-plant-build-guide
 
 # Convert a specific variant/phase by index
-guide2pob <url> --variant 1 -o build.txt
+guide2pob <url> --no-merge --variant 1 -o build.txt
 
 # Convert every variant into ./out/ as separate builds
-guide2pob <url> --variant all -o out/ --xml
+guide2pob <url> --no-merge --variant all -o out/ --xml
 
-# Upload to pobb.in and print a shareable link (opens directly in PoB)
-guide2pob <url> --merge --upload
+# Upload to pobb.in and print a shareable link (opt-in)
+guide2pob <url> --upload
+
+# Import a previously exported Maxroll planner JSON
+guide2pob ~/Downloads/planner.json --xml --no-save-pob
 ```
+
+### Maxroll campaign progression
+
+Merged builds preserve each passive route and its cumulative allocation steps
+as separate Tree specs, while the Skills and Items tabs retain their own
+named sets. These lists need not have the same lengths. Tree step numbers
+describe the planner's allocation history, not campaign acts. Attribute and
+jewel selections use the final choices supplied by Maxroll for nodes already
+allocated in each snapshot. Verify character and gem levels in PoB.
+
+On Linux, the Rusty Path of Building 2 data directory, including the standard
+Flathub installation, is detected automatically after PoB has been launched.
+Use `--pob-path` or `POB2_PATH` to override detection. Upload/open is opt-in;
+the import code is written locally by default. For local TXT and XML output
+only, use `--xml --no-save-pob`.
+
+`--no-merge --variant N` exports the final tree for passive route N, selecting
+equipment and skills by index (or the last available set). Use merged mode
+for complete progression and independent selection.
 
 ### Generate in-game .build files
 
@@ -171,7 +193,7 @@ Paste the resulting code into Path of Building 2:
 | `-o, --out PATH` | Output file (single) or directory (`all`). Default: ~/Downloads. |
 | `--xml` | Also write the raw build XML. |
 | `--upload` | Upload to [pobb.in](https://pobb.in) and print both a web link and a `pob2://` link. |
-| `--open` | After saving, launch Path of Building (default: on). |
+| `--open` | Open Path of Building; may upload to pobb.in (opt-in). |
 | `-p, --print-code` | Print the import code to stdout even when `-o` is set. |
 | `--info` | Print build name, variants, and class without converting. |
 | `--json` | Dump the scraped build data as JSON and exit. |

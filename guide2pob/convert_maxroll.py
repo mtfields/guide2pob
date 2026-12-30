@@ -6,6 +6,8 @@ and mod stat dicts. This module maps that data to PoB2 XML using the same
 ``_document`` / ``encode`` helpers as the Mobalytics converter.
 """
 import re
+import warnings
+import xml.etree.ElementTree as ET
 
 from .convert import _document, encode, _esc, _FALLBACK_UNIQUE_BASES
 from .poe2data import CLASSES, resolve_class
@@ -33,23 +35,139 @@ def _asc_from_internal(internal_id):
 # Passive tree
 # ---------------------------------------------------------------------------
 
-def _parse_history(history):
-    """Split a Maxroll passive history into (set1_nodes, set2_nodes).
+def _allocation(entry):
+    """Normalize an allocation to a (node ID, weapon set) pair."""
+    weapon_set = 1
+    if isinstance(entry, dict):
+        if 'id' not in entry or set(entry) - {'id', 'set'}:
+            raise ValueError(f'Unsupported passive allocation: {entry!r}')
+        weapon_set = entry.get('set', 1)
+        entry = entry['id']
+    if type(weapon_set) is not int or weapon_set not in (1, 2):
+        raise ValueError(f'Invalid passive weapon set: {weapon_set!r}')
+    if not (type(entry) is int or
+            isinstance(entry, str) and re.fullmatch(r'[0-9]+', entry)):
+        raise ValueError(f'Invalid passive node ID: {entry!r}')
+    if int(entry) <= 0:
+        raise ValueError(f'Invalid passive node ID: {entry!r}')
+    return str(int(entry)), weapon_set
 
-    Entries are either plain ints (weapon-set 1) or dicts with ``id`` and
-    ``set`` keys where ``set == 2`` marks weapon-set 2.
-    """
-    set1, set2 = [], []
-    for entry in (history or []):
-        if isinstance(entry, dict):
-            nid = str(entry.get('id', ''))
-            if nid and nid.isdigit():
-                (set2 if entry.get('set') == 2 else set1).append(nid)
-        elif isinstance(entry, (int, str)):
-            nid = str(entry)
-            if nid.isdigit():
-                set1.append(nid)
-    return set1, set2
+
+def _grouped_history(history):
+    return any(isinstance(entry, dict) and
+               ('add' in entry or 'remove' in entry) for entry in (history or []))
+
+
+def _history_snapshots(history):
+    """Replay grouped changes; legacy flat histories describe one final tree."""
+    if history is None:
+        history = []
+    if not isinstance(history, list):
+        raise ValueError('Passive history must be a list')
+    grouped = _grouped_history(history)
+    allocated, snapshots = {}, []
+    for index, entry in enumerate(history, 1):
+        if isinstance(entry, dict) and ('add' in entry or 'remove' in entry):
+            if set(entry) - {'add', 'remove'}:
+                raise ValueError(f'Unsupported passive history event: {entry!r}')
+            for action in ('remove', 'add'):
+                values = entry.get(action, [])
+                if not isinstance(values, list):
+                    raise ValueError(f'Expected a list for passive history {action}')
+                for value in values:
+                    key = _allocation(value)
+                    if action == 'remove':
+                        if key not in allocated:
+                            raise ValueError(f'Refund of unallocated passive {key} at step {index}')
+                        del allocated[key]
+                    else:
+                        allocated[key] = None
+        else:
+            allocated[_allocation(entry)] = None
+        if grouped:
+            snapshots.append((index, list(allocated)))
+    if grouped:
+        return snapshots
+    return [(len(history), list(allocated))] if history else []
+
+
+def _parse_history(history):
+    """Return final main and second weapon-set nodes, including refunds."""
+    snapshots = _history_snapshots(history)
+    nodes = snapshots[-1][1] if snapshots else []
+    return ([nid for nid, ws in nodes if ws == 1],
+            [nid for nid, ws in nodes if ws == 2])
+
+
+def _tree_progression(planner, progression_order=True, titles=None):
+    variants = passive_variants(planner)
+    if not variants:
+        raise ValueError('Maxroll build has no passive tree variants')
+    grouped = any(_grouped_history(v.get('history')) for v in variants)
+    routes = list(enumerate(variants))
+    # Preserve legacy sorting, but never reorder steps within an allocation route.
+    if progression_order and not grouped:
+        routes.sort(key=lambda pair: len(_parse_history(pair[1].get('history'))[0]))
+    result = []
+    for index, variant in routes:
+        title = variant.get('name') or (titles[index] if titles and index < len(titles) else None) or f'Tree {index + 1}'
+        if variant.get('masteries'):
+            raise ValueError(f'{title}: unsupported nonempty mastery data')
+        snapshots = _history_snapshots(variant.get('history'))
+        if not snapshots or not any(ws == 1 for _, ws in snapshots[-1][1]):
+            raise ValueError(f'{title}: empty final passive tree')
+        for step, nodes in snapshots:
+            if not any(ws == 1 for _, ws in nodes):
+                # An empty intermediate reset cannot be imported by pobb.in.
+                warnings.warn(f'{title}: skipping empty intermediate tree at step {step}')
+                continue
+            label = (f'{title} - Step {step:02d} ({len(nodes)} nodes)'
+                     if _grouped_history(variant.get('history')) else title)
+            history = [nid if ws == 1 else {'id': nid, 'set': ws}
+                       for nid, ws in nodes]
+            result.append((label, history, variant))
+    return result
+
+
+def _validate_nodes(history, pob):
+    main, second = _parse_history(history)
+    if not main:
+        raise ValueError('Maxroll build has an empty passive tree')
+    known = getattr(pob, 'passive_node_ids', None)
+    if known is not None:
+        if not known:
+            raise ValueError('Unable to read passive node IDs from installed PoB tree')
+        missing = (set(main) | set(second)) - known
+        if missing:
+            raise ValueError(f'Nodes absent from installed PoB tree {pob.tree_version}: '
+                             + ', '.join(sorted(missing, key=int)[:20]))
+    return main, second
+
+
+def _widget_notes(node):
+    if isinstance(node, list):
+        return ''.join(_widget_notes(child) for child in node)
+    if not isinstance(node, dict):
+        return ''
+    if isinstance(node.get('text'), str):
+        return node['text']
+    text = _widget_notes(node.get('children', []))
+    if node.get('type') in ('paragraph', 'heading', 'listitem', 'rotation-title',
+                            'disclaimer-title', 'code'):
+        text += '\n'
+    return text or _widget_notes(node.get('root'))
+
+
+def _maxroll_notes(planner, notes):
+    parts = [notes, 'Tree, skill and equipment selections are independent. '
+             'Grouped tree steps follow allocation history, not campaign acts. '
+             'Final attribute and jewel choices apply to allocated nodes; '
+             'historical timing is not available. Verify levels, gems and gear in PoB.']
+    for section, value in (planner.get('widgetNotes') or {}).items():
+        text = _widget_notes(value).strip()
+        if text:
+            parts.append(f'{section.title()}\n{text}')
+    return '\n\n'.join(filter(None, parts))
 
 
 # ---------------------------------------------------------------------------
@@ -375,17 +493,18 @@ def _attribute_override_nodes(attributes_dict, pob):
     which attribute was chosen - not the option sub-node IDs.
     """
     str_nodes, dex_nodes, int_nodes = [], [], []
-    if not attributes_dict or not pob:
+    if not attributes_dict:
         return str_nodes, dex_nodes, int_nodes
     opts_map = getattr(pob, 'attribute_options', {})
     for node_id, chosen_idx in (attributes_dict or {}).items():
-        node_opts = opts_map.get(str(node_id))
-        if not node_opts:
-            continue
-        entry = node_opts.get(int(chosen_idx))
-        if not entry:
-            continue
-        attr_name, _opt_node_id = entry
+        if type(chosen_idx) is not int or chosen_idx not in (0, 1, 2):
+            raise ValueError(f'Unsupported attribute choice {chosen_idx!r} for node {node_id}')
+        entry = opts_map.get(str(node_id), {}).get(chosen_idx)
+        if entry:
+            attr_name = entry[0].lower()
+        else:
+            attr_name = ('strength', 'dexterity', 'intelligence')[chosen_idx]
+            warnings.warn(f'Attribute node {node_id}: using Maxroll option order; verify in PoB')
         # Use parent node_id (PoB looks up which option was chosen internally)
         if 'strength' in attr_name:
             str_nodes.append(str(node_id))
@@ -393,6 +512,8 @@ def _attribute_override_nodes(attributes_dict, pob):
             dex_nodes.append(str(node_id))
         elif 'intelligence' in attr_name:
             int_nodes.append(str(node_id))
+        else:
+            raise ValueError(f'Unsupported attribute option {attr_name!r} for node {node_id}')
     return str_nodes, dex_nodes, int_nodes
 
 
@@ -514,7 +635,11 @@ def _resolve(planner, profile, class_override, ascendancy_override):
         internal = (planner.get('ascendancy')
                     or profile.get('ascendancy') or '')
         asc = _asc_from_internal(internal) if internal else None
-    return resolve_class(class_override, asc)
+    info = resolve_class(class_override, asc)
+    internal = planner.get('ascendancy') or profile.get('ascendancy')
+    if internal and not ascendancy_override and not class_override and info.get('ascend_internal_id') != internal:
+        raise ValueError(f'Unknown Maxroll ascendancy {internal!r}; use --class/--ascendancy')
+    return info
 
 
 def convert(planner, profile, variant_idx=None, pob=None,
@@ -531,7 +656,9 @@ def convert(planner, profile, variant_idx=None, pob=None,
     items_dict = planner.get('items') or {}
 
     idx = variant_idx if variant_idx is not None else max(0, len(p_variants) - 1)
-    p_var = p_variants[idx] if idx < len(p_variants) else (p_variants[-1] if p_variants else {})
+    if not 0 <= idx < len(p_variants):
+        raise ValueError(f'Passive variant index out of range: {idx}')
+    p_var = p_variants[idx]
     e_var = e_variants[idx] if idx < len(e_variants) else (e_variants[-1] if e_variants else {})
     s_step = s_steps[idx] if idx < len(s_steps) else (s_steps[-1] if s_steps else {})
 
@@ -540,17 +667,22 @@ def convert(planner, profile, variant_idx=None, pob=None,
 
     jewels = p_var.get('jewels') or {}
     history = p_var.get('history') or []
-    set1, _ = _parse_history(history)
+    set1, set2 = _validate_nodes(history, pob)
+    if p_var.get('masteries'):
+        raise ValueError('Unsupported nonempty mastery data')
+    if _grouped_history(history):
+        jewels = {str(k): v for k, v in jewels.items() if str(k) in set1 + set2}
     item_xmls, itemset, jewel_sockets_xml, _ = _itemset_xml_maxroll(
         e_var, items_dict, pob, set_id=1, start_item_id=1,
         jewels_dict=jewels, title=title, tree_nodes=set1)
     skillset = _skillset_xml_maxroll(s_step, pob, set_id=1, title=title)
     spec = _spec_xml_maxroll(
         history, info, tree_version, jewel_sockets_xml, title=title,
-        attributes=p_var.get('attributes'), pob=pob)
+        attributes={str(k): v for k, v in (p_var.get('attributes') or {}).items()
+                    if str(k) in set1 + set2}, pob=pob)
 
     xml = _document(info, level, [spec], [skillset], item_xmls, [itemset],
-                    notes=notes)
+                    notes=_maxroll_notes(planner, notes))
     n_skills = len(_skill_groups_from_step(s_step))
     return {
         'code': encode(xml),
@@ -567,76 +699,93 @@ def convert(planner, profile, variant_idx=None, pob=None,
 def convert_merged(planner, profile, pob=None, class_override=None,
                    ascendancy_override=None, level=90, titles=None,
                    notes=None, progression_order=True):
-    """Merge all Maxroll passive/equipment/skill phases into one PoB2 build.
+    """Export independent passive, skill and equipment selections.
 
-    Each phase becomes a switchable Tree spec, Skill Set, and Item Set.
-    With ``progression_order`` (default), phases are sorted ascending by
-    passive node count so leveling phases come before endgame ones.
+    Grouped allocation histories yield cumulative snapshots in source order.
+    Flat histories remain one spec per variant (optionally sorted).
     """
-    p_variants = passive_variants(planner)
+    progression = _tree_progression(planner, progression_order, titles)
     e_variants = equipment_variants(planner)
     s_steps = skill_steps(planner)
     items_dict = planner.get('items') or {}
-    n = max(len(p_variants), len(e_variants), len(s_steps), 1)
-
-    if not titles:
-        # Use the longest-named list available for title generation
-        longest = max(p_variants, e_variants, s_steps,
-                      key=lambda lst: len(lst))
-        titles = [(v.get('name') if isinstance(v, dict) else f'Phase {i}')
-                  for i, v in enumerate(longest)]
-        # Pad if needed
-        while len(titles) < n:
-            titles.append(f'Phase {len(titles)}')
-
-    if progression_order and len(p_variants) > 1:
-        def _node_count(idx):
-            pv = p_variants[idx] if idx < len(p_variants) else {}
-            return len(_parse_history(pv.get('history'))[0])
-        order = sorted(range(n), key=_node_count)
-        p_variants = [p_variants[i] if i < len(p_variants) else {} for i in order]
-        e_variants = [e_variants[i] if i < len(e_variants) else {} for i in order]
-        s_steps = [s_steps[i] if i < len(s_steps) else {} for i in order]
-        titles = [titles[i] if i < len(titles) else f'Phase {i}' for i in order]
-
     info = _resolve(planner, profile, class_override, ascendancy_override)
     tree_version = pob.tree_version if pob else '0_4'
 
     specs, skillsets, all_items, itemsets = [], [], [], []
     next_id = 1
+    for index, step in enumerate(s_steps or [{}], 1):
+        title = step.get('name') or f'Skills {index}'
+        skillsets.append(_skillset_xml_maxroll(step, pob, index, title=title))
 
-    for i in range(n):
-        p_var = p_variants[i] if i < len(p_variants) else (p_variants[-1] if p_variants else {})
-        e_var = e_variants[i] if i < len(e_variants) else (e_variants[-1] if e_variants else {})
-        s_step = s_steps[i] if i < len(s_steps) else (s_steps[-1] if s_steps else {})
-        title_i = titles[i] if i < len(titles) else f'Phase {i}'
-
-        jewels = p_var.get('jewels') or {}
-        history_i = p_var.get('history') or []
-        set1_i, _ = _parse_history(history_i)
-        item_xmls, itemset, jewel_sockets_xml, next_id = _itemset_xml_maxroll(
-            e_var, items_dict, pob, set_id=i + 1, start_item_id=next_id,
-            jewels_dict=jewels, title=title_i, tree_nodes=set1_i)
-        skillset = _skillset_xml_maxroll(s_step, pob, set_id=i + 1, title=title_i)
-        spec = _spec_xml_maxroll(
-            history_i, info, tree_version, jewel_sockets_xml, title=title_i,
-            attributes=p_var.get('attributes'), pob=pob)
-
-        specs.append(spec)
-        skillsets.append(skillset)
-        all_items += item_xmls
+    for index, variant in enumerate(e_variants or [{}], 1):
+        title = variant.get('name') or f'Equipment {index}'
+        items, itemset, _, next_id = _itemset_xml_maxroll(
+            variant, items_dict, pob, index, next_id, {}, title=title)
+        expected = sum(1 for value in (variant.get('items') or {}).values() if value)
+        if len(items) != expected:
+            warnings.warn(f'{title}: converted {len(items)} of {expected} equipment entries; verify in PoB')
+        all_items.extend(items)
         itemsets.append(itemset)
 
+    # Jewels belong to passive specs, not equipment phases. Reuse their item IDs
+    # across snapshots; retain only sockets actually present in each snapshot.
+    jewel_cache = {}
+    for title, history, variant in progression:
+        set1, set2 = _validate_nodes(history, pob)
+        nodes = set(set1 + set2)
+        jewels = {str(k): v for k, v in (variant.get('jewels') or {}).items()
+                  if str(k) in nodes}
+        socket_ids = (nodes & getattr(pob, 'jewel_socket_nodes', set())) | set(jewels)
+        sockets = ET.Element('Sockets')
+        for nid in sorted(socket_ids, key=int):
+            item_id = jewels.get(nid)
+            target = '0'
+            if item_id:
+                key = str(item_id)
+                if key not in jewel_cache:
+                    item_text = _item_text(items_dict.get(key), pob)
+                    if not item_text:
+                        raise ValueError(f'{title}: missing jewel {item_id} for node {nid}')
+                    all_items.append('<Item id="%d">\n%s\n</Item>' % (next_id, _esc(item_text)))
+                    jewel_cache[key] = str(next_id)
+                    next_id += 1
+                target = jewel_cache[key]
+            ET.SubElement(sockets, 'Socket', nodeId=nid, itemId=target)
+        attrs = {str(k): v for k, v in (variant.get('attributes') or {}).items()
+                 if str(k) in nodes}
+        specs.append(_spec_xml_maxroll(
+            history, info, tree_version, ET.tostring(sockets, encoding='unicode'),
+            title=title, attributes=attrs, pob=pob))
+
     xml = _document(info, level, specs, skillsets, all_items, itemsets,
-                    notes=notes)
+                    notes=_maxroll_notes(planner, notes))
+    root = ET.fromstring(xml)
+    actual_specs = root.findall('./Tree/Spec')
+    if len(actual_specs) != len(progression):
+        raise ValueError('Generated tree count differs from source')
+    for spec, (_, history, _) in zip(actual_specs, progression):
+        main, second = _parse_history(history)
+        weapon = spec.find('WeaponSet2')
+        if (spec.get('nodes') != ','.join(main) or
+                (weapon.get('nodes') if weapon is not None else '') != ','.join(second)):
+            raise ValueError('Generated passive nodes differ from source')
+    if len(root.findall('./Skills/SkillSet')) != len(skillsets) or len(root.findall('./Items/ItemSet')) != len(itemsets):
+        raise ValueError('Generated skill or equipment set count differs from source')
+    item_ids = [item.get('id') for item in root.findall('./Items/Item')]
+    if len(item_ids) != len(set(item_ids)):
+        raise ValueError('Duplicate item IDs')
+    for reference in root.findall('.//Slot') + root.findall('.//Socket'):
+        if reference.get('itemId') not in set(item_ids) | {'0'}:
+            raise ValueError(f'Unresolved item reference: {reference.attrib}')
     return {
         'code': encode(xml),
         'xml': xml,
         'class': info['class_name'],
         'ascendancy': info['ascend_name'],
         'tree_version': tree_version,
-        'variant_count': n,
-        'node_count': sum(len(_parse_history(p.get('history'))[0])
-                          for p in p_variants),
+        'variant_count': len(specs),
+        'skill_set_count': len(skillsets),
+        'item_set_count': len(itemsets),
+        'node_count': sum(len(_parse_history(history)[0]) for _, history, _ in progression),
         'detected_ascendancy': False,
     }
