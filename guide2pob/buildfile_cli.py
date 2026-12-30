@@ -97,7 +97,8 @@ def _process_one(xml_path, *, node_id_map, pob, out_dir, prefer, dry_run,
 def main(argv=None):
     args = _build_parser().parse_args(argv)
 
-    builds_dir = args.builds_dir or find_builds_dir()
+    install = find_install(args.pob_path)
+    builds_dir = args.builds_dir or find_builds_dir(install=install)
     if not builds_dir or not os.path.isdir(builds_dir):
         print('error: could not locate Path of Building Builds directory; '
               'pass it explicitly', file=sys.stderr)
@@ -107,7 +108,6 @@ def main(argv=None):
     print(f'reading builds from: {builds_dir}', file=sys.stderr)
     print(f'writing .build files to: {out_dir}', file=sys.stderr)
 
-    install = find_install(args.pob_path)
     pob = PoBData(install) if install else None
     if not pob:
         print('warning: no Path of Building install found - gem IDs will be '
