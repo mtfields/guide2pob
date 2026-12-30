@@ -1,11 +1,16 @@
 """Captured-guide regression cases and tests of the fixture preparation utility."""
+import io
 import json
+import sys
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch, call
+from urllib.error import HTTPError
 
 from scripts.prepare_fixture import (
-    FIXTURE_ROOT, PROVIDERS, load_fixture, minimize_maxroll,
+    FIXTURE_ROOT, PROVIDERS, capture_case, load_fixture, minimize_maxroll,
     minimize_mobalytics, prepare_case, run_fixture,
 )
 from tests.test_import_integration import (
@@ -97,5 +102,73 @@ class TestPrepareFixture(unittest.TestCase):
             self.assertEqual(list(root.iterdir()), [])
 
 
+class TestCaptureFromSource(unittest.TestCase):
+    def test_maxroll_url_automatically_fetches_linked_planner(self):
+        guide = '<a href="' + PLANNER_URL + '">Planner</a>'
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch('scripts.prepare_fixture.scrape_maxroll.fetch_html',
+                      side_effect=[guide, maxroll_html(campaign_planner())]) as fetch:
+            dest = capture_case(Path(tmp), MAXROLL_URL)
+            self.assertEqual(dest, Path(tmp) / 'maxroll' / 'synthetic-campaign')
+            self.assertEqual(fetch.call_args_list, [call(MAXROLL_URL), call(PLANNER_URL)])
+            manifest, pages = load_fixture(dest)
+            self.assertEqual(manifest['planner_url'], PLANNER_URL)
+            self.assertEqual(run_fixture(manifest, pages), json.loads(
+                (dest / 'expected.candidate.json').read_text(encoding='utf-8')))
+
+    def test_mobalytics_url_uses_existing_403_fallback(self):
+        requests = Mock()
+        requests.get.return_value.text = mobalytics_html(campaign_document())
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch('urllib.request.urlopen', side_effect=HTTPError(
+                    MOBALYTICS_URL, 403, 'Forbidden', None, io.BytesIO(b''))) as fetch, \
+                patch.dict(sys.modules, {'curl_cffi': SimpleNamespace(requests=requests)}):
+            dest = capture_case(Path(tmp), MOBALYTICS_URL, ascendancy='Lich')
+            self.assertEqual(dest, Path(tmp) / 'mobalytics' / 'synthetic-mobalytics')
+            fetch.assert_called_once()
+            requests.get.assert_called_once_with(MOBALYTICS_URL, impersonate='chrome', timeout=30)
+            requests.get.return_value.raise_for_status.assert_called_once_with()
+            self.assertTrue((dest / 'expected.candidate.json').is_file())
+            self.assertFalse((dest / 'expected.json').exists())
+
+    def test_local_maxroll_capture_never_calls_network_fetchers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            guide, planner = root / 'guide.html', root / 'planner.html'
+            guide.write_text('<a href="' + PLANNER_URL + '">Planner</a>', encoding='utf-8')
+            planner.write_text(maxroll_html(campaign_planner()), encoding='utf-8')
+            # run_fixture exercises these fetchers with mocked HTTP, so check
+            # that every call to urllib is confined to the replay.
+            with patch('urllib.request.urlopen', side_effect=AssertionError('Unexpected live request')) as live, \
+                    patch('scripts.prepare_fixture.run_fixture', wraps=run_fixture) as replay:
+                dest = capture_case(root, MAXROLL_URL, guide_path=guide, planner_path=planner)
+            live.assert_not_called()
+            self.assertEqual(replay.call_count, 2)
+            self.assertTrue((dest / 'planner.html').is_file())
+
+    def test_invalid_capture_options_and_existing_destinations_fail_before_fetch(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch('scripts.prepare_fixture.scrape.fetch_html') as mob_fetch, \
+                patch('scripts.prepare_fixture.scrape_maxroll.fetch_html') as max_fetch:
+            root = Path(tmp)
+            for url, kwargs in [
+                (MOBALYTICS_URL, {}),
+                (MAXROLL_URL, {'guide_path': root / 'guide.html'}),
+                (MAXROLL_URL, {'planner_path': root / 'planner.html'}),
+                (MAXROLL_URL, {'name': '../escape'}),
+                (MAXROLL_URL + '?token=private', {}),
+                (MAXROLL_URL, {'captured_on': 'bad'}),
+                (MOBALYTICS_URL, {'provider': 'maxroll'}),
+            ]:
+                with self.subTest(url=url, kwargs=kwargs), self.assertRaises(ValueError):
+                    capture_case(root, url, **kwargs)
+            (root / 'maxroll' / 'synthetic-campaign').mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, 'already exists'):
+                capture_case(root, MAXROLL_URL)
+            mob_fetch.assert_not_called()
+            max_fetch.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main()
+

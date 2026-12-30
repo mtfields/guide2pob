@@ -21,15 +21,26 @@ inspect the retained state and author notes before publishing.
 
 ## Prepare and review
 
-Run from the repository root (use local copies downloaded outside the repo):
+Run from the repository root. By default the utility downloads the guide
+using the normal importer's HTTP client, including the optional Mobalytics
+HTTP 403 fallback, and follows Maxroll's planner link automatically.
+Raw downloads remain in memory. Install the optional HTTP client if needed:
 
-    python -m scripts.prepare_fixture --provider maxroll --name havoc-lightning-arrow \
-        --source-url https://maxroll.gg/poe2/build-guides/lightning-arrow-deadeye-leveling-build-guide \
-        --guide-html /path/to/guide.html --planner-html /path/to/planner.html
+    python -m pip install -e '.[mobalytics]'
 
-    python -m scripts.prepare_fixture --provider mobalytics --name sunder-titan \
+    python -m scripts.prepare_fixture --name havoc-lightning-arrow \
+        --source-url https://maxroll.gg/poe2/build-guides/lightning-arrow-deadeye-leveling-build-guide
+
+    python -m scripts.prepare_fixture --name sunder-titan \
         --source-url https://mobalytics.gg/poe-2/profile/imexile/builds/1-0-sunder-titan-campaign \
-        --guide-html /path/to/sunder.html --ascendancy Titan
+        --ascendancy Titan
+
+Provider and fixture name default to the URL host and final path segment.
+Specify --name to choose a shorter or dated fixture directory name.
+
+To prepare existing downloads instead, add --guide-html /path/to/guide.html
+and, for Maxroll, --planner-html /path/to/planner.html. Both Maxroll files
+must be supplied together. Local capture preparation remains offline.
 
 Use --captured-on YYYY-MM-DD when preparing an older saved capture. A
 new capture with the same name will not overwrite an existing baseline;

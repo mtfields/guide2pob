@@ -1,7 +1,8 @@
-"""Prepare minimized, reviewable captured-guide regression fixtures offline.
+"""Capture and prepare minimized, reviewable guide regression fixtures.
 
 Run from the repository root: python -m scripts.prepare_fixture --help
-Raw captures stay outside the repository. Only the converter-relevant
+Capture directly from a public guide URL or supply previously saved HTML.
+Regression imports and tests run offline. Raw captures stay outside the repository. Only the converter-relevant
 provider payload, its original enclosing JSON path, and relevant markup
 are retained. This is minimization, not a guarantee of anonymization or
 permission to redistribute: inspect the resulting files before committing.
@@ -22,7 +23,7 @@ from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 import zlib
 
-from guide2pob import buildfile, cli
+from guide2pob import buildfile, cli, scrape, scrape_maxroll
 
 
 FIXTURE_ROOT = Path(__file__).resolve().parents[1] / 'tests' / 'fixtures'
@@ -379,29 +380,41 @@ def load_fixture(path):
     return manifest, pages
 
 
-def prepare_case(root, provider, name, source_url, guide_html, *,
-                 planner_html=None, ascendancy=None, captured_on=None):
+def _case_destination(root, provider, name, source_url):
     if provider not in PROVIDERS or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', name):
         raise ValueError('Use a supported provider and a lowercase hyphenated fixture name')
     _validate_url(source_url, provider)
-    captured_on = captured_on or datetime.date.today().isoformat()
-    datetime.date.fromisoformat(captured_on)
     dest = root / provider / name
     if dest.exists():
         raise ValueError(f'Fixture already exists: {dest}; use a new name for a new capture')
+    return dest
+
+
+def _validate_capture_options(provider, has_guide, has_planner, ascendancy):
+    if provider == 'maxroll':
+        if ascendancy is not None:
+            raise ValueError('Maxroll ascendancy comes from the capture')
+        if has_guide != has_planner:
+            raise ValueError('Supply both Maxroll guide and planner HTML or neither')
+    elif has_planner or not ascendancy:
+        raise ValueError('Mobalytics needs --ascendancy and no planner HTML')
+
+
+def prepare_case(root, provider, name, source_url, guide_html, *,
+                 planner_html=None, ascendancy=None, captured_on=None):
+    dest = _case_destination(root, provider, name, source_url)
+    _validate_capture_options(provider, True, planner_html is not None, ascendancy)
+    captured_on = captured_on or datetime.date.today().isoformat()
+    datetime.date.fromisoformat(captured_on)
     manifest = {'schema_version': 1, 'provider': provider,
                 'source_url': source_url, 'captured_on': captured_on}
     original = {source_url: guide_html}
     if provider == 'maxroll':
-        if planner_html is None or ascendancy is not None:
-            raise ValueError('Maxroll needs planner HTML; ascendancy comes from the capture')
         planner_url, guide, planner = minimize_maxroll(guide_html, planner_html)
         manifest['planner_url'] = planner_url
         original[planner_url] = planner_html
         minimized = {source_url: guide, planner_url: planner}
     else:
-        if planner_html is not None or not ascendancy:
-            raise ValueError('Mobalytics needs --ascendancy and no planner HTML')
         manifest['ascendancy'] = ascendancy
         minimized = {source_url: minimize_mobalytics(guide_html)}
 
@@ -424,22 +437,69 @@ def prepare_case(root, provider, name, source_url, guide_html, *,
     return dest
 
 
+def capture_case(root, source_url, *, provider=None, name=None,
+                 guide_path=None, planner_path=None, ascendancy=None,
+                 captured_on=None):
+    """Acquire source HTML using the same fetchers as the normal importer.
+
+    Validate all arguments and existing destinations before performing network
+    I/O. Local captures are strictly offline; downloaded raw HTML is held
+    only in memory, and never written to the fixture directory.
+    """
+    parsed = urlsplit(source_url)
+    if provider is None:
+        if parsed.hostname in ('maxroll.gg', 'www.maxroll.gg'):
+            provider = 'maxroll'
+        elif parsed.hostname in ('mobalytics.gg', 'www.mobalytics.gg'):
+            provider = 'mobalytics'
+        else:
+            raise ValueError('Expected a Maxroll or Mobalytics guide URL')
+    name = name if name is not None else parsed.path.rstrip('/').rsplit('/', 1)[-1]
+    _case_destination(root, provider, name, source_url)
+    _validate_capture_options(provider, guide_path is not None,
+                              planner_path is not None, ascendancy)
+    if captured_on is not None:
+        datetime.date.fromisoformat(captured_on)
+
+    planner_html = None
+    if guide_path is not None:
+        guide_html = Path(guide_path).read_text(encoding='utf-8')
+        if planner_path is not None:
+            planner_html = Path(planner_path).read_text(encoding='utf-8')
+    elif provider == 'maxroll':
+        guide_html = scrape_maxroll.fetch_html(source_url)
+        planner_id = scrape_maxroll._guide_planner_id(guide_html)
+        if not planner_id:
+            raise ValueError('Maxroll guide has no planner reference')
+        planner_html = scrape_maxroll.fetch_html(
+            f'https://maxroll.gg/poe2/planner/{planner_id}')
+    else:
+        # Reuse the normal urllib -> optional curl_cffi on HTTP 403
+        # implementation rather than maintaining another HTTP client here.
+        guide_html = scrape.fetch_html(source_url)
+
+    return prepare_case(root, provider, name, source_url, guide_html,
+                        planner_html=planner_html, ascendancy=ascendancy,
+                        captured_on=captured_on)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--provider', choices=PROVIDERS, required=True)
-    parser.add_argument('--name', required=True)
-    parser.add_argument('--source-url', required=True)
-    parser.add_argument('--guide-html', type=Path, required=True)
-    parser.add_argument('--planner-html', type=Path)
-    parser.add_argument('--ascendancy')
+    parser.add_argument('--provider', choices=PROVIDERS,
+                        help='provider (default: inferred from URL)')
+    parser.add_argument('--name', help='fixture directory name (default: URL slug)')
+    parser.add_argument('--source-url', required=True, help='public guide URL')
+    parser.add_argument('--guide-html', type=Path,
+                        help='use saved HTML instead of downloading the guide')
+    parser.add_argument('--planner-html', type=Path,
+                        help='saved planner HTML, required with a local Maxroll guide')
+    parser.add_argument('--ascendancy', help='required for Mobalytics fixtures')
     parser.add_argument('--captured-on', help='Capture date (YYYY-MM-DD; default: today)')
     args = parser.parse_args(argv)
     try:
-        dest = prepare_case(
-            FIXTURE_ROOT, args.provider, args.name, args.source_url,
-            args.guide_html.read_text(encoding='utf-8'),
-            planner_html=(args.planner_html.read_text(encoding='utf-8')
-                          if args.planner_html else None),
+        dest = capture_case(
+            FIXTURE_ROOT, args.source_url, provider=args.provider, name=args.name,
+            guide_path=args.guide_html, planner_path=args.planner_html,
             ascendancy=args.ascendancy, captured_on=args.captured_on)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
         parser.exit(1, f'error: {exc}\n')
