@@ -50,8 +50,8 @@ class MaxrollProgressionTests(unittest.TestCase):
         specs = root.findall('./Tree/Spec')
         self.assertEqual(len(specs), 5)
         self.assertEqual([s.get('nodes') for s in specs],
-                         ['100,200', '100,200,300', '100,300,400',
-                          '100,400', '100,400,300'])
+                         ['100,200', '100,200,300', '100,300,400,500',
+                          '100,400', '100,400,300,500'])
         self.assertEqual(specs[2].find('WeaponSet2').get('nodes'), '500')
         self.assertEqual(specs[0].find('./Overrides/AttributeOverride').get('dexNodes'), '')
         self.assertEqual(specs[2].find('./Overrides/AttributeOverride').get('dexNodes'), '400')

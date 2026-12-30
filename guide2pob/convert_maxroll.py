@@ -527,7 +527,7 @@ def _spec_xml_maxroll(history, cls_info, tree_version, jewel_sockets_xml,
         'secondaryAscendClassId="0" nodes="%s" masteryEffects=""'
     ) % (tree_version, cls_info['class_id'], cls_info['ascend_id'],
          cls_info['class_internal_id'], _esc(cls_info['ascend_internal_id']),
-         ','.join(set1))
+         ','.join(dict.fromkeys(set1 + set2)))
     if title:
         attrs = 'title="%s" %s' % (_esc(title), attrs)
 
@@ -766,7 +766,7 @@ def convert_merged(planner, profile, pob=None, class_override=None,
     for spec, (_, history, _) in zip(actual_specs, progression):
         main, second = _parse_history(history)
         weapon = spec.find('WeaponSet2')
-        if (spec.get('nodes') != ','.join(main) or
+        if (spec.get('nodes') != ','.join(dict.fromkeys(main + second)) or
                 (weapon.get('nodes') if weapon is not None else '') != ','.join(second)):
             raise ValueError('Generated passive nodes differ from source')
     if len(root.findall('./Skills/SkillSet')) != len(skillsets) or len(root.findall('./Items/ItemSet')) != len(itemsets):

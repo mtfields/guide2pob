@@ -96,12 +96,18 @@ def _slug_ids(slugs):
 
 
 def _tree_nodes(variant):
-    """Return all allocated passive node IDs (main tree + ascendancy)."""
+    """Return all allocated node IDs, including weapon-set allocations.
+
+    PoB loads allocations from Spec.nodes; WeaponSet elements only mark
+    the allocation mode of nodes already in that list.
+    """
     tree = variant.get('passiveTree') or {}
     out = []
     for group in ('mainTree', 'ascendancyTree'):
         out += _slug_ids((tree.get(group) or {}).get('selectedSlugs'))
-    return out
+    for nodes in _weapon_set_tree_nodes(variant).values():
+        out.extend(nodes)
+    return list(dict.fromkeys(out))
 
 
 def _ascendancy_node_ids(variant):
