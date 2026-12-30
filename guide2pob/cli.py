@@ -208,13 +208,25 @@ def _label_slug(label):
     return safe[:40] or None  # cap length; None if empty after sanitising
 
 
+def _mobalytics_slug(source, name):
+    """Prefer the URL slug or a descriptive local input filename."""
+    if source.startswith(('http://', 'https://')):
+        return slug_from_url(source) or 'build'
+    stem = os.path.splitext(os.path.basename(source))[0]
+    if stem.lower() not in ('', 'build', 'index'):
+        slug = _label_slug(stem)
+        if slug:
+            return slug
+    return _label_slug(name) or 'build'
+
+
 def _print_info(doc, html, source):
     """Print build metadata to stdout without running conversion."""
     variants = build_variants(doc)
     labels = variant_labels(html, variants)
     name = doc.get('name', 'build')
     game = _detect_game(source)
-    slug = slug_from_url(source) or 'build'
+    slug = _mobalytics_slug(source, name)
     desc = build_description(html)
 
     print(f'name:     {name}')
@@ -710,7 +722,7 @@ def _process_one(source, args):
     game = args.game or _detect_game(source)
     print(f'game:  PoE{"1" if game == "poe1" else "2"}', file=sys.stderr)
 
-    slug = slug_from_url(source) or 'build'
+    slug = _mobalytics_slug(source, name)
 
     if game == 'poe1':
         return _run_poe1(doc, html, args, slug)

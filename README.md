@@ -19,7 +19,7 @@ from it.
 - **Guide text** injected into PoB Notes so the full write-up travels with the build.
 - **Path of Building integration** (optional) - uses a local PoB2 install for accurate gem names,
   unique item base types, and the current tree version.
-- Pure Python 3.9+ standard library. No dependencies.
+- Python 3.9+ with no required runtime dependencies; optional Mobalytics HTTP support.
 
 ## Install
 
@@ -28,6 +28,18 @@ git clone https://github.com/mtfields/guide2pob
 cd guide2pob
 pip install -e .          # provides the `guide2pob` command
 ```
+
+For Mobalytics guides that return HTTP 403, install the optional HTTP client
+in the same Python environment used to run guide2pob:
+
+```sh
+python -m pip install -e '.[mobalytics]'
+```
+
+The converter tries the standard library first and retries a 403 once with
+`curl_cffi` when installed. Other HTTP failures are reported normally.
+If retrieval is still denied, use a locally saved copy of a public guide
+instead.
 
 Or run it without installing:
 
@@ -56,6 +68,18 @@ guide2pob <url> --upload
 # Import a previously exported Maxroll planner JSON
 guide2pob ~/Downloads/planner.json --xml --no-save-pob
 ```
+
+### Local builds and Linux Flatpak
+
+After launching the PoE2 Flatpak at least once, guide2pob detects the standard
+Builds directory under its userdata folder. An explicit `POB2_BUILDS_PATH`
+still takes precedence. Saved builds may not appear in an already-running
+PoB instance until it is restarted.
+
+Local Mobalytics HTML/JSON inputs use the input filename (or the guide name
+for generic filenames such as `build.html`) instead of always saving as
+`build.xml`. Converting a source again can replace its generated build;
+use a separate filename for manually edited copies.
 
 ### Maxroll campaign progression
 
