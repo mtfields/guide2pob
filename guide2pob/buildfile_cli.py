@@ -10,6 +10,7 @@ from .buildfile import (
     parse_pob_xml, parse_pob_progression, build_dotbuild, load_tree_export,
     build_node_id_map, find_buildplanner_dir, write_buildfile, safe_filename)
 from .pobdata import find_install, find_builds_dir, PoBData
+from .planner_validation import validate_build_document
 
 
 def _extract_source_url(notes):
@@ -49,7 +50,7 @@ def _build_parser():
 
 
 def _process_one(xml_path, *, node_id_map, pob, out_dir, prefer, dry_run,
-                  verbose):
+                  verbose, ascendancies=None):
     try:
         xml = open(xml_path, encoding='utf-8').read()
     except OSError as e:
@@ -72,8 +73,13 @@ def _process_one(xml_path, *, node_id_map, pob, out_dir, prefer, dry_run,
 
     base = os.path.splitext(os.path.basename(xml_path))[0]
     src = _extract_source_url(parsed.get('notes'))
-    doc = build_dotbuild(parsed, pob=pob, node_id_map=node_id_map,
-                         name=base, source_url=src)
+    try:
+        doc = build_dotbuild(parsed, pob=pob, node_id_map=node_id_map,
+                             name=base, source_url=src)
+        validate_build_document(doc, ascendancies=ascendancies)
+    except ValueError as e:
+        print(f'skip {xml_path}: {e}', file=sys.stderr)
+        return None
 
     matched = sum(1 for nid in parsed['node_ids']
                   if nid in node_id_map)
@@ -120,6 +126,8 @@ def main(argv=None):
         print(f'error: failed to load skill-tree export: {e}', file=sys.stderr)
         return 2
     node_id_map = build_node_id_map(tree)
+    ascendancies = {n['ascendancyId'] for n in (tree.get('nodes') or {}).values()
+                    if isinstance(n, dict) and n.get('ascendancyId')}
     if args.verbose:
         print(f'  mapped {len(node_id_map)} passive nodes', file=sys.stderr)
 
@@ -148,7 +156,8 @@ def main(argv=None):
         seen[base] = path
         result = _process_one(
             path, node_id_map=node_id_map, pob=pob, out_dir=out_dir,
-            prefer=args.prefer, dry_run=args.dry_run, verbose=args.verbose)
+            prefer=args.prefer, dry_run=args.dry_run, verbose=args.verbose,
+            ascendancies=ascendancies)
         if result:
             written += 1
 

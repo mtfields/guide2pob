@@ -155,6 +155,8 @@ def _build_parser():
                                 'the portable guide export (opt-in)')
     buildfile.add_argument('--no-buildfile', dest='buildfile', action='store_false',
                            help='skip in-game .build generation (default; retained for compatibility)')
+    p.add_argument('--refresh-tree', action='store_true',
+                   help='refresh GGG passive-tree data for .build exports')
     p.add_argument('--buildfile-dir', metavar='DIR',
                    help='override the .build export root (default: same guide folder '
                         'as the portable PoB files; requires --buildfile)')
@@ -442,7 +444,7 @@ def _node_id_map(args):
     if cached is not None:
         return cached
     from .buildfile import load_tree_export, build_node_id_map
-    args._tree_export_cache = load_tree_export()
+    args._tree_export_cache = load_tree_export(refresh=getattr(args, 'refresh_tree', False))
     m = build_node_id_map(args._tree_export_cache)
     args._node_id_map_cache = m
     return m
@@ -458,6 +460,7 @@ def _emit_buildfile(xml_text, portable_xml_path, args, *, planner_source=None,
     from .buildfile import parse_pob_progression, build_dotbuild
     from .planner_files import write_guide_buildfiles
     from .planner_naming import guide_prefix, planner_name
+    from .planner_validation import validate_build_document
     try:
         node_map = _node_id_map(args)
         base = os.path.splitext(os.path.basename(portable_xml_path))[0]
@@ -485,10 +488,15 @@ def _emit_buildfile(xml_text, portable_xml_path, args, *, planner_source=None,
         # One naming convention for filenames and the website/in-game
         # display name; the underlying route label and content stay intact.
         named = []
+        export = getattr(args, '_tree_export_cache', {}) or {}
+        ascendancies = {n['ascendancyId'] for n in (export.get('nodes') or {}).values()
+                        if isinstance(n, dict) and n.get('ascendancyId')}
         for label, doc in documents:
             prefix = guide_prefix(xml_text, name, ascendancy_id=doc.get('ascendancy'))
             display = planner_name(prefix, label)
-            named.append((display, dict(doc, name=display)))
+            doc = dict(doc, name=display)
+            validate_build_document(doc, ascendancies=ascendancies)
+            named.append((display, doc))
         kind = 'merged' if variant_index is None else f'variant-{variant_index}'
         paths = write_guide_buildfiles(
             out_dir, guide_slug or base, named, source=source_url, kind=kind,

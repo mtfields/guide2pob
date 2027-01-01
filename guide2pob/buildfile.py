@@ -18,6 +18,7 @@ import warnings
 import xml.etree.ElementTree as ET
 
 from .poe2data import CLASSES
+from .planner_validation import validate_build_document, safe_hint
 
 # Default cache for the GGG skill-tree export.
 TREE_EXPORT_URL = ('https://raw.githubusercontent.com/grindinggear/'
@@ -622,7 +623,7 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
         mode = weapon_sets.get(nid, 0)
         if mode:
             passive['weapon_set'] = mode
-        note = (node_notes.get(nid) or '').strip()
+        note = safe_hint((node_notes.get(nid) or '').strip())
         attribute = attributes.get(nid)
         if attribute:
             hint = f'Allocate {attribute}'
@@ -663,7 +664,7 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
             value = {'id': metadata['id'], 'level_interval': _gem_interval(
                 gems[index], metadata, support=index > 0, parent_start=parent_start)}
             if index < len(notes) and notes[index]:
-                value['additional_text'] = notes[index]
+                value['additional_text'] = safe_hint(notes[index])
             return value
 
         entry = _gem_entry(0, main)
@@ -720,7 +721,7 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
             continue
         ilvl = item_levels.get(pob_slot)
         inventory_slots.append({
-            'additional_text': add_text,
+            'additional_text': safe_hint(add_text),
             'inventory_id': inv_id,
             'level_interval': [ilvl, 100] if ilvl else list(full_lvl),
             'slot_x': slot_x,
@@ -750,6 +751,7 @@ def safe_filename(s):
 
 def write_buildfile(doc, out_dir, filename):
     """Write a .build JSON to ``out_dir/filename``. Returns the full path."""
+    validate_build_document(doc)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, filename)
     with open(path, 'w', encoding='utf-8') as f:

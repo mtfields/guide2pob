@@ -227,6 +227,16 @@ The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
   names. Life/mana flasks and charms share `Flask1` with distinct horizontal
   coordinates, matching PoB2's game-derived inventory mapping.
 
+Before writing any .build file the exporter validates the published GGG
+format, inventory coordinates, interval bounds and overlapping passive or
+equipment recommendations. Game IDs come from canonical PoB gem metadata
+and GGG's passive tree; ambiguous/unresolved gems and missing passive IDs
+are reported rather than guessed. Use `--buildfile --refresh-tree` if the
+cached passive tree is stale. The published format documents passive
+weapon modes 0–2; mode 3 remains in PoB XML but .build output is rejected
+until that mode's loader compatibility is verified. Game acceptance still
+requires testing with the actual client.
+
 **Guide progression.** Merged Maxroll imports export each allocation/refund
 route separately. Independent skill and equipment tracks are staged only
 when their own explicit stage labels establish an increasing chronology.
