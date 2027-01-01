@@ -75,7 +75,8 @@ class TestImportedGuidesFolder(unittest.TestCase):
         with patch('guide2pob.cli._emit_buildfile') as emit:
             self.save()
         emit.assert_called_once_with(self.meta['xml'],
-                                     str(self.import_dir / 'guide.xml'), self.args)
+                                     str(self.import_dir / 'guide.xml'), self.args,
+                                     planner_source=None)
 
 
 if __name__ == '__main__':

@@ -154,7 +154,14 @@ The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
   [poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export).
 - **Skills** — gem groups with `support_skills`, per-gem priority notes and
   a `level_interval` (see *progression* below). Gem IDs come from your local
-  PoB2 install's `Data/Gems.lua`.
+  PoB2 install's `Data/Gems.lua`. Each recommended ranked support also includes
+  its confirmed lower ranks (e.g. Chain III includes Chain I and II) for the
+  same recommendation interval. Lower-rank alternatives are annotated; an
+  explicitly recommended rank keeps its own notes. The in-game gem filter
+  decides which ranks are available to cut; no character-level cutoff is
+  inferred from uncut support gem tiers. Unranked or unresolved support
+  families are left unchanged. This applies to both guide imports and the
+  standalone .build exporter, not the saved PoB skill sets.
 - **Inventory** — recommendations per slot with `additional_text` (the item's base
   and explicit mods), `level_interval`, and slot position.
 
@@ -173,8 +180,9 @@ Level intervals are inclusive. Removed or replaced recommendations expire;
 unchanged adjacent recommendations are combined. Timing is approximate:
 passive point estimates exclude ascendancy points and account for shared
 weapon-set budgets and estimated quest rewards; clearly labelled stages
-supply additional timing evidence. Gem tier requirements still bound skill
-and support recommendations. No inferred route changes the saved PoB XML.
+supply additional timing evidence. Active gem tier requirements still bound
+skill recommendations, and support recommendations remain within their
+parent skill's interval. No inferred route changes the saved PoB XML.
 Check the results in game, especially refunds, reallocated nodes and changing
 weapon modes; the experimental format does not specify every duplicate-ID
 case. Reimports overwrite matching output names but do not delete old

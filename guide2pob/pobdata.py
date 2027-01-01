@@ -286,6 +286,38 @@ class PoBData:
                 return None
         return None
 
+    def lower_support_ranks(self, name, game_id):
+        """Return confirmed lower Roman ranks from the current gem catalog.
+
+        Match exact display-name families, not uncut acquisition tiers or
+        invented metadata suffixes. Unknown, ambiguous and unranked gems
+        retain their original recommendation.
+        """
+        ranks = ('I', 'II', 'III', 'IV', 'V')
+        original = self.resolve_gem(game_id, name=name, support=True)
+        if (original is None or original.is_support is not True
+                or original.game_id != game_id
+                or original.name.casefold() != name.casefold()):
+            return []
+        match = re.fullmatch(r'(.+) (I|II|III|IV|V)', original.name)
+        if not match:
+            return []
+        family, rank = match.groups()
+        alternatives = []
+        seen = {_gem_id_key(original.game_id)}
+        for lower in ranks[:ranks.index(rank)]:
+            wanted = f'{family} {lower}'
+            candidate = self.resolve_gem(None, name=wanted, support=True)
+            if (candidate is None or candidate.is_support is not True
+                    or not candidate.game_id
+                    or candidate.name.casefold() != wanted.casefold()):
+                continue
+            key = _gem_id_key(candidate.game_id)
+            if key not in seen:
+                seen.add(key)
+                alternatives.append(candidate)
+        return alternatives
+
     # -- uniques ---------------------------------------------------------
     @property
     def unique_bases(self):
