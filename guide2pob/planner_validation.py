@@ -136,9 +136,10 @@ def tree_ascendancy_ids(export):
 def validate_build_document(doc, *, ascendancies=None):
     """Reject malformed output before touching either destination or manifest.
 
-    Multiple passive recommendations for an ID are legal when their
-    level windows do not overlap. Separate instances of an active skill
-    may have different support groups, so do not deduplicate those.
+    Disjoint intervals for one passive ID must use the same allocation
+    mode: live-game tests showed mode lookup ignores the earlier entry's
+    expired interval. Separate instances of an active skill may have
+    different support groups, so do not deduplicate those.
     """
     _object(doc, 'build', {'name', 'author', 'link', 'description',
                            'ascendancy', 'passives', 'skills', 'inventory_slots'})
@@ -150,6 +151,7 @@ def validate_build_document(doc, *, ascendancies=None):
             _fail('ascendancy', f'{doc["ascendancy"]!r} absent from GGG tree export')
 
     windows = {}
+    modes = {}
     for i, raw in enumerate(_array(doc, 'passives', 'build')):
         path = f'passives[{i}]'
         entry, interval = _entry(raw, path, {
@@ -162,6 +164,11 @@ def validate_build_document(doc, *, ascendancies=None):
             _fail(path + '.weapon_set', 'documented Build Planner modes are 0..2; '
                   'unsupported mode retained in PoB, not exported')
         _record_window(windows, entry['id'], interval, path)
+        sid = entry['id']
+        if sid in modes and modes[sid] != mode:
+            _fail(path + '.weapon_set',
+                  f'conflicting allocation modes for {sid!r}; split into separate builds')
+        modes[sid] = mode
 
     for i, raw in enumerate(_array(doc, 'skills', 'build')):
         path = f'skills[{i}]'

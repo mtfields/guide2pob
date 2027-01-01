@@ -6,13 +6,13 @@ from guide2pob.buildfile import build_dotbuild, parse_pob_xml
 
 
 class TestPlannerValidation(unittest.TestCase):
-    def test_documented_fields_and_disjoint_mode_changes(self):
+    def test_documented_fields_and_disjoint_same_mode_allocations(self):
         doc = {
             'name': 'Titan Warrior', 'ascendancy': 'Warrior1',
             'passives': [
                 'melee17',
                 {'id': 'two_handed8', 'level_interval': [1, 30]},
-                {'id': 'two_handed8', 'weapon_set': 1, 'level_interval': [31, 100]},
+                {'id': 'two_handed8', 'weapon_set': 0, 'level_interval': [41, 100]},
             ],
             'skills': [{
                 'id': 'Metadata/Items/Gems/SkillGemEarthquake',
@@ -31,6 +31,17 @@ class TestPlannerValidation(unittest.TestCase):
             ],
         }
         validate_build_document(doc, ascendancies={'Warrior1'})
+
+    def test_rejects_disjoint_mode_changes_in_either_order(self):
+        for old, new in ((0, 1), (1, 0), (1, 2)):
+            entries = [
+                {'id': 'two_handed8', 'weapon_set': old, 'level_interval': [1, 30]},
+                {'id': 'two_handed8', 'weapon_set': new, 'level_interval': [41, 100]},
+            ]
+            for order in (entries, list(reversed(entries))):
+                with self.subTest(old=old, new=new, order=order):
+                    with self.assertRaisesRegex(ValueError, 'conflicting allocation modes'):
+                        validate_build_document({'name': 'Bad', 'passives': order})
 
     def test_invalid_ids_and_coordinates(self):
         for inventory, x, y in (

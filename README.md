@@ -245,7 +245,21 @@ paired by passive checkpoint index. Mobalytics imports keep paired passive,
 skill and equipment variants together, combining sufficiently overlapping,
 increasing campaign trees and keeping ambiguous/endgame variants separate.
 Overlap includes common and weapon-specific allocations, so changing a
-node's weapon-set mode does not incorrectly split a campaign route.
+node's weapon-set mode does not hide a genuine progression relationship.
+However, live-game testing found that the client uses the first occurrence
+of a passive ID for its allocation mode, even when that occurrence's level
+interval has expired. The exporter therefore splits a rendered route only
+at tree checkpoints where a previously recommended passive ID changes
+between general points and weapon-specific points (or between weapon sets),
+including changes after refund gaps. For example, Sunder Titan produces
+`Campaign 1-30` and `Campaign 31+`. Choose the applicable build at the
+indicated level; the labels describe switching recommendations, not a
+guarantee that the author supplies a tree through the end of the campaign.
+All passive, skill, support and equipment intervals are clipped to the
+file's stage without changing the underlying recommendations or priority
+numbers. A new weapon-only passive or same-mode refund does not trigger a
+split. The final validator rejects conflicting modes even in disjoint
+intervals.
 Unambiguous consecutive act labels or contiguous level ranges also allow
 larger respecs when the class/ascendancy is compatible and the passive
 point budget increases. Unlabelled or ambiguous transitions still require
@@ -274,9 +288,9 @@ weapon-set budgets and estimated quest rewards; clearly labelled stages
 supply additional timing evidence. Active gem tier requirements still bound
 skill recommendations, and support recommendations remain within their
 parent skill's interval. No inferred route changes the saved PoB XML.
-Check the results in game, especially refunds, reallocated nodes and changing
-weapon modes; the experimental format does not specify every duplicate-ID
-case. Complete merged reimports replace their own unchanged generated files
+Check the results in game, especially refunds and same-mode reallocated
+nodes; the experimental format does not specify every duplicate-ID case.
+Switch to the next stage's build at a weapon-mode conflict boundary. Complete merged reimports replace their own unchanged generated files
 and remove stale routes using a hidden per-guide export manifest. Untracked
 files, manually edited files, other sources and individual variant exports
 are preserved. Non-merged variant imports never perform stale-route cleanup.

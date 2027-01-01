@@ -15,6 +15,7 @@ from guide2pob.convert import convert_merged
 from guide2pob.convert_maxroll import convert_merged as convert_maxroll_merged
 from guide2pob.planner_progression import (
     Route, TreeGraph, estimate_level, guide_documents, mobalytics_routes, render_route,
+    split_weapon_mode_conflicts,
 )
 from guide2pob.scrape import build_variants, parse_build, variant_labels
 from guide2pob.scrape_maxroll import _parse_planner_html
@@ -253,7 +254,10 @@ After switching weapons.</Note></Notes>
             docs = guide_documents(xml, ('mobalytics', variants, True),
                                    node_id_map=node_map, tree_export=tree_export)
         warn.assert_not_called()
-        campaign = docs[0][1]['passives']
+        self.assertEqual([label for label, _ in docs],
+                         ['Campaign 1-30', 'Campaign 31+',
+                          'Early Endgame goals', 'Aspirational Gear'])
+        campaign = docs[0][1]['passives'] + docs[1][1]['passives']
         numbered = [p for p in campaign
                     if p.get('additional_text', '').split('\n')[0].isdigit()]
         self.assertEqual(len(numbered), len(campaign))
@@ -274,7 +278,7 @@ After switching weapons.</Note></Notes>
                         and not graph.is_free(ids[p['id']])}
             self.assertTrue(selected.issubset(
                 graph._connected(graph.roots('Warrior'), selected)), f'level {level}')
-        for _, doc in docs[1:]:
+        for _, doc in docs[2:]:
             self.assertFalse(any(p.get('additional_text', '').split('\n')[0].isdigit()
                                  for p in doc['passives']))
 
@@ -316,7 +320,8 @@ After switching weapons.</Note></Notes>
                                             tree_export=tree_export, pob=pob)
             game_ids = set(_gem_catalog(pob)[1])
         self.assertEqual([label for label, _ in documents],
-                         ['Campaign', 'Early Endgame goals', 'Aspirational Gear'])
+                         ['Campaign 1-30', 'Campaign 31+',
+                          'Early Endgame goals', 'Aspirational Gear'])
         for label, doc in documents:
             with self.subTest(route=label):
                 validate_build_document(doc, ascendancies={'Warrior1'})
@@ -328,7 +333,7 @@ After switching weapons.</Note></Notes>
                         self.assertIn(support['id'], game_ids)
                 self.assertTrue(all(p['id'] in node_map.values()
                                     for p in doc['passives']))
-        campaign = documents[0][1]
+        campaign = documents[1][1]
         sunder = next(s for s in campaign['skills']
                       if s['id'] == 'Metadata/Items/Gems/SkillGemSunder')
         self.assertEqual(sunder['level_interval'], [31, 100])
@@ -338,7 +343,7 @@ After switching weapons.</Note></Notes>
         self.assertIn('Metadata/Items/Gems/SupportGemMartialTempoTwo', supports)
         self.assertTrue(any('Mace Strike' in str(w.message) for w in caught))
 
-    def test_captured_sunder_campaign_combines_weapon_set_transition(self):
+    def test_captured_sunder_campaign_splits_at_weapon_set_transition(self):
         # The actual captured guide transitions from a common tree to two
         # weapon-specific branches at level 31. Main-only overlap is 24/37,
         # while including weapon modes retains 33/37 allocated passives.
@@ -372,7 +377,8 @@ After switching weapons.</Note></Notes>
         documents = guide_documents(
             xml, ('mobalytics', variants, True), node_id_map=node_map)
         self.assertEqual([label for label, _ in documents],
-                         ['Campaign', 'Early Endgame goals', 'Aspirational Gear'])
+                         ['Campaign 1-30', 'Campaign 31+',
+                          'Early Endgame goals', 'Aspirational Gear'])
         # The in-game parser rejects display labels such as "Helm".
         # Check the actual Sunder exports, including the separate endgame
         # variants, and ensure the belt row's recommendations do not collide.
@@ -386,21 +392,124 @@ After switching weapons.</Note></Notes>
                 self.assertIn('Helm1', {e['inventory_id'] for e in equipment})
                 flask_positions = {e['slot_x'] for e in equipment
                                    if e['inventory_id'] == 'Flask1'}
-                self.assertEqual(flask_positions, {0, 1, 2} if label == 'Campaign'
+                self.assertEqual(flask_positions, {0, 1, 2} if label.startswith('Campaign')
                                  else {0, 1, 2, 3, 4})
                 for level in range(1, 101):
                     active = [(e['inventory_id'], e['slot_x'], e['slot_y'])
                               for e in equipment
                               if e['level_interval'][0] <= level <= e['level_interval'][1]]
                     self.assertEqual(len(active), len(set(active)), f'level {level}')
-        passives = documents[0][1]['passives']
+        early, late = documents[0][1], documents[1][1]
+        self.assertEqual(len(early['passives']), 41)
+        self.assertEqual(len(late['passives']), 92)
         for nid in moved:
             with self.subTest(node=nid):
-                entries = [p for p in passives if p['id'] == node_map[nid]]
-                self.assertEqual([(p.get('weapon_set', 0), p['level_interval'])
-                                  for p in entries],
-                                 [(0, [1, 30]),
-                                  (second['weapon_sets'][nid], [31, 100])])
+                for doc, mode, window in (
+                        (early, 0, [1, 30]),
+                        (late, second['weapon_sets'][nid], [31, 100])):
+                    entries = [p for p in doc['passives'] if p['id'] == node_map[nid]]
+                    self.assertEqual([(p.get('weapon_set', 0), p['level_interval'])
+                                      for p in entries], [(mode, window)])
+        for _, doc in documents:
+            validate_build_document(doc)
+
+    def test_split_preserves_every_recommendation_including_independent_tracks(self):
+        # A node changes from general to set 1 after a refund gap, then
+        # changes to set 2. A different node retains the same mode.
+        # Choose tree checkpoint boundaries even when an allocation's
+        # estimated start is later than its checkpoint.
+        route = Route('Campaign', trees=[(1, 0), (10, 1), (20, 2),
+                                         (30, 3), (40, 4), (50, 5)])
+        doc = {
+            'name': 'Titan - Campaign', 'description': 'source', 'ascendancy': 'Warrior1',
+            'passives': [
+                {'id': 'a', 'level_interval': [2, 9], 'additional_text': '1'},
+                {'id': 'b', 'level_interval': [4, 19], 'additional_text': '2'},
+                {'id': 'a', 'weapon_set': 1, 'level_interval': [22, 39],
+                 'additional_text': '1\nWeapon note'},
+                {'id': 'b', 'level_interval': [30, 100], 'additional_text': '3'},
+                {'id': 'c', 'weapon_set': 1, 'level_interval': [30, 100]},
+                {'id': 'a', 'weapon_set': 2, 'level_interval': [40, 100]},
+            ],
+            'skills': [
+                {'id': 'skill1', 'level_interval': [3, 35], 'support_skills': [
+                    {'id': 'early', 'level_interval': [3, 12]},
+                    {'id': 'late', 'level_interval': [13, 35]},
+                ]},
+                {'id': 'skill2', 'level_interval': [36, 100], 'support_skills': [
+                    {'id': 'support2', 'level_interval': [36, 100]},
+                ]},
+            ],
+            'inventory_slots': [
+                {'inventory_id': 'Weapon1', 'level_interval': [1, 24],
+                 'additional_text': 'Early weapon'},
+                {'inventory_id': 'Weapon1', 'level_interval': [25, 100],
+                 'additional_text': 'Late weapon'},
+            ],
+        }
+        original = json.dumps(doc)
+        segments = split_weapon_mode_conflicts(route, doc, name='Titan')
+        self.assertEqual([label for label, _ in segments],
+                         ['Campaign 1-19', 'Campaign 20-39', 'Campaign 40+'])
+        self.assertEqual([d['name'] for _, d in segments],
+                         ['Titan - Campaign 1-19', 'Titan - Campaign 20-39',
+                          'Titan - Campaign 40+'])
+        self.assertEqual(json.dumps(doc), original)
+
+        def active(entries, level):
+            out = []
+            for entry in entries:
+                start, end = entry['level_interval']
+                if start <= level <= end:
+                    value = {k: v for k, v in entry.items()
+                             if k not in ('level_interval', 'support_skills')}
+                    if 'support_skills' in entry:
+                        value['support_skills'] = active(entry['support_skills'], level)
+                    out.append(value)
+            return out
+
+        # At every character level, the one applicable file has exactly
+        # the same recommendations and notes as the unsplit route.
+        for (label, segment), (start, end) in zip(
+                segments, [(1, 19), (20, 39), (40, 100)]):
+            validate_build_document(segment, ascendancies={'Warrior1'})
+            self.assertEqual(segment['description'], 'source')
+            for level in range(1, 101):
+                for section in ('passives', 'skills', 'inventory_slots'):
+                    expected = active(doc.get(section, []), level) if start <= level <= end else []
+                    self.assertEqual(active(segment.get(section, []), level), expected,
+                                     (label, level, section))
+
+    def test_same_mode_reallocation_and_new_weapon_nodes_do_not_split(self):
+        route = Route('Campaign', trees=[(1, 0), (10, 1), (20, 2)])
+        doc = {'name': 'Campaign', 'passives': [
+            {'id': 'a', 'level_interval': [1, 9]},
+            {'id': 'a', 'weapon_set': 0, 'level_interval': [20, 100]},
+            {'id': 'b', 'weapon_set': 1, 'level_interval': [10, 100]},
+        ]}
+        self.assertEqual(split_weapon_mode_conflicts(route, doc), [('Campaign', doc)])
+        validate_build_document(doc)
+
+    def test_mode_change_back_to_general_after_gap(self):
+        route = Route('Campaign', trees=[(1, 0), (10, 1), (20, 2)])
+        doc = {'name': 'Campaign', 'passives': [
+            {'id': 'a', 'weapon_set': 2, 'level_interval': [1, 9]},
+            {'id': 'a', 'level_interval': [20, 100]},
+        ]}
+        segments = split_weapon_mode_conflicts(route, doc)
+        self.assertEqual([label for label, _ in segments],
+                         ['Campaign 1-19', 'Campaign 20+'])
+        for _, part in segments:
+            validate_build_document(part)
+
+    def test_conflicting_modes_within_one_checkpoint_are_rejected(self):
+        route = Route('Campaign', trees=[(1, 0)])
+        doc = {'name': 'Campaign', 'passives': [
+            {'id': 'a', 'level_interval': [1, 9]},
+            {'id': 'a', 'weapon_set': 1, 'level_interval': [10, 100]},
+        ]}
+        with self.assertRaisesRegex(ValueError, 'conflicting weapon modes within checkpoint'):
+            split_weapon_mode_conflicts(route, doc)
 
     def test_weapon_set_overlap_does_not_bypass_growth_or_class_checks(self):
         # All four stages share all earlier node identities, but only the

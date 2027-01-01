@@ -68,6 +68,21 @@ class TestPlannerFiles(unittest.TestCase):
         self.assertTrue(merged.exists())
         self.assertTrue(variant.exists())
 
+    def test_split_reimport_replaces_only_unchanged_managed_campaign(self):
+        previous, other = self.write('Campaign', 'Endgame')
+        previous_bytes = previous.read_bytes()
+        manual = self.folder / 'Manual.build'
+        manual.write_text('manual', encoding='utf-8')
+        paths = self.write('Campaign 1-30', 'Campaign 31+', 'Endgame')
+        self.assertFalse(previous.exists())
+        self.assertIn(other, paths)
+        self.assertEqual(manual.read_text(encoding='utf-8'), 'manual')
+        self.write('Campaign', 'Endgame')
+        previous.write_bytes(previous_bytes + b'\n')
+        paths = self.write('Campaign 1-30', 'Campaign 31+', 'Endgame')
+        self.assertEqual(previous.read_bytes(), previous_bytes + b'\n')
+        self.assertTrue(all(path.exists() for path in paths))
+
     def test_invalid_batch_does_not_touch_existing_exports(self):
         paths = self.write('Campaign', 'Alternative')
         before = {p.name: p.read_bytes() for p in self.folder.iterdir()}

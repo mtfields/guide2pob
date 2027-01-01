@@ -611,6 +611,84 @@ def render_route(xml, route, *, graph, pob=None, node_id_map=None,
     return doc
 
 
+def _clip_document(doc, start, end):
+    """Copy recommendations valid in this stage, including nested supports.
+
+    Clip the already-rendered route instead of rendering a different tree.
+    This keeps connected allocation timing, priority numbers, authored
+    notes, independent skill/gear tracks and refunds exactly as before.
+    """
+    result = dict(doc)
+    for section in ('passives', 'skills', 'inventory_slots'):
+        entries = []
+        for entry in doc.get(section, []):
+            clipped = _clip(entry, start, end)
+            if clipped is None:
+                continue
+            if section == 'skills':
+                supports = []
+                first, last = clipped['level_interval']
+                for support in entry.get('support_skills', []):
+                    sub = _clip(support, first, last)
+                    if sub is not None:
+                        supports.append(sub)
+                clipped.pop('support_skills', None)
+                if supports:
+                    clipped['support_skills'] = supports
+            entries.append(clipped)
+        if entries:
+            result[section] = entries
+        else:
+            result.pop(section, None)
+    return result
+
+
+def split_weapon_mode_conflicts(route, doc, *, name=None):
+    """Partition a rendered route at the fewest conflicting tree checkpoints.
+
+    Live-game tests demonstrated that the first entry for a passive ID
+    determines its weapon-set mode even outside its level interval.
+    Therefore a single .build must never contain multiple allocation
+    modes for one ID, even if the earlier allocation expired or was
+    refunded for several checkpoints. Adding previously unseen weapon
+    nodes or refunding/reallocating a node in the same mode is safe here.
+    Detect conflicts using actual exported IDs, not provider labels.
+    """
+    boundaries = [1]
+    seen = {}
+    passives = doc.get('passives', [])
+    for start, end, _ in _windows(route.trees):
+        current = {}
+        for entry in passives:
+            first, last = entry['level_interval']
+            if first > end or last < start:
+                continue
+            sid = entry['id']
+            mode = entry.get('weapon_set', 0)
+            if sid in current and current[sid] != mode:
+                raise ValueError(f'{route.label}: passive {sid!r} has conflicting '
+                                 f'weapon modes within checkpoint starting at level {start}')
+            current[sid] = mode
+        if any(sid in seen and seen[sid] != mode for sid, mode in current.items()):
+            boundaries.append(start)
+            seen = {}
+        seen.update(current)
+
+    if len(boundaries) == 1:
+        return [(route.label, doc)]
+
+    result = []
+    for start, next_start in zip(boundaries, boundaries[1:] + [101]):
+        end = next_start - 1
+        suffix = f'{start}+' if end == 100 else f'{start}-{end}'
+        label = f'{route.label} {suffix}'
+        clipped = _clip_document(doc, start, end)
+        clipped['name'] = (f'{name} - {label}' if name else
+                           f'{doc["name"]} {suffix}')
+        result.append((label, clipped))
+    return result
+
+
 def guide_documents(xml, source, *, node_id_map, tree_export=None, pob=None,
                     name=None, source_url=None):
     provider, data, reorder = source
@@ -621,7 +699,11 @@ def guide_documents(xml, source, *, node_id_map, tree_export=None, pob=None,
         routes = maxroll_routes(xml, data, reorder=reorder, graph=graph, pob=pob)
     else:
         raise ValueError(f'Unknown guide provider: {provider}')
-    return [(route.label, render_route(
-        xml, route, graph=graph, pob=pob, node_id_map=node_id_map,
-        name=f'{name} - {route.label}' if name and route.label else name,
-        source_url=source_url)) for route in routes]
+    documents = []
+    for route in routes:
+        doc = render_route(
+            xml, route, graph=graph, pob=pob, node_id_map=node_id_map,
+            name=f'{name} - {route.label}' if name and route.label else name,
+            source_url=source_url)
+        documents.extend(split_weapon_mode_conflicts(route, doc, name=name))
+    return documents
