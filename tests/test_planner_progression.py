@@ -1,15 +1,25 @@
 """Regression tests for guide route detection and recommendation intervals."""
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
-from guide2pob.buildfile import parse_pob_xml
+from guide2pob.buildfile import build_node_id_map, parse_pob_xml
 from guide2pob.convert import convert_merged
+from guide2pob.convert_maxroll import convert_merged as convert_maxroll_merged
 from guide2pob.planner_progression import (
     Route, TreeGraph, estimate_level, guide_documents, mobalytics_routes, render_route,
 )
 from guide2pob.scrape import build_variants, parse_build, variant_labels
+from guide2pob.scrape_maxroll import _parse_planner_html
+
+
+FIXTURES = Path(__file__).parent / 'fixtures'
+
+
+def captured_graph():
+    return json.loads((FIXTURES / 'planner-progression-tree.json').read_text(encoding='utf-8'))
 
 
 XML = """<PathOfBuilding2>
@@ -100,9 +110,133 @@ class TestProgressivePlanner(unittest.TestCase):
             '99': {'skill': 99, 'out': ['30']},
         }})
         self.assertEqual(graph.ordered_paths('Witch', {'1', '2', '3'}, set(), ['3']),
-                         ['1', '2', '3'])
+                         (['1', '2', '3'], 0))
         self.assertIsNone(graph.ordered_paths('Witch', {'1', '3'}, set(), ['3']))
         self.assertIsNone(graph.ordered_paths('Ranger', {'1', '2', '3'}, set(), ['3']))
+
+    def test_priorities_choose_connected_fork_and_stable_steps(self):
+        graph = TreeGraph({'classes': [{'name': 'Witch'}], 'nodes': {
+            'root': {'classStartIndex': [0], 'out': ['1']},
+            '1': {'out': ['2', '4']},
+            '2': {'out': ['3']},
+            '3': {},
+            '4': {'out': ['5']},
+            '5': {},
+        }})
+        xml = """<PathOfBuilding2><Build className="Witch"/>
+<Tree><Spec nodes="1,2,3,4,5"/><Spec nodes="1,2,3"/>
+<Spec nodes="1,2,3,4,5"/></Tree></PathOfBuilding2>"""
+        # Follow 5 before 3, despite the numerical IDs of their paths.
+        route = Route('Campaign', trees=[(1, 0), (10, 1), (20, 2)],
+                      priorities={0: ['5', '3'], 1: ['3'], 2: ['5']})
+        node_map = {str(i): str(i) for i in range(1, 6)}
+        doc = render_route(xml, route, graph=graph, node_id_map=node_map)
+        actual = [(p['id'], p['level_interval'], p['additional_text'])
+                  for p in doc['passives']]
+        self.assertEqual(actual, [
+            ('1', [2, 100], 'Allocation step 1 (estimated)'),
+            ('2', [5, 100], 'Allocation step 4 (estimated)'),
+            ('3', [6, 100], 'Allocation step 5 (estimated)'),
+            ('4', [3, 9], 'Allocation step 2 (estimated)'),
+            ('5', [4, 9], 'Allocation step 3 (estimated)'),
+            ('4', [20, 100], 'Allocation step 6 (estimated)'),
+            ('5', [20, 100], 'Allocation step 7 (estimated)'),
+        ])
+
+    def test_respec_reconnects_retained_nodes_immediately(self):
+        graph = TreeGraph({'classes': [{'name': 'Witch'}], 'nodes': {
+            'root': {'classStartIndex': [0], 'out': ['1', '2']},
+            '1': {'out': ['3']},
+            '2': {'out': ['4']},
+            '4': {'out': ['3', '5']},
+            '3': {},
+            '5': {},
+        }})
+        xml = """<PathOfBuilding2><Build className="Witch"/>
+<Tree><Spec nodes="1,3"/><Spec nodes="2,3,4,5"/></Tree></PathOfBuilding2>"""
+        route = Route('Respec', trees=[(1, 0), (4, 1)],
+                      priorities={0: ['3'], 1: ['5']})
+        doc = render_route(xml, route, graph=graph,
+                           node_id_map={str(i): str(i) for i in range(1, 6)})
+        passives = {p['id']: p for p in doc['passives']}
+        self.assertEqual(passives['1']['level_interval'], [2, 3])
+        self.assertEqual(passives['3']['level_interval'], [3, 100])
+        self.assertEqual(passives['2']['level_interval'], [4, 100])
+        self.assertEqual(passives['4']['level_interval'], [4, 100])
+        self.assertEqual(passives['5']['level_interval'], [5, 100])
+
+    def test_unavailable_graph_keeps_checkpoint_and_warns(self):
+        route = Route('Missing graph', trees=[(1, 0)], priorities={0: ['2']})
+        with self.assertWarnsRegex(UserWarning, 'using grouped recommendations'):
+            doc = render_route(XML, route, graph=TreeGraph(),
+                               node_id_map={'1': 'a', '2': 'b'})
+        self.assertEqual(doc['passives'], [
+            {'id': 'a', 'level_interval': [1, 100]},
+            {'id': 'b', 'level_interval': [1, 100]},
+        ])
+
+    def test_captured_havoc_routes_follow_allocation_batches(self):
+        html = (FIXTURES / 'maxroll' / 'havoc-lightning-arrow' /
+                'planner.html').read_text(encoding='utf-8')
+        profile, planner = _parse_planner_html(html)
+        xml = convert_maxroll_merged(planner, profile)['xml']
+        tree_export = captured_graph()
+        node_map = build_node_id_map(tree_export)
+        with patch('guide2pob.planner_progression.warnings.warn') as warn:
+            docs = guide_documents(xml, ('maxroll', planner, True),
+                                   node_id_map=node_map, tree_export=tree_export)
+        warn.assert_not_called()
+        self.assertEqual([label for label, _ in docs],
+                         ['Damage First', 'Movement Speed Early'])
+        for label, doc in docs:
+            with self.subTest(route=label):
+                numbered = [p for p in doc['passives']
+                            if 'Allocation step ' in p.get('additional_text', '')]
+                self.assertEqual(len(numbered), 86)
+                steps = {int(p['additional_text'].rsplit('Allocation step ', 1)[1]
+                             .split()[0]): p for p in numbered}
+                self.assertEqual(set(steps), set(range(1, 87)))
+                self.assertEqual([steps[i]['id'] for i in range(1, 4)],
+                                 [node_map[n] for n in ('56651', '35234', '6789')])
+                self.assertEqual([steps[i]['level_interval'][0] for i in range(1, 4)],
+                                 [2, 3, 4])
+                self.assertEqual(steps[18]['id'],
+                                 node_map['35901' if label == 'Damage First' else '13828'])
+                self.assertEqual(steps[18]['level_interval'][0], 15)
+
+    def test_captured_sunder_orders_common_tree_across_respec(self):
+        html = (FIXTURES / 'mobalytics' / 'sunder-titan' /
+                'guide.html').read_text(encoding='utf-8')
+        variants = build_variants(parse_build(html))
+        xml = convert_merged(variants, ascendancy_override='Titan',
+                             titles=variant_labels(html, variants))['xml']
+        tree_export = captured_graph()
+        graph = TreeGraph(tree_export)
+        node_map = build_node_id_map(tree_export)
+        with patch('guide2pob.planner_progression.warnings.warn') as warn:
+            docs = guide_documents(xml, ('mobalytics', variants, True),
+                                   node_id_map=node_map, tree_export=tree_export)
+        warn.assert_not_called()
+        campaign = docs[0][1]['passives']
+        numbered = [p for p in campaign
+                    if 'Allocation step ' in p.get('additional_text', '')]
+        self.assertTrue(numbered)
+        self.assertTrue(any(p['level_interval'][0] > 31 for p in numbered))
+        self.assertTrue(any('Passive priority ' in p['additional_text'] for p in numbered))
+        # All recommended common passives stay connected at every level,
+        # including the respec. Weapon modes and ascendancy are independent.
+        ids = {sid: nid for nid, sid in node_map.items()}
+        for level in range(1, 101):
+            selected = {ids[p['id']] for p in campaign
+                        if not p.get('weapon_set') and
+                        p['level_interval'][0] <= level <= p['level_interval'][1]
+                        and not graph.is_ascendancy(ids[p['id']])
+                        and not graph.is_free(ids[p['id']])}
+            self.assertTrue(selected.issubset(
+                graph._connected(graph.roots('Warrior'), selected)), f'level {level}')
+        for _, doc in docs[1:]:
+            self.assertFalse(any('Allocation step ' in p.get('additional_text', '')
+                                 for p in doc['passives']))
 
     def test_captured_sunder_campaign_combines_weapon_set_transition(self):
         # The actual captured guide transitions from a common tree to two

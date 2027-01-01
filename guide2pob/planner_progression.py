@@ -8,12 +8,13 @@ from collections import deque
 from dataclasses import dataclass, field
 import json
 import re
+import warnings
 import xml.etree.ElementTree as ET
 
 from .buildfile import (ACT_START_LEVEL, build_dotbuild, parse_pob_xml,
                         _target_set_index)
 from .convert import _slug_ids
-from .convert_maxroll import _tree_progression
+from .convert_maxroll import _grouped_history, _tree_progression
 
 
 @dataclass
@@ -83,12 +84,26 @@ class TreeGraph:
                 out.add(nid)
         return out
 
-    def ordered_paths(self, class_name, selected, retained, priorities):
-        """Connect priority targets only inside the author's selected main tree.
+    def _connected(self, roots, allowed):
+        """Flood only through nodes that are already allocated."""
+        seen = set(roots)
+        queue = deque(sorted(roots))
+        while queue:
+            node = queue.popleft()
+            for neighbor in sorted(self.edges.get(node, set()) & allowed):
+                if neighbor not in seen:
+                    seen.add(neighbor)
+                    queue.append(neighbor)
+        return seen
 
-        Return an ordered sequence of new nodes, or None if connectivity
-        cannot be established. Do not infer paths through unselected nodes,
-        other class starts, special unlocks or ascendancy/weapon-set trees.
+    def ordered_paths(self, class_name, selected, retained, priorities):
+        """Return (new-node order, immediate reconnect count), or None.
+
+        Follow provider targets through the selected common tree, without
+        inventing allocations. Paths that reconnect retained nodes after a
+        respec must be recommended at the checkpoint boundary, before any
+        subsequent level-based additions. Never infer paths through another
+        class start, unselected nodes, or unsupported special unlocks.
         """
         roots = self.roots(class_name)
         if not roots or not priorities or not selected.issubset(self.nodes):
@@ -98,39 +113,34 @@ class TreeGraph:
                or self.nodes[n].get('isMastery')
                for n in selected):
             return None
-        selected = {n for n in selected if not self.is_free(n)}
+        selected = {n for n in selected if not self.is_free(n)
+                    and not self.is_ascendancy(n)}
         allowed = selected | roots
         retained = retained & selected
-        connected = set(roots)
-        queue = deque(sorted(roots))
-        while queue:
-            node = queue.popleft()
-            for neighbor in sorted(self.edges.get(node, ()) & retained):
-                if neighbor not in connected:
-                    connected.add(neighbor)
-                    queue.append(neighbor)
-        if not retained.issubset(connected):
-            return None
-
-        order = []
+        connected = self._connected(roots, retained)
         targets = list(dict.fromkeys(n for n in priorities if n in selected))
         if not targets:
             return None
-        # First follow the author's priority targets, then connect any
-        # remaining travel/small nodes deterministically.
-        for target in targets + sorted(selected):
+        order = []
+        rank = {nid: i for i, nid in enumerate(targets)}
+
+        def connect(target):
+            nonlocal connected
             if target in connected:
-                continue
+                return True
+            # Prefer source ordering when equally short paths exist.
             queue = deque(sorted(connected))
             previous = {n: None for n in connected}
             while queue and target not in previous:
                 node = queue.popleft()
-                for neighbor in sorted(self.edges.get(node, ()) & allowed):
+                neighbors = self.edges.get(node, set()) & allowed
+                for neighbor in sorted(neighbors,
+                                       key=lambda n: (rank.get(n, len(rank)), n)):
                     if neighbor not in previous:
                         previous[neighbor] = node
                         queue.append(neighbor)
             if target not in previous:
-                return None
+                return False
             path = []
             node = target
             while node not in connected:
@@ -138,8 +148,20 @@ class TreeGraph:
                 node = previous[node]
             for node in reversed(path):
                 connected.add(node)
-                order.append(node)
-        return order
+                if node not in retained:
+                    order.append(node)
+            # Reaching one retained node can reconnect its entire branch.
+            connected = self._connected(connected, retained)
+            return True
+
+        for target in sorted(retained):
+            if not connect(target):
+                return None
+        immediate = len(order)
+        for target in targets + sorted(selected):
+            if not connect(target):
+                return None
+        return order, immediate
 
 
 def _point_budget(parsed, graph, pob=None, ascendancy=()):
@@ -298,7 +320,7 @@ def maxroll_routes(xml, planner, *, reorder, graph, pob=None):
     routes = []
     previous_variant = None
     previous_budget = 0
-    for index, (_, _, variant) in enumerate(progression):
+    for index, (_, history, variant) in enumerate(progression):
         parsed = parse_pob_xml(xml, selection=(index, None, None))
         budget = _point_budget(parsed, graph, pob)
         if variant is not previous_variant:
@@ -309,6 +331,14 @@ def maxroll_routes(xml, planner, *, reorder, graph, pob=None):
         else:
             start = _next_level(route.trees[-1][0], previous_budget)
         _append_checkpoint(route.trees, start, index)
+        if _grouped_history(variant.get('history')):
+            # Cumulative snapshots preserve the source's insertion order.
+            # Connectivity resolves travel paths within each allocation batch;
+            # earlier batches remain earlier even when a route later branches.
+            route.priorities[index] = [
+                str(node['id'] if isinstance(node, dict) else node)
+                for node in history
+            ]
         previous_budget = max(previous_budget, budget)
         previous_variant = variant
     for route in routes:
@@ -418,6 +448,9 @@ def render_route(xml, route, *, graph, pob=None, node_id_map=None,
             if ascendancy:
                 doc['ascendancy'] = ascendancy
     retained = set()
+    active_steps = {}
+    next_step = 0
+    unordered = 0
     for attr, position, section in (('trees', 0, 'passives'),
                                     ('skills', 1, 'skills'),
                                     ('items', 2, 'inventory_slots')):
@@ -428,29 +461,56 @@ def render_route(xml, route, *, graph, pob=None, node_id_map=None,
             parsed = parse_pob_xml(xml, selection=selection)
             snapshot = build_dotbuild(parsed, pob=pob, node_id_map=node_id_map)
             starts = {}
+            step_notes = {}
             if position == 0:
                 selected = {nid for nid in parsed['node_ids']
                             if not graph.is_ascendancy(nid)
-                            and not parsed['weapon_sets'].get(nid)}
-                order = graph.ordered_paths(parsed['class_name'], selected, retained,
-                                            route.priorities.get(index, []))
-                if order is not None:
-                    points = len({n for n in retained & selected if not graph.is_free(n)})
-                    for nid in order:
+                            and not graph.is_free(nid)
+                            and not parsed['weapon_sets'].get(nid)
+                            and not (pob and hasattr(pob, 'ascendancy_of_node')
+                                     and pob.ascendancy_of_node(nid))}
+                # Retain step numbers for still-allocated common nodes. A
+                # refunded/reallocated node gets a fresh step number.
+                active_steps = {nid: step for nid, step in active_steps.items()
+                                if nid in selected}
+                priorities = route.priorities.get(index, [])
+                plan = graph.ordered_paths(parsed['class_name'], selected, retained,
+                                           priorities)
+                if plan is not None:
+                    order, immediate = plan
+                    points = len(retained & selected)
+                    for i, nid in enumerate(order):
                         points += 1
-                        starts[node_id_map.get(nid)] = min(end, max(start, estimate_level(points)))
+                        next_step += 1
+                        active_steps[nid] = next_step
+                        sid = node_id_map.get(nid)
+                        if sid:
+                            starts[sid] = (start if i < immediate else
+                                           min(end, max(start, estimate_level(points))))
+                elif priorities and selected - retained:
+                    unordered += 1
+                step_notes = {node_id_map[nid]: step for nid, step in active_steps.items()
+                              if node_id_map.get(nid)}
                 retained = selected
             occurrences = {}
             for entry in snapshot.get(section, []):
                 clipped = _clip(entry, starts.get(entry.get('id'), start), end)
                 if clipped is None:
                     continue
+                step = step_notes.get(entry.get('id'))
+                if step is not None:
+                    hint = f'Allocation step {step} (estimated)'
+                    note = clipped.get('additional_text')
+                    clipped['additional_text'] = f'{note}\n{hint}' if note else hint
                 key = _key(clipped, 'level_interval', 'support_skills')
                 count = occurrences.get(key, 0)
                 occurrences[key] = count + 1
                 intervals.add(clipped, skill=position == 1, occurrence=count)
         if intervals.entries:
             doc[section] = intervals.entries
+    if unordered:
+        warnings.warn(f'{route.label}: could not infer a connected allocation order '
+                      f'for {unordered} passive checkpoint(s); using grouped recommendations')
     return doc
 
 

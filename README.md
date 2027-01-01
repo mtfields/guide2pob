@@ -232,9 +232,18 @@ skill and equipment variants together, combining sufficiently overlapping,
 increasing campaign trees and keeping ambiguous/endgame variants separate.
 Overlap includes common and weapon-specific allocations, so changing a
 node's weapon-set mode does not incorrectly split a campaign route.
-Where a matching GGG graph and ordered main-tree priorities are available,
-new travel nodes are inferred inside the author's selected tree; otherwise
-the exporter uses whole checkpoints.
+Where a matching GGG graph is available, Maxroll's grouped allocation
+history and Mobalytics' main-tree priority lists guide a connected sequence
+of individual passive allocations within each checkpoint. Estimated
+character-level starts and numbered "Allocation step" tooltip annotations
+help distinguish forks in the route, even when several points become
+available together. Previously allocated nodes retain their numbers;
+refunded/reallocated nodes receive a new number. Respec connectors needed
+to retain an existing path appear at the transition boundary. The exporter
+never adds nodes outside the guide's selected tree. Ascendancy and
+weapon-specific allocations keep their checkpoint timing and author notes.
+If connectivity cannot be established, the exporter warns and keeps the
+affected checkpoint grouped rather than inventing an order.
 
 Level intervals are inclusive. Removed or replaced recommendations expire;
 unchanged adjacent recommendations are combined. Timing is approximate:
