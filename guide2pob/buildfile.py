@@ -280,12 +280,14 @@ def _passive_metadata(spec, node_ids):
     return weapon_sets, node_notes, attributes
 
 
-def parse_pob_xml(xml_text, *, prefer='largest'):
+def parse_pob_xml(xml_text, *, prefer='largest', selection=None):
     """Extract the structured slice of a PoB build XML.
 
     - 'largest': largest passive spec; select skill/equipment sets by a
       unique matching title, otherwise their last populated set.
     - 'active': use the active tree, skill and equipment selections.
+    - selection: explicit zero-based (tree, skill set, item set) indices;
+      None for an individual index omits that track. Used by guide exporters.
     """
     root = ET.fromstring(xml_text)
     build = root.find('Build')
@@ -300,7 +302,14 @@ def parse_pob_xml(xml_text, *, prefer='largest'):
     items_el = root.find('Items')
     itemsets = list(items_el.findall('ItemSet')) if items_el is not None else []
 
-    if prefer == 'largest':
+    if selection is not None:
+        spec_i, skill_i, item_i = selection
+        for index, elements in ((spec_i, specs), (skill_i, skillsets),
+                                (item_i, itemsets)):
+            if index is not None and not 0 <= index < len(elements):
+                raise ValueError(f'Invalid build selection index: {index}')
+        spec = specs[spec_i] if spec_i is not None else None
+    elif prefer == 'largest':
         spec_i = _largest_index(specs, lambda s: len(_node_ids(s.get('nodes'))))
         spec = specs[spec_i] if spec_i is not None else None
         skill_i = _target_set_index(skillsets, 'Skill', spec)
