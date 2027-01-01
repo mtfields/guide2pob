@@ -1,7 +1,7 @@
 """Contract tests grounded in GGG's documented Build Planner v1 format."""
 import unittest
 
-from guide2pob.planner_validation import validate_build_document, safe_hint
+from guide2pob.planner_validation import validate_build_document, safe_hint, tree_ascendancy_ids
 from guide2pob.buildfile import build_dotbuild, parse_pob_xml
 
 
@@ -80,6 +80,31 @@ class TestPlannerValidation(unittest.TestCase):
         base = build_dotbuild(parse_pob_xml(xml, selection=(1, None, None)),
                               node_id_map={'1': 'melee17'})
         self.assertNotIn('ascendancy', base)
+
+    def test_alternate_ascendancies_are_valid_without_distinct_node_ids(self):
+        # Matches the current GGG class definitions: Witch3b is a named
+        # alternate ascendancy, while Ranger2 has no active class name.
+        export = {'classes': [{'name': 'Witch', 'ascendancies': [
+            {'id': 'Witch3', 'name': 'Lich'},
+            {'id': 'Witch3b', 'name': 'Abyssal Lich'}]},
+            {'name': 'Ranger', 'ascendancies': [
+                {'id': 'Ranger2', 'name': None}]}],
+            'nodes': {'1': {'ascendancyId': 'Witch3'}}}
+        ids = tree_ascendancy_ids(export)
+        self.assertEqual(ids, {'Witch3', 'Witch3b'})
+        validate_build_document({'name': 'Alternate', 'ascendancy': 'Witch3b'},
+                                ascendancies=ids)
+        with self.assertRaisesRegex(ValueError, 'absent from GGG'):
+            validate_build_document({'name': 'Inactive', 'ascendancy': 'Ranger2'},
+                                    ascendancies=ids)
+
+    def test_internal_class_index_precedes_ui_class_index(self):
+        xml = ('<PathOfBuilding2><Build className="Warrior"/>'
+               '<Tree><Spec classId="3" classInternalId="11" '
+               'ascendancyInternalId="Druid1"/></Tree></PathOfBuilding2>')
+        parsed = parse_pob_xml(xml)
+        self.assertEqual(parsed['class_name'], 'Druid')
+        self.assertEqual(build_dotbuild(parsed)['ascendancy'], 'Druid1')
 
     def test_missing_passive_warning(self):
         xml = ('<PathOfBuilding2><Build className="Warrior"/>'

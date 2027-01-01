@@ -10,7 +10,7 @@ from .buildfile import (
     parse_pob_xml, parse_pob_progression, build_dotbuild, load_tree_export,
     build_node_id_map, find_buildplanner_dir, write_buildfile, safe_filename)
 from .pobdata import find_install, find_builds_dir, PoBData
-from .planner_validation import validate_build_document
+from .planner_validation import validate_build_document, tree_ascendancy_ids
 
 
 def _extract_source_url(notes):
@@ -126,8 +126,7 @@ def main(argv=None):
         print(f'error: failed to load skill-tree export: {e}', file=sys.stderr)
         return 2
     node_id_map = build_node_id_map(tree)
-    ascendancies = {n['ascendancyId'] for n in (tree.get('nodes') or {}).values()
-                    if isinstance(n, dict) and n.get('ascendancyId')}
+    ascendancies = tree_ascendancy_ids(tree)
     if args.verbose:
         print(f'  mapped {len(node_id_map)} passive nodes', file=sys.stderr)
 

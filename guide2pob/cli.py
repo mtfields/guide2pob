@@ -460,7 +460,7 @@ def _emit_buildfile(xml_text, portable_xml_path, args, *, planner_source=None,
     from .buildfile import parse_pob_progression, build_dotbuild
     from .planner_files import write_guide_buildfiles
     from .planner_naming import guide_prefix, planner_name
-    from .planner_validation import validate_build_document
+    from .planner_validation import validate_build_document, tree_ascendancy_ids
     try:
         node_map = _node_id_map(args)
         base = os.path.splitext(os.path.basename(portable_xml_path))[0]
@@ -489,8 +489,7 @@ def _emit_buildfile(xml_text, portable_xml_path, args, *, planner_source=None,
         # display name; the underlying route label and content stay intact.
         named = []
         export = getattr(args, '_tree_export_cache', {}) or {}
-        ascendancies = {n['ascendancyId'] for n in (export.get('nodes') or {}).values()
-                        if isinstance(n, dict) and n.get('ascendancyId')}
+        ascendancies = tree_ascendancy_ids(export)
         for label, doc in documents:
             prefix = guide_prefix(xml_text, name, ascendancy_id=doc.get('ascendancy'))
             display = planner_name(prefix, label)

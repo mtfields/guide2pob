@@ -111,6 +111,28 @@ def _record_window(windows, key, interval, path):
     windows.setdefault(key, []).append(interval)
 
 
+def tree_ascendancy_ids(export):
+    """Use the class definitions as well as the node table.
+
+    Alternate ascendancies (e.g. Abyssal Lich) can have a named ID in the
+    class definition without their own ascendancyId on individual nodes.
+    The class list is authoritative when present; partial/minimized tree
+    exports may only provide node metadata.
+    """
+    if not isinstance(export, dict):
+        return set()
+    named = {asc['id']
+             for cls in export.get('classes', [])
+             if isinstance(cls, dict)
+             for asc in cls.get('ascendancies', [])
+             if isinstance(asc, dict) and asc.get('id') and asc.get('name')}
+    if named:
+        return named
+    return {node['ascendancyId']
+            for node in (export.get('nodes') or {}).values()
+            if isinstance(node, dict) and node.get('ascendancyId')}
+
+
 def validate_build_document(doc, *, ascendancies=None):
     """Reject malformed output before touching either destination or manifest.
 

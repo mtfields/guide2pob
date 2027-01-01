@@ -324,9 +324,16 @@ def parse_pob_xml(xml_text, *, prefer='largest', selection=None):
     node_ids = _node_ids(spec.get('nodes')) if spec is not None else []
     weapon_sets, node_notes, attributes = _passive_metadata(spec, node_ids)
     ascendancy_id = spec.get('ascendancyInternalId') if spec is not None else None
-    if spec is not None and spec.get('classId'):
-        cls_name = next((name for name, info in CLASSES.items()
-                         if str(info['classId']) == spec.get('classId')), cls_name)
+    if spec is not None:
+        # PoB's internal game class index is stable across releases; the
+        # desktop UI classId can change as new classes are introduced.
+        internal = spec.get('classInternalId')
+        if internal is not None:
+            cls_name = next((name for name, info in CLASSES.items()
+                             if str(info['integerId']) == internal), cls_name)
+        elif spec.get('classId'):
+            cls_name = next((name for name, info in CLASSES.items()
+                             if str(info['classId']) == spec.get('classId')), cls_name)
 
     # Skill groups. Keep notes aligned to the exact enabled gem instance,
     # not a name-keyed dictionary (the same support may occur in two groups).
