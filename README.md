@@ -230,6 +230,8 @@ Ambiguous independent alternatives are exported separately rather than
 paired by passive checkpoint index. Mobalytics imports keep paired passive,
 skill and equipment variants together, combining sufficiently overlapping,
 increasing campaign trees and keeping ambiguous/endgame variants separate.
+Overlap includes common and weapon-specific allocations, so changing a
+node's weapon-set mode does not incorrectly split a campaign route.
 Where a matching GGG graph and ordered main-tree priorities are available,
 new travel nodes are inferred inside the author's selected tree; otherwise
 the exporter uses whole checkpoints.

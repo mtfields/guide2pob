@@ -226,6 +226,14 @@ def mobalytics_routes(xml, variants, *, reorder, graph, pob=None):
         main = tree.get('mainTree') or {}
         common = set(_slug_ids(main.get('selectedSlugs')))
         asc = _slug_ids((tree.get('ascendancyTree') or {}).get('selectedSlugs'))
+        # A guide can move an already allocated passive between common and
+        # weapon-specific modes as its skills change. Compare node identity,
+        # not allocation mode, when deciding if successive stages belong to
+        # the same route. Ascendancy nodes are not evidence of main-tree growth.
+        allocated = common.copy()
+        for key in ('set1Tree', 'set2Tree', 'set3Tree'):
+            allocated.update(_slug_ids((tree.get(key) or {}).get('selectedSlugs')))
+        allocated.difference_update(asc)
         parsed = parse_pob_xml(xml, selection=(index, None, None))
         budget = _point_budget(parsed, graph, pob, asc)
         title = spec.get('title') or f'Variant {index + 1}'
@@ -234,15 +242,15 @@ def mobalytics_routes(xml, variants, *, reorder, graph, pob=None):
         sig = _tree_signature(spec)
         follows = False
         if previous and not static and not previous['static']:
-            older = previous['common']
+            older = previous['allocated']
             growth = budget - previous['budget']
             # Overlap is necessary even for explicitly numbered acts.
             # For unlabelled variants also require substantial budget growth.
             explicit = (stage is not None and previous['stage'] is not None
                         and stage > previous['stage'])
-            follows = (bool(older) and len(common & older) / len(older) >= .7
+            follows = (bool(older) and len(allocated & older) / len(older) >= .7
                        and growth > 0
-                       and (explicit or growth >= max(4, len(older) * .15))
+                       and (explicit or growth >= max(4, previous['common_count'] * .15))
                        and _compatible_class(previous['sig'], sig))
         if not follows:
             route = Route(title)
@@ -258,7 +266,8 @@ def mobalytics_routes(xml, variants, *, reorder, graph, pob=None):
             route.priorities[index] = _slug_ids(
                 entry.get('slug') for entry in main.get('priorityList') or []
                 if isinstance(entry, dict))
-        previous = dict(common=common, budget=budget, stage=stage, sig=sig, static=static)
+        previous = dict(allocated=allocated, common_count=len(common),
+                        budget=budget, stage=stage, sig=sig, static=static)
     return routes
 
 

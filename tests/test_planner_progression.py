@@ -1,11 +1,15 @@
 """Regression tests for guide route detection and recommendation intervals."""
+from pathlib import Path
 import unittest
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 
 from guide2pob.buildfile import parse_pob_xml
+from guide2pob.convert import convert_merged
 from guide2pob.planner_progression import (
-    Route, TreeGraph, estimate_level, mobalytics_routes, render_route,
+    Route, TreeGraph, estimate_level, guide_documents, mobalytics_routes, render_route,
 )
+from guide2pob.scrape import build_variants, parse_build, variant_labels
 
 
 XML = """<PathOfBuilding2>
@@ -99,6 +103,81 @@ class TestProgressivePlanner(unittest.TestCase):
                          ['1', '2', '3'])
         self.assertIsNone(graph.ordered_paths('Witch', {'1', '3'}, set(), ['3']))
         self.assertIsNone(graph.ordered_paths('Ranger', {'1', '2', '3'}, set(), ['3']))
+
+    def test_captured_sunder_campaign_combines_weapon_set_transition(self):
+        # The actual captured guide transitions from a common tree to two
+        # weapon-specific branches at level 31. Main-only overlap is 24/37,
+        # while including weapon modes retains 33/37 allocated passives.
+        fixture = (Path(__file__).parent / 'fixtures' / 'mobalytics' /
+                   'sunder-titan' / 'guide.html')
+        html = fixture.read_text(encoding='utf-8')
+        variants = build_variants(parse_build(html))
+        labels = variant_labels(html, variants)
+        xml = convert_merged(variants, ascendancy_override='Titan',
+                             titles=labels)['xml']
+        routes = mobalytics_routes(xml, variants, reorder=True, graph=TreeGraph())
+        self.assertEqual([r.label for r in routes],
+                         ['Campaign', 'Early Endgame goals', 'Aspirational Gear'])
+        campaign = routes[0]
+        expected = [(1, 0), (31, 1)]
+        self.assertEqual(campaign.trees, expected)
+        self.assertEqual(campaign.skills, expected)
+        self.assertEqual(campaign.items, expected)
+        self.assertEqual(routes[1].trees, [(1, 2)])
+        self.assertEqual(routes[2].trees, [(1, 3)])
+
+        # Render actual captured passive snapshots and verify the level
+        # windows retain each node's original weapon allocation mode.
+        first = parse_pob_xml(xml, selection=(0, None, None))
+        second = parse_pob_xml(xml, selection=(1, None, None))
+        moved = set(first['node_ids']) & set(second['weapon_sets'])
+        self.assertEqual(len(moved), 9)
+        all_nodes = {nid for spec in ET.fromstring(xml).findall('./Tree/Spec')
+                     for nid in spec.get('nodes', '').split(',') if nid}
+        node_map = {nid: 'fixture-node-' + nid for nid in all_nodes}
+        documents = guide_documents(
+            xml, ('mobalytics', variants, True), node_id_map=node_map)
+        self.assertEqual([label for label, _ in documents],
+                         ['Campaign', 'Early Endgame goals', 'Aspirational Gear'])
+        passives = documents[0][1]['passives']
+        for nid in moved:
+            with self.subTest(node=nid):
+                entries = [p for p in passives if p['id'] == node_map[nid]]
+                self.assertEqual([(p.get('weapon_set', 0), p['level_interval'])
+                                  for p in entries],
+                                 [(0, [1, 30]),
+                                  (second['weapon_sets'][nid], [31, 100])])
+
+    def test_weapon_set_overlap_does_not_bypass_growth_or_class_checks(self):
+        # All four stages share all earlier node identities, but only the
+        # first two constitute progression: the third has no budget growth
+        # and the fourth changes class.
+        root = ET.Element('PathOfBuilding2')
+        ET.SubElement(root, 'Build', className='Witch', ascendClassName='Lich')
+        tree = ET.SubElement(root, 'Tree')
+        skills = ET.SubElement(root, 'Skills')
+        items = ET.SubElement(root, 'Items')
+        variants = []
+        for title, common, weapon, cls, asc in [
+                ('1-10', [1, 2, 3, 4], [], '6', 'Witch3'),
+                ('11-20', [1, 2, 5, 6], [3, 4], '6', 'Witch3'),
+                ('21-30', [1, 2, 5, 6], [3, 4], '6', 'Witch3'),
+                ('31+', [1, 2, 5, 6, 7, 8], [3, 4], '3', 'Warrior1')]:
+            spec = ET.SubElement(tree, 'Spec', title=title, classId=cls,
+                                 ascendancyInternalId=asc,
+                                 nodes=','.join(map(str, common + weapon)))
+            if weapon:
+                ET.SubElement(spec, 'WeaponSet3', nodes=','.join(map(str, weapon)))
+            ET.SubElement(skills, 'SkillSet')
+            ET.SubElement(items, 'ItemSet')
+            variants.append({'passiveTree': {
+                'mainTree': {'selectedSlugs': [f'node-{n}' for n in common]},
+                'set3Tree': {'selectedSlugs': [f'node-{n}' for n in weapon]},
+            }})
+        routes = mobalytics_routes(ET.tostring(root, encoding='unicode'),
+                                   variants, reorder=False, graph=TreeGraph())
+        self.assertEqual([r.trees for r in routes],
+                         [[(1, 0), (11, 1)], [(1, 2)], [(1, 3)]])
 
     def test_unnamed_alternatives_are_not_combined(self):
         variants = [{'passiveTree': {'mainTree': {'selectedSlugs': ['node-' + n
