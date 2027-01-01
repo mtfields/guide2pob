@@ -331,7 +331,7 @@ def parse_pob_xml(xml_text, *, prefer='largest', selection=None):
     skill_groups = []
     if skill_i is not None:
         groups = list(skillsets[skill_i].findall('Skill'))
-    elif skills_el is not None and not skillsets:
+    elif selection is None and skills_el is not None and not skillsets:
         groups = list(skills_el.findall('Skill'))
     else:
         groups = []

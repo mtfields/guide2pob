@@ -132,8 +132,9 @@ spec: https://www.pathofexile.com/developer/docs/game
 import code and save the build XML to the detected PoB Builds directory,
 without fetching the GGG passive-tree export or writing a `.build` file.
 
-Use `--buildfile` to additionally generate a matching `.build` in your
-BuildPlanner directory (named the same as the saved PoB build):
+Use `--buildfile` to additionally generate in-game `.build` files in your
+BuildPlanner directory. The first export uses the saved PoB build's name;
+additional routes and alternatives use numbered, descriptive suffixes:
 
 ```sh
 guide2pob <url> --buildfile
@@ -147,33 +148,42 @@ valid. Previously generated files are left untouched.
 
 The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
 
-- **Passives** — the largest imported tree, including weapon-set modes,
+- **Passives** — route checkpoints, including weapon-set modes,
   per-node priority notes and attribute allocation hints as supported by
   PoE2's Build Planner. Node string IDs come from GGG's
   [poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export).
 - **Skills** — gem groups with `support_skills`, per-gem priority notes and
   a `level_interval` (see *progression* below). Gem IDs come from your local
   PoB2 install's `Data/Gems.lua`.
-- **Inventory** — one entry per slot with `additional_text` (the item's base
+- **Inventory** — recommendations per slot with `additional_text` (the item's base
   and explicit mods), `level_interval`, and slot position.
 
-The default .build target uses the largest passive tree with a uniquely
-matching named skill/item set when available, or the last populated set
-for each independently. Passive checkpoint indices are not used to infer
-skill/equipment phases. To export exactly the selections active in a saved
-PoB file, use `guide2pob-buildfile --prefer active`. A .build is a target
-snapshot with approximate level intervals, not a lossless copy of every
-PoB route or equipment variant.
+**Guide progression.** Merged Maxroll imports export each allocation/refund
+route separately. Independent skill and equipment tracks are staged only
+when their own explicit stage labels establish an increasing chronology.
+Ambiguous independent alternatives are exported separately rather than
+paired by passive checkpoint index. Mobalytics imports keep paired passive,
+skill and equipment variants together, combining sufficiently overlapping,
+increasing campaign trees and keeping ambiguous/endgame variants separate.
+Where a matching GGG graph and ordered main-tree priorities are available,
+new travel nodes are inferred inside the author's selected tree; otherwise
+the exporter uses whole checkpoints.
 
-**Progression / per-gem level intervals.** Each gem's start level is
-`max(tier_level, variant_level)`:
+Level intervals are inclusive. Removed or replaced recommendations expire;
+unchanged adjacent recommendations are combined. Timing is approximate:
+passive point estimates exclude ascendancy points and account for shared
+weapon-set budgets and estimated quest rewards; clearly labelled stages
+supply additional timing evidence. Gem tier requirements still bound skill
+and support recommendations. No inferred route changes the saved PoB XML.
+Check the results in game, especially refunds, reallocated nodes and changing
+weapon modes; the experimental format does not specify every duplicate-ID
+case. Reimports overwrite matching output names but do not delete old
+alternative files. Remove stale exports manually if a guide changes routes.
 
-- *tier_level* — the character level at which the gem first becomes usable,
-  derived from its `Tier` (= minimum gem level) via PoB's gem-level requirement
-  curve. This is precise to within ~1 level of Mobalytics' own export (the
-  residual is GGG quest-reward timing, which isn't in any offline data source).
-- *variant_level* — the act in which the build first slots the gem, read from
-  the build's `ACT 1 … ENDGAME` variant sets (PoE2 act → level breakpoints).
+The standalone exporter and non-merged imports retain their previous
+snapshot behavior (largest or active tree, with approximate gem timing).
+To export the selections active in a saved PoB file, use
+`guide2pob-buildfile --prefer active`.
 
 `guide2pob-buildfile` (re)generates `.build` files for an existing Builds
 directory. It recurses into subfolders (skipping `_backup*` / `_duplicates`)

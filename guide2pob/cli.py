@@ -333,7 +333,8 @@ def _run_merge_poe2(variants, slug, args, pob, labels, notes=None, doc=None):
     print(f"# merged: {meta['class']} / {meta['ascendancy']}  "
           f"- {meta['variant_count']} variants, tree {meta['tree_version']}",
           file=sys.stderr)
-    _output(meta, slug, None, args, None, game='poe2')
+    _output(meta, slug, None, args, None, game='poe2',
+            planner_source=('mobalytics', variants, not args.no_reorder))
     return 0
 
 
@@ -430,12 +431,13 @@ def _node_id_map(args):
     if cached is not None:
         return cached
     from .buildfile import load_tree_export, build_node_id_map
-    m = build_node_id_map(load_tree_export())
+    args._tree_export_cache = load_tree_export()
+    m = build_node_id_map(args._tree_export_cache)
     args._node_id_map_cache = m
     return m
 
 
-def _emit_buildfile(xml_text, saved_xml_path, args):
+def _emit_buildfile(xml_text, saved_xml_path, args, *, planner_source=None):
     """Emit a PoE2 in-game .build next to the saved PoB build, same base name.
 
     Best-effort: any failure is reported but never aborts the import.
@@ -444,15 +446,32 @@ def _emit_buildfile(xml_text, saved_xml_path, args):
                             write_buildfile, find_buildplanner_dir, safe_filename)
     try:
         node_map = _node_id_map(args)
-        parsed = parse_pob_progression(xml_text)
         base = os.path.splitext(os.path.basename(saved_xml_path))[0]
         out_dir = args.buildfile_dir or find_buildplanner_dir()
-        doc = build_dotbuild(parsed, pob=getattr(args, '_pob', None),
-                             node_id_map=node_map, name=base,
-                             source_url=getattr(args, 'source', None))
-        path = write_buildfile(doc, out_dir, safe_filename(base) + '.build')
-        print(f'.build {path}', file=sys.stderr)
-        return path
+        pob = getattr(args, '_pob', None)
+        source_url = getattr(args, 'source', None)
+        if planner_source is None:
+            parsed = parse_pob_progression(xml_text)
+            documents = [('', build_dotbuild(parsed, pob=pob,
+                                             node_id_map=node_map, name=base,
+                                             source_url=source_url))]
+        else:
+            from .planner_progression import guide_documents
+            documents = guide_documents(
+                xml_text, planner_source, node_id_map=node_map, pob=pob,
+                tree_export=getattr(args, '_tree_export_cache', None),
+                name=base, source_url=source_url)
+            print('note: Build Planner progression levels are estimates; '
+                  'verify recommendations in game', file=sys.stderr)
+        paths = []
+        for index, (label, doc) in enumerate(documents):
+            stem = safe_filename(base)
+            if index:
+                stem = f'{stem[:80]}--{index + 1:02d}-{safe_filename(label)[:32]}'
+            path = write_buildfile(doc, out_dir, stem + '.build')
+            paths.append(path)
+            print(f'.build {path}', file=sys.stderr)
+        return paths[0] if paths else None
     except Exception as e:  # noqa: BLE001 - .build is a bonus, never fatal
         print(f'note: could not write .build: {e}', file=sys.stderr)
         return None
@@ -460,7 +479,8 @@ def _emit_buildfile(xml_text, saved_xml_path, args):
 
 # -- shared output ----------------------------------------------------------
 
-def _output(meta, slug, idx, args, out_dir, game='poe2', label=None):
+def _output(meta, slug, idx, args, out_dir, game='poe2', label=None,
+            planner_source=None):
     # Treat -o <dir> the same as out_dir when the path is/looks like a directory.
     effective_dir = out_dir
     effective_file = args.out if args.out else None
@@ -507,7 +527,8 @@ def _output(meta, slug, idx, args, out_dir, game='poe2', label=None):
         _write(saved_path, meta['xml'])
         print(f'saved  {saved_path}', file=sys.stderr)
         if getattr(args, 'buildfile', False):
-            _emit_buildfile(meta['xml'], saved_path, args)
+            _emit_buildfile(meta['xml'], saved_path, args,
+                            planner_source=planner_source)
     if args.upload or args.open:
         if args.open and saved_path and getattr(args, '_pob_exe', None):
             # Signal main() to launch PoB2 once after all sources are done.
@@ -647,7 +668,8 @@ def _run_maxroll(source, args):
               f"- {meta['variant_count']} trees, {meta['skill_set_count']} skill sets, "
               f"{meta['item_set_count']} equipment sets, tree {meta['tree_version']}",
               file=sys.stderr)
-        _output(meta, slug, None, args, None, game='poe2')
+        _output(meta, slug, None, args, None, game='poe2',
+                planner_source=('maxroll', planner, not args.no_reorder))
         return 0
 
     # A standalone export selects the final tree of a passive route, using

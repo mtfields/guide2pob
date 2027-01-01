@@ -239,7 +239,12 @@ class TestImportIntegration(unittest.TestCase):
         self.assertIn('Choose damage first.', root.findtext('Notes'))
         doc = self.read_buildfile('maxroll-campaign')
         passives = {n['id']: n for n in doc['passives']}
-        self.assertEqual(set(passives), {f'passive{i}' for i in (100, 300, 400, 7960, 500)})
+        self.assertEqual(set(passives), {f'passive{i}' for i in (100, 200, 300, 400, 7960, 500)})
+        self.assertLess(passives['passive200']['level_interval'][1], 100)
+        self.assertEqual(passives['passive100']['level_interval'], [1, 100])
+        alternative = self.read_buildfile('maxroll-campaign--02-Speed First')
+        self.assertIn('passive600', {n['id'] for n in alternative['passives']})
+        self.assertNotIn('passive200', {n['id'] for n in alternative['passives']})
         self.assertEqual(passives['passive500']['weapon_set'], 2)
         self.assertEqual(passives['passive400']['additional_text'], 'Allocate Dexterity')
         self.assertTrue(doc['skills'])
@@ -272,9 +277,14 @@ class TestImportIntegration(unittest.TestCase):
         self.assertIn('Allocate Dexterity', passives['passive333']['additional_text'])
         self.assertIn('Passive priority 1', passives['passive333']['additional_text'])
         self.assertEqual(passives['passive23710']['additional_text'], 'Ascendancy priority 1')
-        self.assertEqual(doc['skills'][0]['additional_text'], 'Skill priority 1')
-        self.assertEqual(doc['skills'][0]['support_skills'][1]['additional_text'], note)
-        self.assertEqual(doc['skills'][1]['support_skills'][0]['additional_text'], 'Support priority 1')
+        skills = [s for s in doc['skills'] if s.get('additional_text') == 'Skill priority 1']
+        self.assertTrue(skills)
+        self.assertIn(note, [s.get('additional_text') for skill in skills
+                             for s in skill.get('support_skills', [])])
+        self.assertTrue(any(s.get('additional_text') == 'Support priority 1'
+                            for skill in doc['skills']
+                            for s in skill.get('support_skills', [])))
+        self.assertEqual(passives['passive12345']['level_interval'], [1, 100])
 
     def test_mixed_local_batch_and_offline_defaults(self):
         with patch('guide2pob.cli._node_id_map') as node_map:
