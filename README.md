@@ -183,9 +183,10 @@ same portable guide folder. The filename and internal display name use
 the same build identifier and provider route label, for example
 `Lightning Arrow Deadeye - Damage First.build` or
 `Sunder Titan - Campaign.build`. The identifier is derived from an active
-skill named in the guide title, otherwise a consistently best-supported
-active skill, with the cleaned guide title as a fallback. Append the
-ascendancy (or base class) if it is not already present. No abbreviation
+skill named in the guide title, otherwise its meaningful cleaned archetype
+name (e.g. `Frost Wolf Oracle` rather than `Lunar Assault Oracle`).
+Only generic/unnamed guides fall back to a consistently best-supported
+active skill. Append the ascendancy (or base class) if it is not already present. No abbreviation
 dictionary or provider-specific naming rules are required.
 Upload the desired file to the official
 Build Planner website, or copy it into the game's top-level BuildPlanner
@@ -232,6 +233,10 @@ skill and equipment variants together, combining sufficiently overlapping,
 increasing campaign trees and keeping ambiguous/endgame variants separate.
 Overlap includes common and weapon-specific allocations, so changing a
 node's weapon-set mode does not incorrectly split a campaign route.
+Unambiguous consecutive act labels or contiguous level ranges also allow
+larger respecs when the class/ascendancy is compatible and the passive
+point budget increases. Unlabelled or ambiguous transitions still require
+substantial overlap; endgame variants remain separate.
 Where a matching GGG graph is available, Maxroll's grouped allocation
 history and Mobalytics' main-tree priority lists guide a connected sequence
 of individual passive allocations within each checkpoint. Estimated

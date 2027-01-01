@@ -313,6 +313,78 @@ class TestProgressivePlanner(unittest.TestCase):
         self.assertEqual([r.trees for r in routes],
                          [[(1, 0), (11, 1)], [(1, 2)], [(1, 3)]])
 
+    def _routes_for_stages(self, stages):
+        root = ET.Element('PathOfBuilding2')
+        ET.SubElement(root, 'Build', className='Druid', ascendClassName='Oracle')
+        tree = ET.SubElement(root, 'Tree')
+        skills = ET.SubElement(root, 'Skills')
+        items = ET.SubElement(root, 'Items')
+        variants = []
+        for title, nodes, cls in stages:
+            ids = list(map(str, nodes))
+            ET.SubElement(tree, 'Spec', title=title, classId=cls,
+                          ascendancyInternalId='Druid1' if cls == '5' else 'Ranger1',
+                          nodes=','.join(ids))
+            ET.SubElement(skills, 'SkillSet')
+            ET.SubElement(items, 'ItemSet')
+            variants.append({'passiveTree': {'mainTree': {
+                'selectedSlugs': ['node-' + n for n in ids]}}})
+        xml = ET.tostring(root, encoding='unicode')
+        return mobalytics_routes(xml, variants, reorder=False, graph=TreeGraph())
+
+    def test_explicit_frost_wolf_style_campaign_respec_is_one_route(self):
+        # Reproduce the reported Act 1 -> Act 2 drop below 70% overlap:
+        # 13 of 25 allocations retained, with a larger 36-node target.
+        first = list(range(1, 26))
+        second = list(range(1, 14)) + list(range(26, 49))
+        third = second + list(range(49, 65))
+        fourth = third + list(range(65, 80))
+        fifth = fourth + list(range(80, 96))
+        stages = [(label, nodes, '5') for label, nodes in zip(
+            ('Act 1', 'Act 2', 'Act 3', 'Act 4', 'Act 5+',
+             'Early Endgame', 'Endgame T15+'),
+            (first, second, third, fourth, fifth,
+             fifth + list(range(96, 103)), fifth + list(range(96, 110))))]
+        routes = self._routes_for_stages(stages)
+        self.assertEqual([r.label for r in routes],
+                         ['Campaign', 'Early Endgame', 'Endgame T15+'])
+        expected = [(1, 0), (12, 1), (22, 2), (33, 3), (40, 4)]
+        self.assertEqual(routes[0].trees, expected)
+        self.assertEqual(routes[0].skills, expected)
+        self.assertEqual(routes[0].items, expected)
+
+    def test_respec_exception_requires_unambiguous_sequential_stages(self):
+        first = list(range(1, 26))
+        second = list(range(1, 14)) + list(range(26, 49))
+        third = second + list(range(49, 65))
+        for first_label, second_label, second_cls in (
+                ('Early', 'Later', '5'), ('Leveling', 'Act 2', '5'),
+                ('Act 1', 'Act 3', '5'), ('Act 1', 'Act 2', '1'),
+                ('1-15', '31+', '5')):
+            with self.subTest(first=first_label, second=second_label, cls=second_cls):
+                routes = self._routes_for_stages([
+                    (first_label, first, '5'), (second_label, second, second_cls)])
+                self.assertEqual(len(routes), 2)
+        routes = self._routes_for_stages([
+            ('Act 1', first, '5'), ('Act 2', second, '5'),
+            ('Act 2', third, '5')])
+        self.assertEqual(len(routes[0].trees), 1)
+        self.assertEqual(len(self._routes_for_stages([
+            ('Act 1', first, '5'), ('Act 2', first, '5')])), 2)
+        self.assertEqual(len(self._routes_for_stages([
+            ('1-31', first, '5'), ('31+ Main Skill', second, '5')])), 1)
+
+    def test_later_route_progression_label_is_not_repeated(self):
+        routes = self._routes_for_stages([
+            ('Act 1', list(range(1, 10)), '5'),
+            ('Act 2', list(range(11, 30)), '1'),
+            ('Act 3', list(range(11, 40)), '1'),
+            ('Act 4', list(range(11, 50)), '1'),
+            ('Act 5+', list(range(11, 60)), '1'),
+        ])
+        self.assertEqual([r.label for r in routes], ['Act 1', 'Act 2 progression'])
+        self.assertEqual(len(routes[1].trees), 4)
+
     def test_unnamed_alternatives_are_not_combined(self):
         variants = [{'passiveTree': {'mainTree': {'selectedSlugs': ['node-' + n
                      for n in ids]}}} for ids in [('1', '2'), ('1', '3'), ('1', '2', '3')]]

@@ -4,7 +4,7 @@ Keep provider-specific route detection separate from the interval renderer.
 PoB XML is unchanged: it supplies the exact tree, skill and item selections.
 Character levels are estimates, not a simulation of campaign quest completion.
 """
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass, field
 import json
 import re
@@ -199,6 +199,41 @@ def _label_level(title):
     return None
 
 
+def _campaign_stage(title):
+    """Recognize explicit campaign stages, not arbitrary increasing labels.
+
+    The low-overlap exception requires adjacent acts or contiguous explicit
+    level ranges. Do not use generic names like "Leveling" as evidence of
+    an authored respec between sequential stages.
+    """
+    title = (title or '').strip().lower()
+    match = re.fullmatch(r'act\s*(\d+)\s*\+?', title)
+    if match:
+        act = int(match.group(1))
+        if act in ACT_START_LEVEL:
+            return ('act', act, act)
+    match = re.match(r'^(\d{1,3})\s*(?:[-–]\s*(\d{1,3})\b|\+)', title)
+    if match:
+        start = int(match.group(1))
+        end = int(match.group(2)) if match.group(2) else None
+        if 1 <= start < 65 and (end is None or start <= end <= 100):
+            return ('level', start, end)
+    return None
+
+
+def _sequential_campaign(previous, current, counts):
+    if not previous or not current or previous[0] != current[0]:
+        return False
+    if counts[previous[:2]] != 1 or counts[current[:2]] != 1:
+        return False
+    kind, start, end = previous
+    following = current[1]
+    if kind == 'act':
+        return following == start + 1
+    return (end is not None and following > start
+            and following in (end, end + 1))
+
+
 def _endgame(title, budget):
     return (budget > 88
             or (_label_level(title) == 65
@@ -240,6 +275,8 @@ def mobalytics_routes(xml, variants, *, reorder, graph, pob=None):
         # Match convert_merged's stable ordering exactly.
         variants = sorted(variants, key=lambda v: len(
             (v.get('passiveTree') or {}).get('mainTree', {}).get('selectedSlugs') or []))
+    markers = [_campaign_stage(spec.get('title')) for spec in specs]
+    stage_counts = Counter(marker[:2] for marker in markers if marker)
     routes = []
     previous = None
     route = None
@@ -266,12 +303,18 @@ def mobalytics_routes(xml, variants, *, reorder, graph, pob=None):
         if previous and not static and not previous['static']:
             older = previous['allocated']
             growth = budget - previous['budget']
-            # Overlap is necessary even for explicitly numbered acts.
-            # For unlabelled variants also require substantial budget growth.
             explicit = (stage is not None and previous['stage'] is not None
                         and stage > previous['stage'])
-            follows = (bool(older) and len(allocated & older) / len(older) >= .7
-                       and growth > 0
+            # Explicit consecutive campaign stages can include a substantial
+            # respec (e.g. changing from a starter tree to a main skill).
+            # Require unambiguous stage labels, compatible classes and a
+            # growing point budget. Unlabelled or ambiguous alternatives
+            # still need the original 70% overlap.
+            sequential = _sequential_campaign(previous['marker'],
+                                              markers[index], stage_counts)
+            overlap = bool(older) and len(allocated & older) / len(older) >= .7
+            follows = (growth > 0 and bool(older) and bool(allocated)
+                       and (sequential or overlap)
                        and (explicit or growth >= max(4, previous['common_count'] * .15))
                        and _compatible_class(previous['sig'], sig))
         if not follows:
@@ -279,7 +322,9 @@ def mobalytics_routes(xml, variants, *, reorder, graph, pob=None):
             routes.append(route)
             start = 1
         else:
-            route.label = 'Campaign' if len(routes) == 1 else route.label + ' progression'
+            if len(route.trees) == 1:
+                route.label = ('Campaign' if len(routes) == 1 else
+                               route.label + ' progression')
             start = _next_level(route.trees[-1][0], previous['budget'],
                                 stage if stage is not None and stage > route.trees[-1][0] else None)
         for track in (route.trees, route.skills, route.items):
@@ -289,7 +334,8 @@ def mobalytics_routes(xml, variants, *, reorder, graph, pob=None):
                 entry.get('slug') for entry in main.get('priorityList') or []
                 if isinstance(entry, dict))
         previous = dict(allocated=allocated, common_count=len(common),
-                        budget=budget, stage=stage, sig=sig, static=static)
+                        budget=budget, stage=stage, marker=markers[index],
+                        sig=sig, static=static)
     return routes
 
 

@@ -33,7 +33,7 @@ NODE_IDS = (100, 200, 300, 400, 500, 600, 7960, 111, 222, 333, 444,
 
 def campaign_planner():
     planner = sample_maxroll_planner()
-    planner['name'] = 'Synthetic Maxroll Campaign'
+    planner['name'] = 'Synthetic Maxroll Contagion Lich Campaign'
     planner['passives']['variants'] = [
         {'name': 'Damage First', 'history': [
             {'add': [100, 200]}, {'add': [300]},
@@ -93,7 +93,7 @@ def campaign_document():
         ],
     }
     # Deliberately reverse source order to exercise progression sorting.
-    return {'name': 'Synthetic Mobalytics Campaign',
+    return {'name': 'Synthetic Mobalytics Contagion Lich Campaign',
             'buildVariants': {'values': [late, early]}}
 
 
@@ -379,13 +379,13 @@ class TestImportIntegration(unittest.TestCase):
         original = (self.imports / 'maxroll-campaign.xml').read_bytes()
         original_game = (self.buildfile_path('maxroll-campaign', 'Damage First')).read_bytes()
         planner = campaign_planner()
-        planner['name'] = 'Updated synthetic guide'
+        planner['name'] = 'Updated synthetic Contagion Lich guide'
         planner['passives']['variants'][0]['history'][-1]['add'].append(600)
         self.write_json(self.maxroll, planner)
         other = (self.imports / 'mobalytics-campaign.xml').read_bytes()
         self.run_import(self.maxroll, flags=('--buildfile',))
         root = self.verify_saved('maxroll-campaign')
-        self.assertIn('Updated synthetic guide', root.findtext('Notes'))
+        self.assertIn('Updated synthetic Contagion Lich guide', root.findtext('Notes'))
         self.assertIn('600', root.findall('./Tree/Spec')[2].get('nodes').split(','))
         self.assertNotEqual((self.imports / 'maxroll-campaign.xml').read_bytes(), original)
         self.assertNotEqual((self.buildfile_path('maxroll-campaign', 'Damage First')).read_bytes(), original_game)
