@@ -132,9 +132,13 @@ spec: https://www.pathofexile.com/developer/docs/game
 import code and save the build XML to the detected PoB Builds directory,
 without fetching the GGG passive-tree export or writing a `.build` file.
 
-Use `--buildfile` to additionally generate in-game `.build` files in your
-BuildPlanner directory. The first export uses the saved PoB build's name;
-additional routes and alternatives use numbered, descriptive suffixes:
+Use `--buildfile` to additionally generate in-game `.build` files under
+`BuildPlanner/Imported Guides/<guide-slug>/`. Each file has a short route
+or variant name, such as `Damage First.build` or `Campaign.build`; the
+internal build name includes the full guide title. This layout is intended
+for manually uploading files to the official Build Planner website, because
+the game may not discover files in nested directories. For direct in-game
+local discovery, copy the desired file to the top-level BuildPlanner directory:
 
 ```sh
 guide2pob <url> --buildfile
@@ -142,9 +146,10 @@ guide2pob <url> --buildfile --buildfile-dir /path/to/BuildPlanner
 ```
 
 Automatic in-game export still requires saving a PoE2 build to the PoB
-Builds directory. `--buildfile-dir` only chooses the destination; it does
-not enable export by itself. Existing scripts using `--no-buildfile` remain
-valid. Previously generated files are left untouched.
+Builds directory. `--buildfile-dir` chooses the export root; the
+`Imported Guides/<guide-slug>/` layout still applies. It does not enable export
+by itself. Existing scripts using `--no-buildfile` remain valid. Existing
+flat exports outside the new guide folders are left untouched.
 
 The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
 
@@ -185,11 +190,15 @@ skill recommendations, and support recommendations remain within their
 parent skill's interval. No inferred route changes the saved PoB XML.
 Check the results in game, especially refunds, reallocated nodes and changing
 weapon modes; the experimental format does not specify every duplicate-ID
-case. Reimports overwrite matching output names but do not delete old
-alternative files. Remove stale exports manually if a guide changes routes.
+case. Complete merged reimports replace their own unchanged generated files
+and remove stale routes using a hidden per-guide export manifest. Untracked
+files, manually edited files, other sources and individual variant exports
+are preserved. Non-merged variant imports never perform stale-route cleanup.
+Duplicate labels and occupied filenames get unique numeric suffixes.
 
 The standalone exporter and non-merged imports retain their previous
 snapshot behavior (largest or active tree, with approximate gem timing).
+The standalone command retains its flat output layout.
 To export the selections active in a saved PoB file, use
 `guide2pob-buildfile --prefer active`.
 

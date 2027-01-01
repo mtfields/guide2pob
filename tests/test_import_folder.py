@@ -76,7 +76,8 @@ class TestImportedGuidesFolder(unittest.TestCase):
             self.save()
         emit.assert_called_once_with(self.meta['xml'],
                                      str(self.import_dir / 'guide.xml'), self.args,
-                                     planner_source=None)
+                                     planner_source=None, guide_slug='guide',
+                                     guide_name=None, variant_index=None, variant_label=None)
 
 
 if __name__ == '__main__':

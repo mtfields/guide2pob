@@ -218,8 +218,14 @@ class TestImportIntegration(unittest.TestCase):
             self.assertIn(ref.get('itemId'), set(ids) | {'0'})
         return root
 
-    def read_buildfile(self, slug):
-        return json.loads((self.planner_dir / (slug + '.build')).read_text(encoding='utf-8'))
+    def guide_folder(self, slug):
+        return self.planner_dir / 'Imported Guides' / slug
+
+    def buildfile_path(self, slug, label):
+        return self.guide_folder(slug) / (label + '.build')
+
+    def read_buildfile(self, slug, label):
+        return json.loads(self.buildfile_path(slug, label).read_text(encoding='utf-8'))
 
     def test_maxroll_full_import_and_in_game_export(self):
         self.run_import(self.maxroll, flags=('--buildfile',))
@@ -237,12 +243,15 @@ class TestImportIntegration(unittest.TestCase):
         self.assertEqual([s.get('title') for s in root.findall('./Items/ItemSet')],
                          ['Act 1', 'Act 3'])
         self.assertIn('Choose damage first.', root.findtext('Notes'))
-        doc = self.read_buildfile('maxroll-campaign')
+        doc = self.read_buildfile('maxroll-campaign', 'Damage First')
+        self.assertEqual({p.name for p in self.guide_folder('maxroll-campaign').glob('*.build')},
+                         {'Damage First.build', 'Speed First.build'})
+        self.assertEqual(doc['name'], 'Synthetic Maxroll Campaign - Damage First')
         passives = {n['id']: n for n in doc['passives']}
         self.assertEqual(set(passives), {f'passive{i}' for i in (100, 200, 300, 400, 7960, 500)})
         self.assertLess(passives['passive200']['level_interval'][1], 100)
         self.assertEqual(passives['passive100']['level_interval'], [1, 100])
-        alternative = self.read_buildfile('maxroll-campaign--02-Speed First')
+        alternative = self.read_buildfile('maxroll-campaign', 'Speed First')
         self.assertIn('passive600', {n['id'] for n in alternative['passives']})
         self.assertNotIn('passive200', {n['id'] for n in alternative['passives']})
         self.assertEqual(passives['passive500']['weapon_set'], 2)
@@ -269,7 +278,8 @@ class TestImportIntegration(unittest.TestCase):
         note = 'Support priority 2\nUpgrade "this" & then proceed.\nSecond line.'
         self.assertEqual(contagion.findall('Gem')[2].get('note'), note)
         self.assertEqual(sunder.findall('Gem')[1].get('note'), 'Support priority 1')
-        doc = self.read_buildfile('mobalytics-campaign')
+        doc = self.read_buildfile('mobalytics-campaign', 'Campaign')
+        self.assertEqual(doc['name'], 'Synthetic Mobalytics Campaign - Campaign')
         passives = {n['id']: n for n in doc['passives']}
         self.assertEqual(passives['passive111']['weapon_set'], 1)
         self.assertEqual(passives['passive222']['weapon_set'], 2)
@@ -298,7 +308,7 @@ class TestImportIntegration(unittest.TestCase):
 
     def test_default_reimport_preserves_existing_buildfile(self):
         self.run_import(self.maxroll, flags=('--buildfile',))
-        buildfile = self.planner_dir / 'maxroll-campaign.build'
+        buildfile = self.buildfile_path('maxroll-campaign', 'Damage First')
         original = buildfile.read_bytes()
         with patch('guide2pob.cli._node_id_map') as node_map:
             self.run_import(self.maxroll)
@@ -311,7 +321,7 @@ class TestImportIntegration(unittest.TestCase):
         unrelated = self.builds / 'unrelated.xml'
         unrelated.write_text('Manual build', encoding='utf-8')
         original = (self.imports / 'maxroll-campaign.xml').read_bytes()
-        original_game = (self.planner_dir / 'maxroll-campaign.build').read_bytes()
+        original_game = (self.buildfile_path('maxroll-campaign', 'Damage First')).read_bytes()
         planner = campaign_planner()
         planner['name'] = 'Updated synthetic guide'
         planner['passives']['variants'][0]['history'][-1]['add'].append(600)
@@ -322,10 +332,30 @@ class TestImportIntegration(unittest.TestCase):
         self.assertIn('Updated synthetic guide', root.findtext('Notes'))
         self.assertIn('600', root.findall('./Tree/Spec')[2].get('nodes').split(','))
         self.assertNotEqual((self.imports / 'maxroll-campaign.xml').read_bytes(), original)
-        self.assertNotEqual((self.planner_dir / 'maxroll-campaign.build').read_bytes(), original_game)
+        self.assertNotEqual((self.buildfile_path('maxroll-campaign', 'Damage First')).read_bytes(), original_game)
         self.assertEqual((self.imports / 'mobalytics-campaign.xml').read_bytes(), other)
         self.assertEqual(unrelated.read_text(encoding='utf-8'), 'Manual build')
         self.assertEqual(len(list(self.imports.glob('*.xml'))), 2)
+
+    def test_reimport_cleans_only_its_own_stale_managed_routes(self):
+        self.run_import(self.maxroll, self.mob, flags=('--buildfile',))
+        stale = self.buildfile_path('maxroll-campaign', 'Speed First')
+        self.assertTrue(stale.exists())
+        legacy = self.planner_dir / 'maxroll-campaign.build'
+        legacy.write_text('previous flat export', encoding='utf-8')
+        manual = self.buildfile_path('maxroll-campaign', 'Manual')
+        manual.write_text('manual download', encoding='utf-8')
+        other = self.buildfile_path('mobalytics-campaign', 'Campaign')
+        before = other.read_bytes()
+        planner = campaign_planner()
+        planner['passives']['variants'].pop()
+        self.write_json(self.maxroll, planner)
+        self.run_import(self.maxroll, flags=('--buildfile',))
+        self.assertFalse(stale.exists())
+        self.assertTrue(self.buildfile_path('maxroll-campaign', 'Damage First').exists())
+        self.assertEqual(legacy.read_text(encoding='utf-8'), 'previous flat export')
+        self.assertEqual(manual.read_text(encoding='utf-8'), 'manual download')
+        self.assertEqual(other.read_bytes(), before)
 
     def test_partial_batch_failure_continues(self):
         invalid_html = self.root / 'invalid.html'
@@ -405,7 +435,8 @@ class TestImportIntegration(unittest.TestCase):
                           ('synthetic-mobalytics', MOBALYTICS_URL)):
             root = self.verify_saved(slug)
             self.assertIn(url, root.findtext('Notes'))
-            self.assertEqual(self.read_buildfile(slug)['description'], url)
+            label = 'Damage First' if url == MAXROLL_URL else 'Campaign'
+            self.assertEqual(self.read_buildfile(slug, label)['description'], url)
 
 
 if __name__ == '__main__':

@@ -457,5 +457,5 @@ def guide_documents(xml, source, *, node_id_map, tree_export=None, pob=None,
         raise ValueError(f'Unknown guide provider: {provider}')
     return [(route.label, render_route(
         xml, route, graph=graph, pob=pob, node_id_map=node_id_map,
-        name=f'{name} - {route.label}' if len(routes) > 1 else name,
+        name=f'{name} - {route.label}' if name and route.label else name,
         source_url=source_url)) for route in routes]

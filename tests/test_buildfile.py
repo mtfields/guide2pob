@@ -462,14 +462,15 @@ class TestCliEmitBuildfile(unittest.TestCase):
             source='https://mobalytics.gg/poe-2/builds/x',
             _node_id_map_cache={'100': 'strength1', '200': 'dexterity1'})
 
-    def test_emits_named_like_saved_xml(self):
+    def test_emits_into_guide_subfolder(self):
         from guide2pob.cli import _emit_buildfile
         out = tempfile.mkdtemp()
         args = self._args(out)
         saved_xml = os.path.join(tempfile.mkdtemp(), 'My Cool Build.xml')
         path = _emit_buildfile(SAMPLE_XML, saved_xml, args)
         self.assertIsNotNone(path)
-        self.assertEqual(os.path.basename(path), 'My Cool Build.build')
+        self.assertEqual(path, os.path.join(out, 'Imported Guides',
+                                            'My Cool Build', 'Build.build'))
         with open(path, encoding='utf-8') as f:
             doc = json.load(f)
         self.assertEqual(doc['name'], 'My Cool Build')
