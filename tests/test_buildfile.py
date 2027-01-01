@@ -470,10 +470,10 @@ class TestCliEmitBuildfile(unittest.TestCase):
         path = _emit_buildfile(SAMPLE_XML, saved_xml, args)
         self.assertIsNotNone(path)
         self.assertEqual(path, os.path.join(out, 'My Cool Build',
-                                            'Essence Drain Lich.build'))
+                                            'My Cool Lich.build'))
         with open(path, encoding='utf-8') as f:
             doc = json.load(f)
-        self.assertEqual(doc['name'], 'Essence Drain Lich')
+        self.assertEqual(doc['name'], 'My Cool Lich')
         self.assertEqual(doc['passives'], [{'id': 'strength1'}, {'id': 'dexterity1'}])
 
     def test_failure_is_non_fatal(self):

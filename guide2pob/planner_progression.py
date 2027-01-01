@@ -24,6 +24,7 @@ class Route:
     skills: list = field(default_factory=list)
     items: list = field(default_factory=list)
     priorities: dict = field(default_factory=dict)
+    group_priorities: dict = field(default_factory=dict)
 
 
 # Four quest points per completed act. Treat these as available at the
@@ -96,16 +97,24 @@ class TreeGraph:
                     queue.append(neighbor)
         return seen
 
+    def ascendancy_roots(self, ascendancy):
+        return {nid for nid, node in self.nodes.items()
+                if node.get('isAscendancyStart')
+                and (node.get('ascendancyId') or node.get('ascendancyName')) == ascendancy}
+
     def ordered_paths(self, class_name, selected, retained, priorities):
+        """Order common passives without traversing ascendancy or other starts."""
+        selected = {n for n in selected if not self.is_free(n)
+                    and not self.is_ascendancy(n)}
+        return self._ordered_group(self.roots(class_name), selected, retained, priorities)
+
+    def _ordered_group(self, roots, selected, retained, priorities, *, base=()):
         """Return (new-node order, immediate reconnect count), or None.
 
-        Follow provider targets through the selected common tree, without
-        inventing allocations. Paths that reconnect retained nodes after a
-        respec must be recommended at the checkpoint boundary, before any
-        subsequent level-based additions. Never infer paths through another
-        class start, unselected nodes, or unsupported special unlocks.
+        A weapon-set route may traverse the guide's allocated common tree;
+        an ascendancy route instead starts at its own ascendancy root.
+        Never infer paths through unselected nodes or unsupported unlocks.
         """
-        roots = self.roots(class_name)
         if not roots or not priorities or not selected.issubset(self.nodes):
             return None
         if any(self.nodes[n].get('unlockConstraint')
@@ -113,11 +122,14 @@ class TreeGraph:
                or self.nodes[n].get('isMastery')
                for n in selected):
             return None
-        selected = {n for n in selected if not self.is_free(n)
-                    and not self.is_ascendancy(n)}
-        allowed = selected | roots
+        selected = {n for n in selected if not self.is_free(n)}
+        base = set(base)
+        connected = self._connected(roots, base)
+        if not base.issubset(connected):
+            return None
+        allowed = selected | connected
         retained = retained & selected
-        connected = self._connected(roots, retained)
+        connected = self._connected(connected, retained)
         targets = list(dict.fromkeys(n for n in priorities if n in selected))
         if not targets:
             return None
@@ -333,6 +345,13 @@ def mobalytics_routes(xml, variants, *, reorder, graph, pob=None):
             route.priorities[index] = _slug_ids(
                 entry.get('slug') for entry in main.get('priorityList') or []
                 if isinstance(entry, dict))
+            route.group_priorities[index] = {
+                group: _slug_ids(entry.get('slug')
+                                 for entry in (tree.get(key) or {}).get('priorityList') or []
+                                 if isinstance(entry, dict))
+                for group, key in (('ascendancy', 'ascendancyTree'),
+                                   (1, 'set1Tree'), (2, 'set2Tree'), (3, 'set3Tree'))
+            }
         previous = dict(allocated=allocated, common_count=len(common),
                         budget=budget, stage=stage, marker=markers[index],
                         sig=sig, static=static)
@@ -493,9 +512,9 @@ def render_route(xml, route, *, graph, pob=None, node_id_map=None,
             doc.pop('ascendancy', None)
             if ascendancy:
                 doc['ascendancy'] = ascendancy
-    retained = set()
+    retained = {}
     active_steps = {}
-    next_step = 0
+    next_step = Counter()
     unordered = 0
     for attr, position, section in (('trees', 0, 'passives'),
                                     ('skills', 1, 'skills'),
@@ -509,35 +528,62 @@ def render_route(xml, route, *, graph, pob=None, node_id_map=None,
             starts = {}
             step_notes = {}
             if position == 0:
-                selected = {nid for nid in parsed['node_ids']
-                            if not graph.is_ascendancy(nid)
-                            and not graph.is_free(nid)
-                            and not parsed['weapon_sets'].get(nid)
-                            and not (pob and hasattr(pob, 'ascendancy_of_node')
-                                     and pob.ascendancy_of_node(nid))}
-                # Retain step numbers for still-allocated common nodes. A
-                # refunded/reallocated node gets a fresh step number.
-                active_steps = {nid: step for nid, step in active_steps.items()
-                                if nid in selected}
-                priorities = route.priorities.get(index, [])
-                plan = graph.ordered_paths(parsed['class_name'], selected, retained,
-                                           priorities)
-                if plan is not None:
-                    order, immediate = plan
-                    points = len(retained & selected)
-                    for i, nid in enumerate(order):
-                        points += 1
-                        next_step += 1
-                        active_steps[nid] = next_step
-                        sid = node_id_map.get(nid)
-                        if sid:
-                            starts[sid] = (start if i < immediate else
-                                           min(end, max(start, estimate_level(points))))
-                elif priorities and selected - retained:
-                    unordered += 1
-                step_notes = {node_id_map[nid]: step for nid, step in active_steps.items()
+                # Each point pool has its own sequence. Keep numbering stable
+                # across checkpoints; changing weapon modes or refunding a
+                # node removes its old number and assigns a fresh one later.
+                groups = {}
+                for nid in parsed['node_ids']:
+                    if graph.is_free(nid):
+                        continue
+                    is_asc = (graph.is_ascendancy(nid)
+                              or (pob and hasattr(pob, 'ascendancy_of_node')
+                                  and pob.ascendancy_of_node(nid)))
+                    group = 'ascendancy' if is_asc else parsed['weapon_sets'].get(nid, 0)
+                    groups.setdefault(group, set()).add(nid)
+                active_steps = {(group, nid): step
+                                for (group, nid), step in active_steps.items()
+                                if nid in groups.get(group, set())}
+                if index in route.priorities:
+                    priorities = route.priorities[index]
+                    for group, selected in groups.items():
+                        previous = retained.get(group, set()) & selected
+                        explicit = route.group_priorities.get(index, {}).get(group, [])
+                        targets = list(dict.fromkeys(explicit + priorities))
+                        if group != 0:
+                            # Mobalytics often places weapon-set notables in
+                            # the main priority list. If no target belongs to
+                            # this pool, use the provider's selected-node
+                            # order as a tie-break for connected traversal.
+                            targets += [nid for nid in parsed['node_ids']
+                                        if nid in selected and nid not in targets]
+                        if group == 0:
+                            plan = graph.ordered_paths(parsed['class_name'],
+                                                       selected, previous, targets)
+                        elif group == 'ascendancy':
+                            plan = graph._ordered_group(
+                                graph.ascendancy_roots(specs[index].get('ascendancyInternalId')),
+                                selected, previous, targets)
+                        else:
+                            plan = graph._ordered_group(
+                                graph.roots(parsed['class_name']), selected,
+                                previous, targets, base=groups.get(0, set()))
+                        if plan is not None:
+                            order, immediate = plan
+                            points = len(previous)
+                            for i, nid in enumerate(order):
+                                points += 1
+                                next_step[group] += 1
+                                active_steps[group, nid] = next_step[group]
+                                sid = node_id_map.get(nid)
+                                if sid and group == 0:
+                                    starts[sid] = (start if i < immediate else
+                                                   min(end, max(start, estimate_level(points))))
+                        elif targets and selected - previous:
+                            unordered += 1
+                step_notes = {node_id_map[nid]: step
+                              for (_, nid), step in active_steps.items()
                               if node_id_map.get(nid)}
-                retained = selected
+                retained = groups
             occurrences = {}
             for entry in snapshot.get(section, []):
                 clipped = _clip(entry, starts.get(entry.get('id'), start), end)
@@ -545,9 +591,14 @@ def render_route(xml, route, *, graph, pob=None, node_id_map=None,
                     continue
                 step = step_notes.get(entry.get('id'))
                 if step is not None:
-                    hint = f'Allocation step {step} (estimated)'
-                    note = clipped.get('additional_text')
-                    clipped['additional_text'] = f'{note}\n{hint}' if note else hint
+                    # The bare number is the only generated priority label
+                    # for this node. Preserve authored text/attribute hints,
+                    # but remove redundant provider ranking headers.
+                    note = '\n'.join(line for line in clipped.get('additional_text', '').splitlines()
+                                     if not re.fullmatch(
+                                         r'(?:Passive|Ascendancy|Weapon set [123]) priority \d+',
+                                         line)).strip()
+                    clipped['additional_text'] = f'{step}\n{note}' if note else str(step)
                 key = _key(clipped, 'level_interval', 'support_skills')
                 count = occurrences.get(key, 0)
                 occurrences[key] = count + 1

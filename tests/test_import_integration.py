@@ -341,7 +341,7 @@ class TestImportIntegration(unittest.TestCase):
         native.write_text('local native XML edit', encoding='utf-8')
         route.write_text('local planner edit', encoding='utf-8')
         planner = campaign_planner()
-        planner['name'] = 'Updated web guide'
+        planner['name'] = 'Updated web Contagion Lich guide'
         self.write_json(self.maxroll, planner)
         stderr = self.run_import(self.maxroll, flags=('--buildfile',))
         self.assertIn('preserved modified or untracked native PoB build', stderr)
@@ -350,7 +350,7 @@ class TestImportIntegration(unittest.TestCase):
         self.assertEqual(route.read_text(), 'local planner edit')
         replacement = folder / 'maxroll-campaign (2).pob.xml'
         replacement_code = folder / 'maxroll-campaign (2).pob.txt'
-        self.assertIn('Updated web guide', replacement.read_text())
+        self.assertIn('Updated web Contagion Lich guide', replacement.read_text())
         self.assertEqual(zlib.decompress(base64.b64decode(replacement_code.read_text())).decode(),
                          replacement.read_text())
         self.assertFalse(code.exists())

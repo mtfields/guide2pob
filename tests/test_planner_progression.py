@@ -134,13 +134,13 @@ class TestProgressivePlanner(unittest.TestCase):
         actual = [(p['id'], p['level_interval'], p['additional_text'])
                   for p in doc['passives']]
         self.assertEqual(actual, [
-            ('1', [2, 100], 'Allocation step 1 (estimated)'),
-            ('2', [5, 100], 'Allocation step 4 (estimated)'),
-            ('3', [6, 100], 'Allocation step 5 (estimated)'),
-            ('4', [3, 9], 'Allocation step 2 (estimated)'),
-            ('5', [4, 9], 'Allocation step 3 (estimated)'),
-            ('4', [20, 100], 'Allocation step 6 (estimated)'),
-            ('5', [20, 100], 'Allocation step 7 (estimated)'),
+            ('1', [2, 100], '1'),
+            ('2', [5, 100], '4'),
+            ('3', [6, 100], '5'),
+            ('4', [3, 9], '2'),
+            ('5', [4, 9], '3'),
+            ('4', [20, 100], '6'),
+            ('5', [20, 100], '7'),
         ])
 
     def test_respec_reconnects_retained_nodes_immediately(self):
@@ -164,6 +164,32 @@ class TestProgressivePlanner(unittest.TestCase):
         self.assertEqual(passives['2']['level_interval'], [4, 100])
         self.assertEqual(passives['4']['level_interval'], [4, 100])
         self.assertEqual(passives['5']['level_interval'], [5, 100])
+
+    def test_bare_number_preserves_authored_notes_and_separates_point_pools(self):
+        graph = TreeGraph({'classes': [{'name': 'Witch'}], 'nodes': {
+            'root': {'classStartIndex': [0], 'out': ['1', 'asc']},
+            '1': {'out': ['2', '4']},
+            '2': {'out': ['3']},
+            '3': {},
+            '4': {'out': ['5']},
+            '5': {},
+            'asc': {'isAscendancyStart': True, 'ascendancyId': 'Witch3', 'out': ['6']},
+            '6': {'ascendancyId': 'Witch3', 'out': ['7']},
+            '7': {'ascendancyId': 'Witch3'},
+        }})
+        xml = """<PathOfBuilding2><Build className="Witch"/>
+<Tree><Spec nodes="1,2,3,4,5,6,7" ascendancyInternalId="Witch3">
+<WeaponSet1 nodes="2,3"/><WeaponSet2 nodes="4,5"/>
+<Notes><Note nodeId="3">Passive priority 1
+After switching weapons.</Note></Notes>
+</Spec></Tree></PathOfBuilding2>"""
+        route = Route('Campaign', trees=[(1, 0)], priorities={0: ['1', '3', '5']},
+                      group_priorities={0: {'ascendancy': ['7']}})
+        doc = render_route(xml, route, graph=graph,
+                           node_id_map={str(i): str(i) for i in range(1, 8)})
+        notes = {p['id']: p['additional_text'] for p in doc['passives']}
+        self.assertEqual(notes, {'1': '1', '2': '1', '3': '2\nAfter switching weapons.',
+                                 '4': '1', '5': '2', '6': '1', '7': '2'})
 
     def test_unavailable_graph_keeps_checkpoint_and_warns(self):
         route = Route('Missing graph', trees=[(1, 0)], priorities={0: ['2']})
@@ -190,11 +216,16 @@ class TestProgressivePlanner(unittest.TestCase):
                          ['Damage First', 'Movement Speed Early'])
         for label, doc in docs:
             with self.subTest(route=label):
-                numbered = [p for p in doc['passives']
-                            if 'Allocation step ' in p.get('additional_text', '')]
+                asc_ids = {node_map[nid] for nid, n in tree_export['nodes'].items()
+                           if n.get('ascendancyId')}
+                numbered = [p for p in doc['passives'] if p['id'] not in asc_ids]
                 self.assertEqual(len(numbered), 86)
-                steps = {int(p['additional_text'].rsplit('Allocation step ', 1)[1]
-                             .split()[0]): p for p in numbered}
+                self.assertTrue(all(p['additional_text'].splitlines()[0].isdigit()
+                                    for p in doc['passives']))
+                asc = [p for p in doc['passives'] if p['id'] in asc_ids]
+                self.assertEqual({int(p['additional_text'].splitlines()[0]) for p in asc},
+                                 set(range(1, 7)))
+                steps = {int(p['additional_text'].splitlines()[0]): p for p in numbered}
                 self.assertEqual(set(steps), set(range(1, 87)))
                 self.assertEqual([steps[i]['id'] for i in range(1, 4)],
                                  [node_map[n] for n in ('56651', '35234', '6789')])
@@ -219,10 +250,14 @@ class TestProgressivePlanner(unittest.TestCase):
         warn.assert_not_called()
         campaign = docs[0][1]['passives']
         numbered = [p for p in campaign
-                    if 'Allocation step ' in p.get('additional_text', '')]
-        self.assertTrue(numbered)
+                    if p.get('additional_text', '').split('\n')[0].isdigit()]
+        self.assertEqual(len(numbered), len(campaign))
         self.assertTrue(any(p['level_interval'][0] > 31 for p in numbered))
-        self.assertTrue(any('Passive priority ' in p['additional_text'] for p in numbered))
+        for mode, count in ((1, 17), (2, 15)):
+            weapon = [p for p in campaign if p.get('weapon_set') == mode]
+            self.assertEqual({int(p['additional_text'].splitlines()[0]) for p in weapon},
+                             set(range(1, count + 1)))
+            self.assertTrue(all(p['level_interval'] == [31, 100] for p in weapon))
         # All recommended common passives stay connected at every level,
         # including the respec. Weapon modes and ascendancy are independent.
         ids = {sid: nid for nid, sid in node_map.items()}
@@ -235,7 +270,7 @@ class TestProgressivePlanner(unittest.TestCase):
             self.assertTrue(selected.issubset(
                 graph._connected(graph.roots('Warrior'), selected)), f'level {level}')
         for _, doc in docs[1:]:
-            self.assertFalse(any('Allocation step ' in p.get('additional_text', '')
+            self.assertFalse(any(p.get('additional_text', '').split('\n')[0].isdigit()
                                  for p in doc['passives']))
 
     def test_captured_sunder_campaign_combines_weapon_set_transition(self):

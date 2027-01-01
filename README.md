@@ -240,13 +240,17 @@ substantial overlap; endgame variants remain separate.
 Where a matching GGG graph is available, Maxroll's grouped allocation
 history and Mobalytics' main-tree priority lists guide a connected sequence
 of individual passive allocations within each checkpoint. Estimated
-character-level starts and numbered "Allocation step" tooltip annotations
+character-level starts and bare-number tooltip annotations (e.g. `23`)
 help distinguish forks in the route, even when several points become
-available together. Previously allocated nodes retain their numbers;
+available together. Common, each weapon set, and ascendancy points use
+separate connected numbering sequences. All orderable small/travel nodes
+are included. Previously allocated nodes retain their numbers;
 refunded/reallocated nodes receive a new number. Respec connectors needed
 to retain an existing path appear at the transition boundary. The exporter
 never adds nodes outside the guide's selected tree. Ascendancy and
-weapon-specific allocations keep their checkpoint timing and author notes.
+weapon-specific allocations keep their checkpoint timing. Authored notes
+and attribute hints remain below the number; redundant provider ranking
+headers are omitted for numbered nodes.
 If connectivity cannot be established, the exporter warns and keeps the
 affected checkpoint grouped rather than inventing an order.
 
