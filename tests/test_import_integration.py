@@ -541,7 +541,10 @@ class TestImportIntegration(unittest.TestCase):
             root = self.verify_saved(slug)
             self.assertIn(url, root.findtext('Notes'))
             label = 'Damage First' if url == MAXROLL_URL else 'Campaign'
-            self.assertEqual(self.read_buildfile(slug, label)['description'], url)
+            description = self.read_buildfile(slug, label)['description']
+            self.assertEqual(description.split('\n\n', 1)[0], url)
+            if url == MAXROLL_URL:
+                self.assertIn('Respec at level', description)
 
 
 if __name__ == '__main__':

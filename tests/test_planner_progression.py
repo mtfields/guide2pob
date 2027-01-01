@@ -15,7 +15,7 @@ from guide2pob.convert import convert_merged
 from guide2pob.convert_maxroll import convert_merged as convert_maxroll_merged
 from guide2pob.planner_progression import (
     Route, TreeGraph, estimate_level, guide_documents, mobalytics_routes, render_route,
-    split_weapon_mode_conflicts,
+    annotate_refunds, split_weapon_mode_conflicts,
 )
 from guide2pob.scrape import build_variants, parse_build, variant_labels
 from guide2pob.scrape_maxroll import _parse_planner_html
@@ -410,8 +410,140 @@ After switching weapons.</Note></Notes>
                     entries = [p for p in doc['passives'] if p['id'] == node_map[nid]]
                     self.assertEqual([(p.get('weapon_set', 0), p['level_interval'])
                                       for p in entries], [(mode, window)])
+        early_entries = {p['id']: p for p in early['passives']}
+        late_entries = {p['id']: p for p in late['passives']}
+        refunded = set(first['node_ids']) - set(second['node_ids'])
+        self.assertEqual(len(refunded), 8)
+        for nid in moved:
+            self.assertIn('<red>{Reallocate to Weapon Set 1 at level 31}',
+                          early_entries[node_map[nid]]['additional_text'])
+            self.assertNotIn('<red>{', late_entries[node_map[nid]].get('additional_text', ''))
+        for nid in refunded:
+            self.assertIn('<red>{Refund at level 31}',
+                          early_entries[node_map[nid]]['additional_text'])
+        self.assertEqual(sum('<red>{' in p.get('additional_text', '')
+                             for p in early['passives']), 17)
+        self.assertNotIn('Respec at level 31', early.get('description', ''))
+        self.assertIn('Respec at level 31', late['description'])
+        self.assertIn('Reallocate 9 passives to Weapon Set 1:', late['description'])
+        self.assertIn('Refund 8 passives:', late['description'])
+        for _, alternative in documents[2:]:
+            self.assertNotIn('Respec at level', alternative.get('description', ''))
+            self.assertFalse(any('<red>{Refund' in p.get('additional_text', '')
+                                 for p in alternative['passives']))
         for _, doc in documents:
             validate_build_document(doc)
+
+    def test_refund_hints_cover_tenure_and_split_description(self):
+        graph = TreeGraph({'nodes': {
+            '1': {'name': 'Singular Purpose'},
+            '2': {'name': 'Strength'},
+            '3': {'name': 'Strength'},
+            '4': {'name': 'Ascendancy notable', 'ascendancyId': 'Warrior1'},
+            '5': {'name': 'Permanent'},
+            '6': {'name': 'Start', 'classStartIndex': [0]},
+            '7': {'name': 'Weapon travel'},
+            '8': {'name': 'Returning passive'},
+        }})
+        route = Route('Campaign', trees=[(1, 0), (10, 1), (20, 2),
+                                         (30, 3), (40, 4)])
+        doc = {'name': 'Titan - Campaign', 'description': 'Source URL',
+               'passives': [
+                   {'id': '1', 'level_interval': [2, 9], 'additional_text': '17\nEarly note'},
+                   {'id': '1', 'level_interval': [10, 19], 'additional_text': '17\nLater note'},
+                   {'id': '1', 'weapon_set': 1, 'level_interval': [20, 39],
+                    'additional_text': '5'},
+                   {'id': '1', 'weapon_set': 2, 'level_interval': [40, 100],
+                    'additional_text': '1'},
+                   {'id': '2', 'level_interval': [3, 19], 'additional_text': '2'},
+                   {'id': '3', 'level_interval': [4, 19]},
+                   {'id': '4', 'level_interval': [10, 19], 'additional_text': '1'},
+                   {'id': '5', 'level_interval': [2, 100], 'additional_text': '3'},
+                   {'id': '6', 'level_interval': [1, 19]},
+                   {'id': '7', 'weapon_set': 2, 'level_interval': [10, 19]},
+                   {'id': '8', 'level_interval': [3, 9], 'additional_text': '4'},
+                   {'id': '8', 'level_interval': [23, 100], 'additional_text': '22'},
+               ]}
+        original = json.dumps(doc)
+        mapping = {str(i): str(i) for i in range(1, 9)}
+        annotated, summaries = annotate_refunds(route, doc, graph=graph,
+                                                 node_id_map=mapping)
+        self.assertEqual(json.dumps(doc), original)
+        notes = {(p['id'], p['level_interval'][0]): p.get('additional_text')
+                 for p in annotated['passives']}
+        self.assertEqual(notes['1', 2],
+                         '17\n<red>{Reallocate to Weapon Set 1 at level 20}\nEarly note')
+        self.assertEqual(notes['1', 10],
+                         '17\n<red>{Reallocate to Weapon Set 1 at level 20}\nLater note')
+        self.assertEqual(notes['1', 20],
+                         '5\n<red>{Reallocate to Weapon Set 2 at level 40}')
+        self.assertEqual(notes['1', 40], '1')
+        self.assertEqual(notes['2', 3], '2\n<red>{Refund at level 20}')
+        self.assertEqual(notes['3', 4], '<red>{Refund at level 20}')
+        self.assertEqual(notes['4', 10], '1\n<red>{Refund at level 20}')
+        self.assertEqual(notes['5', 2], '3')
+        self.assertIsNone(notes['6', 1])  # free class start
+        self.assertEqual(notes['7', 10], '<red>{Refund at level 20}')
+        self.assertEqual(notes['8', 3], '4\n<red>{Refund at level 10}')
+        self.assertEqual(notes['8', 23], '22')
+        self.assertEqual(set(summaries), {10, 20, 40})
+        self.assertIn('Reallocate 1 general passive to Weapon Set 1: Singular Purpose',
+                      summaries[20])
+        self.assertIn('Refund 2 general passives: Strength (2)', summaries[20])
+        self.assertIn('Refund 1 ascendancy passive: Ascendancy notable', summaries[20])
+        self.assertIn('Refund 1 Weapon Set 2 passive: Weapon travel', summaries[20])
+        self.assertNotIn('Permanent', summaries[20])
+        self.assertNotIn('Returning passive', summaries[20])
+
+        segments = split_weapon_mode_conflicts(route, annotated, name='Titan',
+                                               respecs=summaries)
+        self.assertEqual([label for label, _ in segments],
+                         ['Campaign 1-19', 'Campaign 20-39', 'Campaign 40+'])
+        for (_, segment), level in zip(segments, (10, 20, 40)):
+            self.assertEqual(segment['description'], 'Source URL\n\n' + summaries[level])
+            validate_build_document(segment)
+        self.assertNotIn('Respec at level 20', segments[0][1]['description'])
+        self.assertNotIn('Respec at level 40', segments[1][1]['description'])
+
+    def test_refunds_on_unsplit_route_and_static_alternatives(self):
+        graph = TreeGraph({'nodes': {'1': {'name': 'Temporary'},
+                                    '2': {'name': 'Permanent'},
+                                    '3': {'name': 'New common'}}})
+        mapping = {'1': 'a', '2': 'b', '3': 'c'}
+        doc = {'name': 'Campaign', 'passives': [
+            {'id': 'a', 'level_interval': [2, 11], 'additional_text': '1\nAuthored'},
+            {'id': 'b', 'level_interval': [2, 100], 'additional_text': '2'},
+            {'id': 'c', 'level_interval': [14, 100]},
+        ]}
+        route = Route('Campaign', trees=[(1, 0), (12, 1)])
+        annotated, respecs = annotate_refunds(route, doc, graph=graph,
+                                              node_id_map=mapping)
+        [(label, result)] = split_weapon_mode_conflicts(route, annotated, respecs=respecs)
+        self.assertEqual(label, 'Campaign')
+        self.assertEqual(result['passives'][0]['additional_text'],
+                         '1\n<red>{Refund at level 12}\nAuthored')
+        self.assertEqual(result['passives'][1:], doc['passives'][1:])
+        self.assertEqual(result['description'],
+                         'Respec at level 12:\nRefund 1 general passive: Temporary')
+        static = Route('Endgame', trees=[(1, 2)])
+        self.assertEqual(annotate_refunds(static, doc, graph=graph,
+                                          node_id_map=mapping), (doc, {}))
+
+    def test_reallocation_to_general_points_and_staggered_start(self):
+        graph = TreeGraph({'nodes': {'1': {'name': 'Moved'}}})
+        route = Route('Campaign', trees=[(1, 0), (12, 1)])
+        doc = {'name': 'Campaign', 'passives': [
+            {'id': 'a', 'weapon_set': 1, 'level_interval': [1, 11]},
+            {'id': 'a', 'level_interval': [16, 100]},
+        ]}
+        annotated, respecs = annotate_refunds(route, doc, graph=graph,
+                                              node_id_map={'1': 'a'})
+        self.assertEqual(annotated['passives'][0]['additional_text'],
+                         '<red>{Reallocate to general passive points at level 12}')
+        self.assertEqual(respecs[12], 'Respec at level 12:\n'
+                         'Reallocate 1 Weapon Set 1 passive to general passive points: Moved')
+        self.assertEqual([label for label, _ in split_weapon_mode_conflicts(
+            route, annotated, respecs=respecs)], ['Campaign 1-11', 'Campaign 12+'])
 
     def test_split_preserves_every_recommendation_including_independent_tracks(self):
         # A node changes from general to set 1 after a refund gap, then

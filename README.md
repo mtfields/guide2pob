@@ -278,6 +278,15 @@ never adds nodes outside the guide's selected tree. Ascendancy and
 weapon-specific allocations keep their checkpoint timing. Authored notes
 and attribute hints remain below the number; redundant provider ranking
 headers are omitted for numbered nodes.
+Temporary allocations receive a red `Refund at level N` tooltip line
+immediately below their priority number. Passives that stay selected but
+change point pools instead receive `Reallocate to Weapon Set N at level X`
+(or a general-passive instruction). The applicable build description
+includes each planned respec's affected node names and counts, grouped by
+point pool and action, so the instructions remain accessible after the
+old recommendations expire. Only actual transitions within an established
+route generate these hints; unrelated alternatives are left unchanged.
+Levels remain estimates, not mandatory respec milestones.
 If connectivity cannot be established, the exporter warns and keeps the
 affected checkpoint grouped rather than inventing an order.
 

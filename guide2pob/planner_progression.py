@@ -611,6 +611,138 @@ def render_route(xml, route, *, graph, pob=None, node_id_map=None,
     return doc
 
 
+def _pool_label(mode):
+    if mode == 'ascendancy':
+        return 'ascendancy'
+    if mode == 0:
+        return 'general'
+    if mode is None:
+        return ''
+    return f'Weapon Set {mode}'
+
+
+def _refund_hint(entry, instruction):
+    """Insert the warning immediately below a generated allocation number."""
+    warning = '<red>{' + instruction + '}'
+    note = entry.get('additional_text', '')
+    first, _, rest = note.partition('\n')
+    if first.isdigit():
+        entry['additional_text'] = '\n'.join(part for part in
+                                             (first, warning, rest) if part)
+    else:
+        entry['additional_text'] = '\n'.join(part for part in
+                                             (warning, note) if part)
+
+
+def _respec_summary(level, changes):
+    """List affected passives by action and point pool, with readable names."""
+    groups = {}
+    for old_pool, new_mode, node_name in changes:
+        groups.setdefault((old_pool, new_mode), []).append(node_name)
+    lines = [f'Respec at level {level}:']
+    for (old_pool, new_mode), names in groups.items():
+        count = len(names)
+        pool = _pool_label(old_pool)
+        points = f'{count} {pool + " " if pool else ""}passive'
+        if count != 1:
+            points += 's'
+        if new_mode is None:
+            action = f'Refund {points}'
+        else:
+            target = ('general passive points' if new_mode == 0
+                      else _pool_label(new_mode))
+            action = f'Reallocate {points} to {target}'
+        counts = Counter(names)
+        listing = ', '.join(name if counts[name] == 1 else f'{name} ({counts[name]})'
+                            for name in sorted(counts, key=lambda s: (s.casefold(), s)))
+        lines.append(f'{action}: {listing}')
+    return '\n'.join(lines)
+
+
+def annotate_refunds(route, doc, *, graph, node_id_map, pob=None):
+    """Describe explicit refunds and mode changes without altering allocations.
+
+    Compare the old checkpoint's active passives with the complete target
+    of the next checkpoint, not its first level: newly allocated common
+    nodes can have staggered starts. Warn throughout the outgoing
+    continuous allocation, even if its authored note changed. A refund
+    gap starts a new tenure. Only transitions within this route count;
+    separate endgame alternatives are never treated as a planned respec.
+    """
+    windows = list(_windows(route.trees))
+    if len(windows) < 2 or not doc.get('passives'):
+        return doc, {}
+    result = dict(doc, passives=[dict(entry) for entry in doc['passives']])
+    by_id = {}
+    for entry in result['passives']:
+        by_id.setdefault(entry['id'], []).append(entry)
+    for entries in by_id.values():
+        entries.sort(key=lambda entry: entry['level_interval'])
+    node_ids = {sid: nid for nid, sid in node_id_map.items()}
+    summaries = {}
+    for start, end, _ in windows[1:]:
+        changes = []
+        for sid, entries in by_id.items():
+            nid = node_ids.get(sid)
+            if graph.is_free(nid):
+                continue
+            outgoing = next((entry for entry in entries
+                             if entry['level_interval'][0] <= start - 1 <=
+                             entry['level_interval'][1]), None)
+            if outgoing is None:
+                continue
+            old_mode = outgoing.get('weapon_set', 0)
+            incoming = next((entry for entry in entries
+                             if entry['level_interval'][0] <= end and
+                             entry['level_interval'][1] >= start), None)
+            if incoming is not None:
+                new_mode = incoming.get('weapon_set', 0)
+                if old_mode == new_mode:
+                    continue
+                target = ('general passive points' if new_mode == 0
+                          else _pool_label(new_mode))
+                instruction = f'Reallocate to {target} at level {start}'
+            else:
+                new_mode = None
+                instruction = f'Refund at level {start}'
+
+            # Include only the outgoing continuous tenure. Earlier
+            # refund/reallocation cycles get their own warnings.
+            cursor = start - 1
+            for entry in reversed(entries):
+                first, last = entry['level_interval']
+                if first > cursor:
+                    continue
+                if last != cursor or entry.get('weapon_set', 0) != old_mode:
+                    break
+                _refund_hint(entry, instruction)
+                cursor = first - 1
+
+            node = graph.nodes.get(nid, {})
+            asc = graph.is_ascendancy(nid)
+            if not asc and nid is not None and pob and hasattr(pob, 'ascendancy_of_node'):
+                asc = bool(pob.ascendancy_of_node(nid))
+            # Without tree metadata, an unqualified passive is safer than
+            # calling an unknown ascendancy node a general passive.
+            old_pool = ('ascendancy' if asc else old_mode
+                        if old_mode or node else None)
+            changes.append((old_pool, new_mode, node.get('name') or sid))
+        if changes:
+            summaries[start] = _respec_summary(start, changes)
+    return result, summaries
+
+
+def _with_respec_summaries(doc, summaries, start, end):
+    """Keep descriptions actionable after expired tooltips disappear."""
+    notes = [summary for level, summary in sorted((summaries or {}).items())
+             if start <= level <= end]
+    if not notes:
+        return doc
+    description = '\n\n'.join(part for part in
+                              [doc.get('description', ''), *notes] if part)
+    return dict(doc, description=description)
+
+
 def _clip_document(doc, start, end):
     """Copy recommendations valid in this stage, including nested supports.
 
@@ -643,7 +775,7 @@ def _clip_document(doc, start, end):
     return result
 
 
-def split_weapon_mode_conflicts(route, doc, *, name=None):
+def split_weapon_mode_conflicts(route, doc, *, name=None, respecs=None):
     """Partition a rendered route at the fewest conflicting tree checkpoints.
 
     Live-game tests demonstrated that the first entry for a passive ID
@@ -675,7 +807,7 @@ def split_weapon_mode_conflicts(route, doc, *, name=None):
         seen.update(current)
 
     if len(boundaries) == 1:
-        return [(route.label, doc)]
+        return [(route.label, _with_respec_summaries(doc, respecs, 1, 100))]
 
     result = []
     for start, next_start in zip(boundaries, boundaries[1:] + [101]):
@@ -685,7 +817,7 @@ def split_weapon_mode_conflicts(route, doc, *, name=None):
         clipped = _clip_document(doc, start, end)
         clipped['name'] = (f'{name} - {label}' if name else
                            f'{doc["name"]} {suffix}')
-        result.append((label, clipped))
+        result.append((label, _with_respec_summaries(clipped, respecs, start, end)))
     return result
 
 
@@ -705,5 +837,8 @@ def guide_documents(xml, source, *, node_id_map, tree_export=None, pob=None,
             xml, route, graph=graph, pob=pob, node_id_map=node_id_map,
             name=f'{name} - {route.label}' if name and route.label else name,
             source_url=source_url)
-        documents.extend(split_weapon_mode_conflicts(route, doc, name=name))
+        doc, respecs = annotate_refunds(route, doc, graph=graph,
+                                        node_id_map=node_id_map, pob=pob)
+        documents.extend(split_weapon_mode_conflicts(route, doc, name=name,
+                                                     respecs=respecs))
     return documents
