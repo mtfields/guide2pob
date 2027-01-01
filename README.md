@@ -74,12 +74,14 @@ guide2pob ~/Downloads/planner.json --no-save-pob
 By default each guide gets its own folder at
 `~/guide2pob-exports/<guide-slug>/`, containing:
 
-- `PoB.txt`: encoded import code.
-- `PoB.xml`: portable native build XML (identical to the automatic PoB copy).
+- `<guide-slug>.pob.txt`: encoded import code.
+- `<guide-slug>.pob.xml`: portable native build XML (identical to the automatic PoB copy).
 - With `--buildfile`: one or more named `.build` files for the in-game
   Build Planner website, plus a hidden export manifest.
 
-Non-merged imports suffix the PoB files with the variant label or index.
+Non-merged imports append the variant label or index to the guide slug before
+`.pob.txt` and `.pob.xml`. The automatic PoB copy retains its native `.xml`
+filename. Older portable exports with generic names are left untouched.
 Use `-o DIR` to change the export root, even if it does not yet exist.
 For existing single-build scripts, an explicit `-o build.txt` still writes
 that file and its sibling XML, with opted-in planner files alongside.

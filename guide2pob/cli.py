@@ -519,7 +519,8 @@ def _output(meta, slug, idx, args, out_dir, game='poe2', label=None,
         os.makedirs(export_dir, exist_ok=True)
     elif output or out_dir:
         export_dir = str(guide_export_dir(out_dir or output, slug))
-        portable_base = os.path.join(export_dir, 'PoB' + suffix)
+        portable_base = os.path.join(export_dir,
+                                     os.path.basename(export_dir) + suffix + '.pob')
         code_path = portable_base + '.txt'
         portable_xml_path = portable_base + '.xml'
     else:
