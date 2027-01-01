@@ -257,7 +257,7 @@ class TestImportIntegration(unittest.TestCase):
         self.assertEqual(passives['passive500']['weapon_set'], 2)
         self.assertEqual(passives['passive400']['additional_text'], 'Allocate Dexterity')
         self.assertTrue(doc['skills'])
-        self.assertIn('BodyArmour', {i['inventory_id'] for i in doc['inventory_slots']})
+        self.assertIn('BodyArmour1', {i['inventory_id'] for i in doc['inventory_slots']})
 
     def test_mobalytics_full_import_and_in_game_export(self):
         self.run_import(self.mob, flags=('--buildfile',))

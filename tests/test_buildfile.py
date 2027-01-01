@@ -307,14 +307,52 @@ class TestBuildDotbuild(unittest.TestCase):
         doc = build_dotbuild(self.parsed, pob=None, node_id_map=self.node_map, name='b')
         self.assertNotIn('skills', doc)
 
+    def test_every_supported_inventory_slot_uses_game_table_id_and_position(self):
+        # Independently enumerate the accepted mappings from the official
+        # sample and PoB2's generated InventorySlots.lua, not our constant.
+        expected = {
+            'Weapon 1': ('Weapon1', 0), 'Weapon 2': ('Offhand1', 0),
+            'Weapon 1 Swap': ('Weapon2', 0), 'Weapon 2 Swap': ('Offhand2', 0),
+            'Helmet': ('Helm1', 0), 'Body Armour': ('BodyArmour1', 0),
+            'Gloves': ('Gloves1', 0), 'Boots': ('Boots1', 0),
+            'Amulet': ('Amulet1', 0), 'Belt': ('Belt1', 0),
+            'Ring 1': ('Ring1', 0), 'Ring 2': ('Ring2', 0),
+            'Ring 3': ('Ring3', 0),
+            'Weapon 1 Set 3': ('Weapon3', 0),
+            'Weapon 2 Set 3': ('Offhand3', 0),
+            'Flask 1': ('Flask1', 0), 'Flask 2': ('Flask1', 1),
+            'Charm 1': ('Flask1', 2), 'Charm 2': ('Flask1', 3),
+            'Charm 3': ('Flask1', 4), 'Charm 4': ('Flask1', 5),
+            'Charm 5': ('Flask1', 6), 'Charm 6': ('Flask1', 7),
+        }
+        # Old PoE1 flask slots and trinkets are not supported PoE2 slots.
+        names = list(expected) + ['Flask 3', 'Flask 4', 'Flask 5', 'Trinket']
+        root = buildfile.ET.fromstring(SAMPLE_XML)
+        items = root.find('Items')
+        for child in list(items):
+            items.remove(child)
+        itemset = buildfile.ET.SubElement(items, 'ItemSet')
+        for i, name in enumerate(names, 1):
+            buildfile.ET.SubElement(items, 'Item', id=str(i)).text = (
+                'Rarity: NORMAL\n' + name)
+            buildfile.ET.SubElement(itemset, 'Slot', name=name, itemId=str(i))
+        parsed = parse_pob_xml(buildfile.ET.tostring(root, encoding='unicode'))
+        entries = build_dotbuild(parsed, node_id_map=self.node_map, name='slots')['inventory_slots']
+        actual = {e['additional_text']: (e['inventory_id'], e['slot_x']) for e in entries}
+        self.assertEqual(actual, expected)
+        self.assertEqual(len(entries), len(expected))
+        self.assertTrue(all(e['slot_y'] == 0 for e in entries))
+        self.assertEqual(len({(e['inventory_id'], e['slot_x'], e['slot_y'])
+                              for e in entries}), len(expected))
+
     def test_inventory_additional_text_and_ids(self):
         doc = build_dotbuild(self.parsed, node_id_map=self.node_map, name='b')
         inv = {e['inventory_id']: e for e in doc['inventory_slots']}
-        # PoB 'Weapon 1' -> 'Weapon1', 'Helmet' -> 'Helm' (official id scheme)
+        # PoB 'Weapon 1' -> 'Weapon1', 'Helmet' -> 'Helm1' (official id scheme)
         self.assertIn('Weapon1', inv)
-        self.assertIn('Helm', inv)
+        self.assertIn('Helm1', inv)
         # unique helmet -> additional_text header is the unique name
-        self.assertTrue(inv['Helm']['additional_text'].startswith("Atziri's Disdain"))
+        self.assertTrue(inv['Helm1']['additional_text'].startswith("Atziri's Disdain"))
         # every entry carries the full official shape
         for e in inv.values():
             self.assertEqual(e['level_interval'], [1, 100])
@@ -452,7 +490,7 @@ class TestProgression(unittest.TestCase):
         doc = build_dotbuild(p, node_id_map={'100': 'a'}, name='b')
         inv = {e['inventory_id']: e for e in doc['inventory_slots']}
         self.assertEqual(inv['Weapon1']['level_interval'], [1, 100])
-        self.assertEqual(inv['Helm']['level_interval'], [65, 100])
+        self.assertEqual(inv['Helm1']['level_interval'], [65, 100])
 
 
 class TestCliEmitBuildfile(unittest.TestCase):

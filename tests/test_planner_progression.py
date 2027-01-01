@@ -308,6 +308,26 @@ After switching weapons.</Note></Notes>
             xml, ('mobalytics', variants, True), node_id_map=node_map)
         self.assertEqual([label for label, _ in documents],
                          ['Campaign', 'Early Endgame goals', 'Aspirational Gear'])
+        # The in-game parser rejects display labels such as "Helm".
+        # Check the actual Sunder exports, including the separate endgame
+        # variants, and ensure the belt row's recommendations do not collide.
+        allowed = {'Weapon1', 'Weapon2', 'Offhand1', 'Offhand2',
+                   'Helm1', 'BodyArmour1', 'Gloves1', 'Boots1',
+                   'Amulet1', 'Belt1', 'Ring1', 'Ring2', 'Flask1'}
+        for label, doc in documents:
+            with self.subTest(route=label):
+                equipment = doc['inventory_slots']
+                self.assertTrue({e['inventory_id'] for e in equipment} <= allowed)
+                self.assertIn('Helm1', {e['inventory_id'] for e in equipment})
+                flask_positions = {e['slot_x'] for e in equipment
+                                   if e['inventory_id'] == 'Flask1'}
+                self.assertEqual(flask_positions, {0, 1, 2} if label == 'Campaign'
+                                 else {0, 1, 2, 3, 4})
+                for level in range(1, 101):
+                    active = [(e['inventory_id'], e['slot_x'], e['slot_y'])
+                              for e in equipment
+                              if e['level_interval'][0] <= level <= e['level_interval'][1]]
+                    self.assertEqual(len(active), len(set(active)), f'level {level}')
         passives = documents[0][1]['passives']
         for nid in moved:
             with self.subTest(node=nid):

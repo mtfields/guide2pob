@@ -22,31 +22,39 @@ from .poe2data import CLASSES
 TREE_EXPORT_URL = ('https://raw.githubusercontent.com/grindinggear/'
                    'poe2-skilltree-export/main/data.json')
 
-# PoB slot name -> .build inventory_id, in the emission order Mobalytics uses.
-# Note the weapon mapping: PoB's main set is Weapon 1 (main hand) + Weapon 2
-# (off hand / focus / shield); the weapon-swap set's main hand is "Weapon 1
-# Swap". The .build schema names these Weapon1 / Offhand1 / Weapon2 / Offhand2.
+# PoB slot -> (GGG Inventories.Id, slot_x). The game validates exact IDs,
+# not the display labels accepted by some third-party preview planners.
+# GGG's official BuildInventorySlot example:
+# https://www.pathofexile.com/developer/docs/game#build-planner
+# Cross-checked against PoB2's InventorySlots.lua generated from the game's
+# BuildPlannerInventories table (commit fcd1c1804309f949c2f6d117757f3b172666729e):
+# https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/fcd1c1804309f949c2f6d117757f3b172666729e/src/Data/InventorySlots.lua
+# The life/mana flasks and all charms share a single horizontal inventory.
+# Preserve the existing emission order for the common equipment slots.
 SLOT_INVENTORY_ID = [
-    ('Weapon 1',      'Weapon1'),
-    ('Weapon 1 Swap', 'Weapon2'),
-    ('Weapon 2',      'Offhand1'),
-    ('Weapon 2 Swap', 'Offhand2'),
-    ('Helmet',        'Helm'),
-    ('Body Armour',   'BodyArmour'),
-    ('Gloves',        'Gloves'),
-    ('Boots',         'Boots'),
-    ('Amulet',        'Amulet'),
-    ('Belt',          'Belt'),
-    ('Ring 1',        'Ring'),
-    ('Ring 2',        'Ring2'),
-    ('Flask 1',       'Flask1'),
-    ('Flask 2',       'Flask2'),
-    ('Flask 3',       'Flask3'),
-    ('Flask 4',       'Flask4'),
-    ('Flask 5',       'Flask5'),
-    ('Charm 1',       'Charm1'),
-    ('Charm 2',       'Charm2'),
-    ('Charm 3',       'Charm3'),
+    ('Weapon 1',       'Weapon1',     0),
+    ('Weapon 1 Swap',  'Weapon2',     0),
+    ('Weapon 2',       'Offhand1',    0),
+    ('Weapon 2 Swap',  'Offhand2',    0),
+    ('Helmet',         'Helm1',       0),
+    ('Body Armour',    'BodyArmour1', 0),
+    ('Gloves',         'Gloves1',     0),
+    ('Boots',          'Boots1',      0),
+    ('Amulet',         'Amulet1',     0),
+    ('Belt',           'Belt1',       0),
+    ('Ring 1',         'Ring1',       0),
+    ('Ring 2',         'Ring2',       0),
+    ('Flask 1',        'Flask1',      0),
+    ('Flask 2',        'Flask1',      1),
+    ('Charm 1',        'Flask1',      2),
+    ('Charm 2',        'Flask1',      3),
+    ('Charm 3',        'Flask1',      4),
+    ('Charm 4',        'Flask1',      5),
+    ('Charm 5',        'Flask1',      6),
+    ('Charm 6',        'Flask1',      7),
+    ('Ring 3',         'Ring3',       0),
+    ('Weapon 1 Set 3', 'Weapon3',     0),
+    ('Weapon 2 Set 3', 'Offhand3',    0),
 ]
 
 
@@ -669,7 +677,7 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
 
     # Inventory: {"inventory_id", "additional_text", "level_interval", slot_x/y}.
     inventory_slots = []
-    for pob_slot, inv_id in SLOT_INVENTORY_ID:
+    for pob_slot, inv_id, slot_x in SLOT_INVENTORY_ID:
         iid = parsed['slot_map'].get(pob_slot)
         if not iid:
             continue
@@ -682,7 +690,7 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
             'additional_text': add_text,
             'inventory_id': inv_id,
             'level_interval': [ilvl, 100] if ilvl else list(full_lvl),
-            'slot_x': 0,
+            'slot_x': slot_x,
             'slot_y': 0,
         })
     if inventory_slots:

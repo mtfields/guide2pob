@@ -222,7 +222,10 @@ The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
   families are left unchanged. This applies to both guide imports and the
   standalone .build exporter, not the saved PoB skill sets.
 - **Inventory** — recommendations per slot with `additional_text` (the item's base
-  and explicit mods), `level_interval`, and slot position.
+  and explicit mods), `level_interval`, and slot position. Uses the game's exact
+  inventory IDs (e.g. `Helm1`, `BodyArmour1`, `Ring1`) rather than display
+  names. Life/mana flasks and charms share `Flask1` with distinct horizontal
+  coordinates, matching PoB2's game-derived inventory mapping.
 
 **Guide progression.** Merged Maxroll imports export each allocation/refund
 route separately. Independent skill and equipment tracks are staged only
