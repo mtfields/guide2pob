@@ -12,7 +12,7 @@ class TestPlannerFiles(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.folder = self.root / 'Imported Guides' / 'guide'
+        self.folder = self.root / 'guide'
 
     def write(self, *labels, slug='guide', source='source', kind='merged'):
         return [Path(p) for p in write_guide_buildfiles(
@@ -36,7 +36,7 @@ class TestPlannerFiles(unittest.TestCase):
                           'Build.build', 'A_B (3).build'])
         self.assertEqual(self.write('A:B', 'a?b', 'CON', '..', 'A:B'), paths)
         self.assertEqual(self.write('Campaign', slug='..')[0].parent,
-                         self.root / 'Imported Guides' / 'Build')
+                         self.root / 'Build')
 
     def test_preserves_existing_manual_and_edited_files(self):
         self.folder.mkdir(parents=True)

@@ -59,15 +59,33 @@ guide2pob https://maxroll.gg/poe2/build-guides/disciple-of-varashta-plant-build-
 # Convert a specific variant/phase by index
 guide2pob <url> --no-merge --variant 1 -o build.txt
 
-# Convert every variant into ./out/ as separate builds
-guide2pob <url> --no-merge --variant all -o out/ --xml
+# Convert every variant into ./out/<guide-slug>/ as separate builds
+guide2pob <url> --no-merge --variant all -o out/
 
 # Upload to pobb.in and print a shareable link (opt-in)
 guide2pob <url> --upload
 
 # Import a previously exported Maxroll planner JSON
-guide2pob ~/Downloads/planner.json --xml --no-save-pob
+guide2pob ~/Downloads/planner.json --no-save-pob
 ```
+
+### Portable exports
+
+By default each guide gets its own folder at
+`~/guide2pob-exports/<guide-slug>/`, containing:
+
+- `PoB.txt`: encoded import code.
+- `PoB.xml`: portable native build XML (identical to the automatic PoB copy).
+- With `--buildfile`: one or more named `.build` files for the in-game
+  Build Planner website, plus a hidden export manifest.
+
+Non-merged imports suffix the PoB files with the variant label or index.
+Use `-o DIR` to change the export root, even if it does not yet exist.
+For existing single-build scripts, an explicit `-o build.txt` still writes
+that file and its sibling XML, with opted-in planner files alongside.
+`--xml` is retained for compatibility and is now the default;
+`--no-xml` suppresses only the portable XML copy.
+No existing downloads or old BuildPlanner exports are moved or removed.
 
 ### Local builds and Linux Flatpak
 
@@ -115,8 +133,8 @@ allocated in each snapshot. Verify character and gem levels in PoB.
 On Linux, the Rusty Path of Building 2 data directory, including the standard
 Flathub installation, is detected automatically after PoB has been launched.
 Use `--pob-path` or `POB2_PATH` to override detection. Upload/open is opt-in;
-the import code is written locally by default. For local TXT and XML output
-only, use `--xml --no-save-pob`.
+the import code and XML are written locally by default. For portable exports
+without the native PoB copy, use `--no-save-pob`.
 
 `--no-merge --variant N` exports the final tree for passive route N, selecting
 equipment and skills by index (or the last available set). Use merged mode
@@ -129,27 +147,29 @@ from `Documents/My Games/Path of Exile 2/BuildPlanner/`. Format
 spec: https://www.pathofexile.com/developer/docs/game
 
 **In-game Build Planner export is opt-in.** Normal imports write the PoB
-import code and save the build XML to the detected PoB Builds directory,
-without fetching the GGG passive-tree export or writing a `.build` file.
+import code and XML into the portable guide folder and copy the XML to
+the detected PoB Builds directory, without fetching the GGG passive-tree
+export or writing a `.build` file.
 
-Use `--buildfile` to additionally generate in-game `.build` files under
-`BuildPlanner/Imported Guides/<guide-slug>/`. Each file has a short route
-or variant name, such as `Damage First.build` or `Campaign.build`; the
-internal build name includes the full guide title. This layout is intended
-for manually uploading files to the official Build Planner website, because
-the game may not discover files in nested directories. For direct in-game
-local discovery, copy the desired file to the top-level BuildPlanner directory:
+Use `--buildfile` to additionally generate in-game `.build` files in the
+same portable guide folder. Each file has a short route or variant name,
+such as `Damage First.build` or `Campaign.build`; the internal build name
+includes the full guide title. Upload the desired file to the official
+Build Planner website, or copy it into the game's top-level BuildPlanner
+directory for local discovery.
 
 ```sh
 guide2pob <url> --buildfile
-guide2pob <url> --buildfile --buildfile-dir /path/to/BuildPlanner
+guide2pob <url> --buildfile --no-save-pob
+guide2pob <url> --buildfile --buildfile-dir /path/to/export-root
 ```
 
-Automatic in-game export still requires saving a PoE2 build to the PoB
-Builds directory. `--buildfile-dir` chooses the export root; the
-`Imported Guides/<guide-slug>/` layout still applies. It does not enable export
-by itself. Existing scripts using `--no-buildfile` remain valid. Existing
-flat exports outside the new guide folders are left untouched.
+Planner exports do not require saving to PoB's native Builds directory.
+The installed PoB catalog is still used for accurate gem identities.
+`--buildfile-dir` optionally chooses a separate export root; the
+`<guide-slug>/` layout still applies. It does not enable export by itself.
+Existing scripts using `--no-buildfile` remain valid. Existing flat exports
+outside the new guide folders are left untouched.
 
 The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
 
@@ -284,8 +304,10 @@ Paste the resulting code into Path of Building 2:
 |------|-------------|
 | `--variant N` / `--variant all` | Which build variant/phase to convert (default: last/all merged). |
 | `--merge` | Merge all variants into one build with switchable Tree specs, Item Sets, and Skill Sets (default: on). |
-| `-o, --out PATH` | Output file (single) or directory (`all`). Default: ~/Downloads. |
-| `--xml` | Also write the raw build XML. |
+| `-o, --out PATH` | Export root (default: ~/guide2pob-exports), or explicit .txt file for a single build. |
+| `--xml` / `--no-xml` | Write/skip the portable XML (default: on). |
+| `--buildfile` / `--no-buildfile` | Enable/disable in-game Build Planner export (default: off). |
+| `--buildfile-dir DIR` | Override the planner export root; defaults to the portable guide folder. |
 | `--upload` | Upload to [pobb.in](https://pobb.in) and print both a web link and a `pob2://` link. |
 | `--open` | Open Path of Building; may upload to pobb.in (opt-in). |
 | `-p, --print-code` | Print the import code to stdout even when `-o` is set. |

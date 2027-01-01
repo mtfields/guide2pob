@@ -48,6 +48,11 @@ class TestImportedGuidesFolder(unittest.TestCase):
         self.assertEqual((self.import_dir / 'guide.xml').read_text(encoding='utf-8'),
                          self.meta['xml'])
 
+    def test_explicit_txt_path_remains_compatible(self):
+        self.save()
+        self.assertEqual((self.root / 'output.txt').read_text(), self.meta['code'])
+        self.assertEqual((self.root / 'output.xml').read_text(), self.meta['xml'])
+
     def test_separate_variant_names_retained(self):
         self.save(idx=0, label='Act 1')
         self.save(idx=1)
@@ -59,9 +64,10 @@ class TestImportedGuidesFolder(unittest.TestCase):
         self.args.buildfile = True
         with patch('guide2pob.cli._emit_buildfile') as emit:
             self.save()
-        emit.assert_not_called()
+        emit.assert_called_once()
         self.assertFalse(self.import_dir.exists())
         self.assertTrue((self.root / 'output.txt').is_file())
+        self.assertTrue((self.root / 'output.xml').is_file())
 
     def test_poe1_does_not_use_poe2_builds_folder(self):
         self.args.buildfile = True
@@ -70,14 +76,15 @@ class TestImportedGuidesFolder(unittest.TestCase):
         emit.assert_not_called()
         self.assertFalse(self.import_dir.exists())
 
-    def test_in_game_export_receives_saved_path(self):
+    def test_in_game_export_receives_portable_path(self):
         self.args.buildfile = True
         with patch('guide2pob.cli._emit_buildfile') as emit:
             self.save()
         emit.assert_called_once_with(self.meta['xml'],
-                                     str(self.import_dir / 'guide.xml'), self.args,
+                                     str(self.root / 'output.xml'), self.args,
                                      planner_source=None, guide_slug='guide',
-                                     guide_name=None, variant_index=None, variant_label=None)
+                                     guide_name='guide', variant_index=None, variant_label=None,
+                                     export_dir=str(self.root))
 
 
 if __name__ == '__main__':

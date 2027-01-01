@@ -125,7 +125,7 @@ class TestImportIntegration(unittest.TestCase):
         self.install = self.root / 'PoB'
         self.builds = self.root / 'Builds'
         self.imports = self.builds / 'Imported Guides'
-        self.out = self.root / 'Downloads'
+        self.out = self.root / 'guide2pob-exports'
         self.planner_dir = self.root / 'BuildPlanner'
         self.cache = self.root / 'cache'
         tree = self.install / 'TreeData' / '1_0'
@@ -189,7 +189,7 @@ class TestImportIntegration(unittest.TestCase):
     def run_import(self, *sources, flags=(), expected=0, offline=True):
         args = [str(source) for source in sources] + [
             '--pob-path', str(self.install), '-o', str(self.out),
-            '--buildfile-dir', str(self.planner_dir), '--xml', *flags,
+            *flags,
         ]
         stderr = io.StringIO()
         with contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
@@ -201,8 +201,8 @@ class TestImportIntegration(unittest.TestCase):
 
     def verify_saved(self, slug):
         xml = (self.imports / (slug + '.xml')).read_text(encoding='utf-8')
-        self.assertEqual((self.out / (slug + '.xml')).read_text(encoding='utf-8'), xml)
-        code = (self.out / (slug + '.txt')).read_text(encoding='utf-8')
+        self.assertEqual((self.guide_folder(slug) / 'PoB.xml').read_text(encoding='utf-8'), xml)
+        code = (self.guide_folder(slug) / 'PoB.txt').read_text(encoding='utf-8')
         self.assertEqual(zlib.decompress(base64.b64decode(code)).decode('utf-8'), xml)
         root = ET.fromstring(xml)
         self.assertEqual(root.tag, 'PathOfBuilding2')
@@ -219,7 +219,7 @@ class TestImportIntegration(unittest.TestCase):
         return root
 
     def guide_folder(self, slug):
-        return self.planner_dir / 'Imported Guides' / slug
+        return self.out / slug
 
     def buildfile_path(self, slug, label):
         return self.guide_folder(slug) / (label + '.build')
@@ -302,6 +302,7 @@ class TestImportIntegration(unittest.TestCase):
         node_map.assert_not_called()
         for slug in ('maxroll-campaign', 'mobalytics-campaign'):
             self.verify_saved(slug)
+        self.assertFalse(list(self.out.rglob('*.build')))
         self.assertFalse(self.planner_dir.exists())
         self.assertEqual({p.name for p in self.imports.glob('*.xml')},
                          {'maxroll-campaign.xml', 'mobalytics-campaign.xml'})
@@ -342,6 +343,7 @@ class TestImportIntegration(unittest.TestCase):
         stale = self.buildfile_path('maxroll-campaign', 'Speed First')
         self.assertTrue(stale.exists())
         legacy = self.planner_dir / 'maxroll-campaign.build'
+        legacy.parent.mkdir()
         legacy.write_text('previous flat export', encoding='utf-8')
         manual = self.buildfile_path('maxroll-campaign', 'Manual')
         manual.write_text('manual download', encoding='utf-8')
@@ -362,6 +364,10 @@ class TestImportIntegration(unittest.TestCase):
         folder = self.guide_folder('mobalytics-campaign')
         self.assertEqual({p.name for p in folder.glob('*.build')},
                          {'Act 1.build', 'Act 3.build'})
+        self.assertEqual({p.name for p in folder.glob('*.xml')},
+                         {'PoB-Act-1.xml', 'PoB-Act-3.xml'})
+        self.assertEqual({p.name for p in folder.glob('*.txt')},
+                         {'PoB-Act-1.txt', 'PoB-Act-3.txt'})
         self.run_import(self.mob, flags=('--buildfile',))
         self.assertEqual({p.name for p in folder.glob('*.build')},
                          {'Act 1.build', 'Act 3.build', 'Campaign.build'})
@@ -400,10 +406,12 @@ class TestImportIntegration(unittest.TestCase):
 
     def test_missing_builds_warns_but_keeps_local_output(self):
         with patch('guide2pob.cli.find_builds_dir', return_value=None):
-            stderr = self.run_import(self.maxroll)
+            stderr = self.run_import(self.maxroll, flags=('--buildfile',))
         self.assertIn('skipping automatic save to Imported Guides', stderr)
         self.assertFalse(self.imports.exists())
-        self.assertTrue((self.out / 'maxroll-campaign.txt').is_file())
+        self.assertTrue((self.guide_folder('maxroll-campaign') / 'PoB.txt').is_file())
+        self.assertTrue((self.guide_folder('maxroll-campaign') / 'PoB.xml').is_file())
+        self.assertTrue(self.buildfile_path('maxroll-campaign', 'Damage First').is_file())
 
     def test_missing_install_still_saves_to_configured_builds(self):
         with patch('guide2pob.cli.find_install', return_value=None):
@@ -415,12 +423,32 @@ class TestImportIntegration(unittest.TestCase):
         self.run_import(self.maxroll, self.mob, flags=('--buildfile', '--no-save-pob'))
         self.assertFalse(self.imports.exists())
         self.assertFalse(self.planner_dir.exists())
-        self.assertTrue((self.out / 'maxroll-campaign.txt').is_file())
-        self.assertTrue((self.out / 'mobalytics-campaign.txt').is_file())
+        for slug, label in (('maxroll-campaign', 'Damage First'),
+                            ('mobalytics-campaign', 'Campaign')):
+            self.assertTrue((self.guide_folder(slug) / 'PoB.txt').is_file())
+            self.assertTrue((self.guide_folder(slug) / 'PoB.xml').is_file())
+            self.assertTrue(self.buildfile_path(slug, label).is_file())
         self.run_import(self.maxroll, self.mob, flags=('--no-buildfile',))
         self.verify_saved('maxroll-campaign')
         self.verify_saved('mobalytics-campaign')
         self.assertFalse(self.planner_dir.exists())
+
+    def test_custom_buildfile_root_and_new_portable_root(self):
+        custom = self.root / 'not-created-yet'
+        self.run_import(self.maxroll, flags=(
+            '-o', str(custom), '--buildfile', '--buildfile-dir', str(self.planner_dir)))
+        self.assertTrue((custom / 'maxroll-campaign' / 'PoB.txt').is_file())
+        self.assertTrue((custom / 'maxroll-campaign' / 'PoB.xml').is_file())
+        self.assertTrue((self.planner_dir / 'maxroll-campaign' / 'Damage First.build').is_file())
+        self.assertFalse(list(custom.rglob('*.build')))
+        self.assertFalse((self.planner_dir / 'Imported Guides').exists())
+
+    def test_no_xml_only_disables_portable_copy(self):
+        self.run_import(self.maxroll, flags=('--no-xml', '--buildfile'))
+        self.assertTrue((self.guide_folder('maxroll-campaign') / 'PoB.txt').is_file())
+        self.assertFalse((self.guide_folder('maxroll-campaign') / 'PoB.xml').exists())
+        self.assertTrue((self.imports / 'maxroll-campaign.xml').is_file())
+        self.assertTrue(self.buildfile_path('maxroll-campaign', 'Damage First').is_file())
 
     def test_mixed_url_batch_with_mocked_http_fallback(self):
         def response(req, timeout):

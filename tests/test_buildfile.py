@@ -469,8 +469,7 @@ class TestCliEmitBuildfile(unittest.TestCase):
         saved_xml = os.path.join(tempfile.mkdtemp(), 'My Cool Build.xml')
         path = _emit_buildfile(SAMPLE_XML, saved_xml, args)
         self.assertIsNotNone(path)
-        self.assertEqual(path, os.path.join(out, 'Imported Guides',
-                                            'My Cool Build', 'Build.build'))
+        self.assertEqual(path, os.path.join(out, 'My Cool Build', 'Build.build'))
         with open(path, encoding='utf-8') as f:
             doc = json.load(f)
         self.assertEqual(doc['name'], 'My Cool Build')
@@ -490,6 +489,14 @@ class TestCliEmitBuildfile(unittest.TestCase):
 
 
 class TestCliFlags(unittest.TestCase):
+    def test_default_portable_export_root_and_xml(self):
+        from guide2pob.cli import _build_parser
+        args = _build_parser().parse_args(['http://x'])
+        self.assertEqual(args.out, os.path.join(os.path.expanduser('~'), 'guide2pob-exports'))
+        self.assertTrue(args.xml)
+        args = _build_parser().parse_args(['--no-xml', 'http://x'])
+        self.assertFalse(args.xml)
+
     def test_buildfile_default_off(self):
         from guide2pob.cli import _build_parser
         args = _build_parser().parse_args(['http://x'])
