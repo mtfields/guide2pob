@@ -82,3 +82,11 @@ public [PoE2 tree export](https://github.com/grindinggear/poe2-skilltree-export)
 on 2027-01-01. It retains the corresponding class starts and links among
 selected nodes, but not stats, art, or unrelated nodes. Use it to exercise
 connected-path ordering and respecs deterministically without network access.
+
+`planner-gems.lua` is a minimized identity/tier subset of PoB2's generated
+`Data/Gems.lua` at commit `fcd1c1804309f949c2f6d117757f3b172666729e`.
+It retains exact keys, names, gameIds, variant/effect IDs, gem categories,
+and tiers for the captured Sunder and Havoc guides, their lower support
+ranks, and ambiguous candidates. The Sunder integration regression uses
+this independent catalog and the GGG tree fixture to exercise the actual
+export and validation path without networking or a desktop PoB install.

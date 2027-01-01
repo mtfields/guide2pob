@@ -1,11 +1,16 @@
 """Regression tests for guide route detection and recommendation intervals."""
 import json
+import shutil
+import tempfile
+import warnings
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
-from guide2pob.buildfile import build_node_id_map, parse_pob_xml
+from guide2pob.buildfile import build_node_id_map, parse_pob_xml, _gem_catalog
+from guide2pob.pobdata import PoBData
+from guide2pob.planner_validation import validate_build_document
 from guide2pob.convert import convert_merged
 from guide2pob.convert_maxroll import convert_merged as convert_maxroll_merged
 from guide2pob.planner_progression import (
@@ -272,6 +277,66 @@ After switching weapons.</Note></Notes>
         for _, doc in docs[1:]:
             self.assertFalse(any(p.get('additional_text', '').split('\n')[0].isdigit()
                                  for p in doc['passives']))
+
+    def test_captured_sunder_with_current_game_identity_catalog(self):
+        # Exercise provider conversion, real metadata lookup, rank expansion,
+        # level windows, and the final schema gate together. The IDs are
+        # taken from a pinned PoB2 data export, not invented test IDs.
+        html = (FIXTURES / 'mobalytics' / 'sunder-titan' /
+                'guide.html').read_text(encoding='utf-8')
+        variants = build_variants(parse_build(html))
+        tree_export = captured_graph()
+        node_map = build_node_id_map(tree_export)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / 'Data'
+            data.mkdir()
+            shutil.copyfile(FIXTURES / 'planner-gems.lua', data / 'Gems.lua')
+            # The GGG fixture already contains the real selected nodes;
+            # provide the minimal PoB tree metadata needed by conversion.
+            tree = root / 'TreeData' / '1_0'
+            tree.mkdir(parents=True)
+            nodes = []
+            for nid, node in tree_export['nodes'].items():
+                fields = []
+                if node.get('ascendancyId') == 'Warrior1':
+                    fields.append('ascendancyName="Titan"')
+                if 'jewel_slot' in node.get('id', ''):
+                    fields.append('isJewelSocket=true')
+                nodes.append(f'[{nid}]={{{",".join(fields)}}}')
+            (tree / 'tree.lua').write_text('nodes={' + ','.join(nodes) + '}',
+                                          encoding='utf-8')
+            pob = PoBData(str(root))
+            xml = convert_merged(variants, pob=pob, ascendancy_override='Titan',
+                                 titles=variant_labels(html, variants))['xml']
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter('always')
+                documents = guide_documents(xml, ('mobalytics', variants, True),
+                                            node_id_map=node_map,
+                                            tree_export=tree_export, pob=pob)
+            game_ids = set(_gem_catalog(pob)[1])
+        self.assertEqual([label for label, _ in documents],
+                         ['Campaign', 'Early Endgame goals', 'Aspirational Gear'])
+        for label, doc in documents:
+            with self.subTest(route=label):
+                validate_build_document(doc, ascendancies={'Warrior1'})
+                self.assertTrue(doc['skills'])
+                self.assertTrue(doc['inventory_slots'])
+                for skill in doc['skills']:
+                    self.assertIn(skill['id'], game_ids)
+                    for support in skill.get('support_skills', []):
+                        self.assertIn(support['id'], game_ids)
+                self.assertTrue(all(p['id'] in node_map.values()
+                                    for p in doc['passives']))
+        campaign = documents[0][1]
+        sunder = next(s for s in campaign['skills']
+                      if s['id'] == 'Metadata/Items/Gems/SkillGemSunder')
+        self.assertEqual(sunder['level_interval'], [31, 100])
+        supports = {s['id'] for s in sunder['support_skills']}
+        self.assertIn('Metadata/Items/Gems/SupportGemFistOfWarTwo', supports)
+        self.assertIn('Metadata/Items/Gems/SupportGemFistOfWar', supports)
+        self.assertIn('Metadata/Items/Gems/SupportGemMartialTempoTwo', supports)
+        self.assertTrue(any('Mace Strike' in str(w.message) for w in caught))
 
     def test_captured_sunder_campaign_combines_weapon_set_transition(self):
         # The actual captured guide transitions from a common tree to two
