@@ -498,6 +498,11 @@ class TestCliFlags(unittest.TestCase):
         args = _build_parser().parse_args(['--no-xml', 'http://x'])
         self.assertFalse(args.xml)
 
+    def test_force_is_explicit(self):
+        from guide2pob.cli import _build_parser
+        self.assertFalse(_build_parser().parse_args(['http://x']).force)
+        self.assertTrue(_build_parser().parse_args(['--force', 'http://x']).force)
+
     def test_buildfile_default_off(self):
         from guide2pob.cli import _build_parser
         args = _build_parser().parse_args(['http://x'])

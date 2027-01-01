@@ -77,7 +77,9 @@ By default each guide gets its own folder at
 - `<guide-slug>.pob.txt`: encoded import code.
 - `<guide-slug>.pob.xml`: portable native build XML (identical to the automatic PoB copy).
 - With `--buildfile`: one or more named `.build` files for the in-game
-  Build Planner website, plus a hidden export manifest.
+  Build Planner website.
+- `.guide2pob-exports.json`: SHA-256 hashes and ownership of generated
+  portable files, plus the last generated native PoB copy.
 
 Non-merged imports append the variant label or index to the guide slug before
 `.pob.txt` and `.pob.xml`. The automatic PoB copy retains its native `.xml`
@@ -88,6 +90,29 @@ that file and its sibling XML, with opted-in planner files alongside.
 `--xml` is retained for compatibility and is now the default;
 `--no-xml` suppresses only the portable XML copy.
 No existing downloads or old BuildPlanner exports are moved or removed.
+
+### Reimport protection
+
+Reimports compare local bytes to the hashes of the last generated files,
+not to the new guide contents. Untouched generated exports are refreshed
+in place; identical owned outputs are not rewritten. Modified or untracked
+portable files are preserved, and the new export receives a numeric suffix.
+A PoB code/XML pair always shares the same suffix. Complete merged reimports
+remove only obsolete, unchanged files in the refreshed export category.
+Skipping XML or Build Planner generation does not delete prior exports;
+individual variant imports do not clean up other variants. Version 1
+Build Planner manifests migrate automatically. Untracked older files are
+not assumed to be generated just because their names match.
+
+Native PoB copies are protected separately. An unchanged tracked copy can
+be replaced; an identical existing copy can be adopted without rewriting.
+A modified or untracked native copy is preserved and a warning identifies
+the path; the new XML remains in the portable folder. Use `--force` to
+explicitly replace the native copy, not to overwrite protected portable
+files. Native copies are never automatically deleted. Close PoB before
+reimporting: protection detects local edits but is not a lock against a
+concurrent writer. A malformed export manifest stops the affected export
+rather than guessing file ownership.
 
 ### Local builds and Linux Flatpak
 
@@ -109,8 +134,8 @@ again, to avoid PoB overwriting the new file on save or exit.
 
 Local Mobalytics HTML/JSON inputs use the input filename (or the guide name
 for generic filenames such as `build.html`) instead of always saving as
-`build.xml`. Converting a source again can replace its generated build;
-use a separate filename for manually edited copies.
+`build.xml`. Converting a source again refreshes only an unchanged or explicitly forced
+native copy, as described above.
 
 ### Mobalytics PoE2 guide priorities
 
@@ -316,6 +341,7 @@ Paste the resulting code into Path of Building 2:
 | `--xml` / `--no-xml` | Write/skip the portable XML (default: on). |
 | `--buildfile` / `--no-buildfile` | Enable/disable in-game Build Planner export (default: off). |
 | `--buildfile-dir DIR` | Override the planner export root; defaults to the portable guide folder. |
+| `--force` | Explicitly overwrite the native PoB copy; portable files remain protected. |
 | `--upload` | Upload to [pobb.in](https://pobb.in) and print both a web link and a `pob2://` link. |
 | `--open` | Open Path of Building; may upload to pobb.in (opt-in). |
 | `-p, --print-code` | Print the import code to stdout even when `-o` is set. |

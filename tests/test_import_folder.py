@@ -53,6 +53,31 @@ class TestImportedGuidesFolder(unittest.TestCase):
         self.assertEqual((self.root / 'output.txt').read_text(), self.meta['code'])
         self.assertEqual((self.root / 'output.xml').read_text(), self.meta['xml'])
 
+    def test_untracked_native_copy_requires_force_unless_identical(self):
+        self.import_dir.mkdir()
+        native = self.import_dir / 'guide.xml'
+        native.write_text('manual', encoding='utf-8')
+        self.save()
+        self.assertEqual(native.read_text(), 'manual')
+        self.args.force = True
+        self.save()
+        self.assertEqual(native.read_text(), self.meta['xml'])
+        self.args.force = False
+        self.meta['xml'] = '<PathOfBuilding2><Build/></PathOfBuilding2>'
+        self.save()
+        self.assertEqual(native.read_text(), self.meta['xml'])
+
+    def test_identical_native_copy_can_be_adopted_without_rewrite(self):
+        self.import_dir.mkdir()
+        native = self.import_dir / 'guide.xml'
+        native.write_text(self.meta['xml'], encoding='utf-8')
+        before = native.stat().st_mtime_ns
+        self.save()
+        self.assertEqual(native.stat().st_mtime_ns, before)
+        self.meta['xml'] = '<PathOfBuilding2><Build/></PathOfBuilding2>'
+        self.save()
+        self.assertEqual(native.read_text(), self.meta['xml'])
+
     def test_separate_variant_names_retained(self):
         self.save(idx=0, label='Act 1')
         self.save(idx=1)

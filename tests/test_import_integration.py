@@ -312,8 +312,55 @@ class TestImportIntegration(unittest.TestCase):
         for slug in ('maxroll-campaign', 'mobalytics-campaign'):
             self.assertEqual(
                 {p.name for p in self.guide_folder(slug).iterdir()},
-                {slug + '.pob.txt', slug + '.pob.xml'})
+                {slug + '.pob.txt', slug + '.pob.xml', '.guide2pob-exports.json'})
             self.verify_saved(slug)
+
+    def test_manifest_records_all_generated_files_and_native_copy(self):
+        import hashlib
+        self.run_import(self.maxroll, flags=('--buildfile',))
+        folder = self.guide_folder('maxroll-campaign')
+        manifest = json.loads((folder / '.guide2pob-exports.json').read_text())
+        self.assertEqual(manifest['version'], 2)
+        actual = {p.name for p in folder.iterdir() if not p.name.startswith('.')}
+        self.assertEqual(set(manifest['files']), actual)
+        for name, record in manifest['files'].items():
+            self.assertEqual(record['sha256'], hashlib.sha256((folder / name).read_bytes()).hexdigest())
+        native = self.imports / 'maxroll-campaign.xml'
+        key = os.path.normcase(os.path.abspath(native))
+        self.assertEqual(manifest['native_files'][key]['sha256'],
+                         hashlib.sha256(native.read_bytes()).hexdigest())
+
+    def test_reimport_preserves_edited_exports_and_native_copy(self):
+        self.run_import(self.maxroll, flags=('--buildfile',))
+        folder = self.guide_folder('maxroll-campaign')
+        code = folder / 'maxroll-campaign.pob.txt'
+        xml = folder / 'maxroll-campaign.pob.xml'
+        native = self.imports / 'maxroll-campaign.xml'
+        route = self.buildfile_path('maxroll-campaign', 'Damage First')
+        xml.write_text('local portable XML edit', encoding='utf-8')
+        native.write_text('local native XML edit', encoding='utf-8')
+        route.write_text('local planner edit', encoding='utf-8')
+        planner = campaign_planner()
+        planner['name'] = 'Updated web guide'
+        self.write_json(self.maxroll, planner)
+        stderr = self.run_import(self.maxroll, flags=('--buildfile',))
+        self.assertIn('preserved modified or untracked native PoB build', stderr)
+        self.assertEqual(xml.read_text(), 'local portable XML edit')
+        self.assertEqual(native.read_text(), 'local native XML edit')
+        self.assertEqual(route.read_text(), 'local planner edit')
+        replacement = folder / 'maxroll-campaign (2).pob.xml'
+        replacement_code = folder / 'maxroll-campaign (2).pob.txt'
+        self.assertIn('Updated web guide', replacement.read_text())
+        self.assertEqual(zlib.decompress(base64.b64decode(replacement_code.read_text())).decode(),
+                         replacement.read_text())
+        self.assertFalse(code.exists())
+        self.assertTrue((folder / 'Contagion Lich - Damage First (2).build').exists())
+        before = {p.name for p in folder.iterdir()}
+        self.run_import(self.maxroll, flags=('--buildfile', '--force'))
+        self.assertEqual(native.read_bytes(), replacement.read_bytes())
+        self.assertEqual(xml.read_text(), 'local portable XML edit')
+        self.assertEqual(route.read_text(), 'local planner edit')
+        self.assertEqual({p.name for p in folder.iterdir()}, before)
 
     def test_default_reimport_preserves_existing_buildfile(self):
         self.run_import(self.maxroll, flags=('--buildfile',))

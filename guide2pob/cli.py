@@ -124,6 +124,9 @@ def _build_parser():
                         'the Path of Building (PoE2) builds directory (default: on)')
     p.add_argument('--no-save-pob', dest='save_pob', action='store_false',
                    help='skip saving to Path of Building builds directory')
+    p.add_argument('--force', action='store_true',
+                   help='replace a modified/untracked native PoB copy; '
+                        'portable exports remain protected')
     p.add_argument('--upload', action='store_true',
                    help='upload to pobb.in and print a shareable link')
     p.add_argument('-p', '--print-code', action='store_true',
@@ -502,7 +505,7 @@ def _emit_buildfile(xml_text, portable_xml_path, args, *, planner_source=None,
 
 def _output(meta, slug, idx, args, out_dir, game='poe2', label=None,
             planner_source=None, guide_name=None):
-    from .planner_files import guide_export_dir
+    from .planner_files import ExportError, ExportManifest, guide_export_dir
 
     # Directory outputs are roots, even when they do not exist yet. Retain
     # the explicit single-file form used by guide2pob-sync and older scripts.
@@ -513,32 +516,46 @@ def _output(meta, slug, idx, args, out_dir, game='poe2', label=None,
     suffix = f'-{lslug}' if lslug else f'-v{idx}' if idx is not None else ''
     export_dir = None
     if explicit_file:
-        code_path = output
-        portable_xml_path = os.path.splitext(output)[0] + '.xml'
         export_dir = os.path.dirname(os.path.abspath(output))
-        os.makedirs(export_dir, exist_ok=True)
+        stem, extension = os.path.splitext(os.path.basename(output))
+        code_extension, xml_extension = extension, '.xml'
+        code_type, xml_type = 'explicit-code', 'explicit-xml'
+        if extension.casefold() == '.xml':
+            raise ExportError('Use an explicit .txt output path, not an XML path')
     elif output or out_dir:
         export_dir = str(guide_export_dir(out_dir or output, slug))
-        portable_base = os.path.join(export_dir,
-                                     os.path.basename(export_dir) + suffix + '.pob')
-        code_path = portable_base + '.txt'
-        portable_xml_path = portable_base + '.xml'
+        stem = os.path.basename(export_dir) + suffix
+        code_extension, xml_extension = '.pob.txt', '.pob.xml'
+        code_type, xml_type = 'pob-code', 'pob-xml'
     else:
-        code_path = None
-        portable_xml_path = slug + suffix + '.xml'
+        stem = slug + suffix
+        code_extension, xml_extension = '.pob.txt', '.pob.xml'
+        code_type, xml_type = 'pob-code', 'pob-xml'
 
-    if code_path:
-        _write(code_path, meta['code'])
+    source = getattr(args, 'source', None)
+    kind = 'merged' if idx is None else f'variant-{idx}'
+    code_path = None
+    portable_xml_path = stem + xml_extension
+    if export_dir:
+        manifest = ExportManifest(export_dir, source=source, slug=slug, kind=kind)
+        entries = [(code_extension, meta['code'].encode('utf-8'), code_type)]
+        if args.xml:
+            entries.append((xml_extension, meta['xml'].encode('utf-8'), xml_type))
+        paths = manifest.write_group(stem, entries)
+        code_path = str(paths[0])
         print(f'wrote {code_path}', file=sys.stderr)
         if args.xml:
-            _write(portable_xml_path, meta['xml'])
+            portable_xml_path = str(paths[1])
             print(f'wrote {portable_xml_path}', file=sys.stderr)
+        else:
+            portable_xml_path = os.path.splitext(code_path)[0] + '.xml'
+        if not explicit_file:
+            manifest.cleanup({entry[2] for entry in entries})
+        manifest.save()
     if args.print_code or not code_path:
         print(meta['code'])
 
-    # The website upload file is a portable export, not a native PoB save.
-    # Export independently even when the user disables the latter or PoB's
-    # Builds directory cannot be located.
+    # Planner files are portable exports independent of the native PoB save.
     if game == 'poe2' and getattr(args, 'buildfile', False):
         _emit_buildfile(meta['xml'], portable_xml_path, args,
                         planner_source=planner_source, guide_slug=slug,
@@ -547,15 +564,21 @@ def _output(meta, slug, idx, args, out_dir, game='poe2', label=None,
 
     saved_path = None
     if game == 'poe2' and getattr(args, '_pob_builds_dir', None) and args.save_pob:
-        # Preserve the native PoB build-list location and naming.
         import_dir = os.path.join(args._pob_builds_dir, 'Imported Guides')
         try:
             os.makedirs(import_dir, exist_ok=True)
-            saved_path = os.path.join(import_dir, f'{slug}{suffix}.xml')
-            _write(saved_path, meta['xml'])
-            print(f'saved  {saved_path}', file=sys.stderr)
-        except OSError as exc:
-            saved_path = None
+            native_path = os.path.join(import_dir, f'{slug}{suffix}.xml')
+            # Reload after the independent planner export, which may have
+            # added records to this same manifest.
+            native_manifest_dir = export_dir or guide_export_dir(
+                _default_export_root(), slug)
+            native_manifest = ExportManifest(native_manifest_dir, source=source,
+                                             slug=slug, kind=kind)
+            if native_manifest.write_native(native_path, meta['xml'].encode('utf-8'),
+                                            force=getattr(args, 'force', False)):
+                saved_path = native_path
+                print(f'saved  {saved_path}', file=sys.stderr)
+        except (OSError, ExportError) as exc:
             print(f'warning: could not save native PoB build: {exc}', file=sys.stderr)
     if args.upload or args.open:
         if args.open and saved_path and getattr(args, '_pob_exe', None):
@@ -794,11 +817,17 @@ def _process_one(source, args):
 def main(argv=None):
     args = _build_parser().parse_args(argv)
 
+    from .planner_files import ExportError
+
     results = []  # list of (source, exit_code)
     for source in args.source:
         if len(args.source) > 1:
             print(f'\n--- {source} ---', file=sys.stderr)
-        result = _process_one(source, args)
+        try:
+            result = _process_one(source, args)
+        except (ExportError, OSError) as exc:
+            print(f'error: {exc}', file=sys.stderr)
+            result = 1
         results.append((source, result or 0))
 
     if len(results) > 1 and not args.info:
