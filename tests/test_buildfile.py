@@ -90,9 +90,11 @@ def _fake_pob_with_gems():
         'return {\n'
         '["Metadata/Items/Gems/EssenceDrain"] = {\n'
         '\tname = "Essence Drain",\n'
+        '\tgameId = "Metadata/Items/Gems/EssenceDrain",\n'
         '\t},\n'
         '["Metadata/Items/Gems/SupportControlledDestruction"] = {\n'
         '\tname = "Controlled Destruction",\n'
+        '\tgameId = "Metadata/Items/Gems/SupportControlledDestruction",\n'
         '\t},\n'
         '}\n'
     )
@@ -433,7 +435,9 @@ class TestTierTiming(unittest.TestCase):
         os.makedirs(os.path.join(d, 'Data'))
         with open(os.path.join(d, 'Data', 'Gems.lua'), 'w', encoding='utf-8') as f:
             f.write('return {\n["Metadata/Items/Gems/SkillGemBoneblast"] = {\n'
-                    '\tname = "Boneblast",\n\tTier = 5,\n\t},\n}\n')
+                    '\tname = "Boneblast",\n'
+                    '\tgameId = "Metadata/Items/Gems/SkillGemBoneblast",\n'
+                    '\tTier = 5,\n\t},\n}\n')
         pob = types.SimpleNamespace(path=d)
         parsed = {
             'class_name': 'Witch', 'ascend_name': 'Lich', 'level': 90,

@@ -5,6 +5,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 from guide2pob.convert import _skillset_xml, gem_name
+from guide2pob.buildfile import build_dotbuild, parse_pob_xml
 from guide2pob.convert_maxroll import _skillset_xml_maxroll
 from guide2pob.pobdata import PoBData
 
@@ -111,6 +112,21 @@ class TestCanonicalGemIdentities(unittest.TestCase):
         self.assert_identity(gems[3], "Rakiata's Flow",
                              'Metadata/Items/Gem/SupportGemRakiatasFlow',
                              'SupportRakiatasFlowPlayer', 'RakiatasFlowSupport')
+
+    def test_buildfile_uses_exact_xml_identity_not_ambiguous_display_name(self):
+        xml = ('<PathOfBuilding2><Build className="Warrior"/>'
+               '<Skills><SkillSet><Skill>'
+               '<Gem nameSpec="Mace Strike" '
+               'gemId="Metadata/Items/Gem/SkillGemPlayerDefault1HMace"/>'
+               '</Skill></SkillSet></Skills></PathOfBuilding2>')
+        doc = build_dotbuild(parse_pob_xml(xml), pob=self.pob)
+        self.assertEqual(doc['skills'][0]['id'],
+                         'Metadata/Items/Gem/SkillGemPlayerDefault1HMace')
+        ambiguous = xml.replace(
+            ' gemId="Metadata/Items/Gem/SkillGemPlayerDefault1HMace"', '')
+        with self.assertWarnsRegex(UserWarning, 'unresolved gem'):
+            doc = build_dotbuild(parse_pob_xml(ambiguous), pob=self.pob)
+        self.assertNotIn('skills', doc)
 
     def test_effect_id_and_legacy_path_resolve_current_identity(self):
         reference = self.pob.resolve_gem('SUPPORTRAPIDATTACKSPLAYERTWO')
