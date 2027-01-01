@@ -21,10 +21,25 @@ def _contains(text, phrase):
 
 def _clean_title(title):
     title = re.sub(r'^(?:\s*\[[^\]]+\]\s*)+', '', title or '')
+    title = re.sub(r'^\s*v?\d+\.\d+(?:\.\d+)?(?:\s*[:\-–—]\s*|\s+)',
+                   '', title, flags=re.I)
     title = re.sub(r'\s+by\s+.+$', '', title, flags=re.I)
     title = re.sub(r'(?:[\s:\-–—]+(?:leveling|levelling|endgame|starter|'
                    r'build|guide|campaign|and))+$', '', title, flags=re.I)
     return ' '.join(title.strip(' -:–—').split())
+
+
+def _meaningful_title(title):
+    """An authored archetype is stronger evidence than support gem counts."""
+    words = _words(title)
+    # A class/ascendancy-only title or generic campaign label does not
+    # identify the build; allow the skill-based fallback in those cases.
+    labels = list(CLASSES) + list(_ASCENDANCY_NAMES.values())
+    for label in sorted(labels, key=len, reverse=True):
+        words = re.sub(r'\b' + re.escape(_words(label)) + r'\b', ' ', words)
+    generic = {'build', 'guide', 'leveling', 'levelling', 'campaign',
+               'endgame', 'starter', 'league', 'start', 'and', 'progression'}
+    return any(word not in generic for word in words.split())
 
 
 def _active_groups(root):
@@ -77,6 +92,11 @@ def _primary_skill(stages, title):
             return names[longest]
         return None
 
+    # A guide title can describe an archetype without naming a cuttable
+    # skill (e.g. Frost Wolf). Do not replace it with a convenient gem name.
+    if _meaningful_title(title):
+        return None
+
     # Never pick a random aura/utility skill simply because it is present
     # throughout the campaign. Require the same uniquely best-supported
     # candidate across the populated stages, or a sole active skill.
@@ -96,7 +116,7 @@ def _primary_skill(stages, title):
 
 
 def guide_prefix(xml, guide_title, *, ascendancy_id=None):
-    """Use an actual skill + ascendancy/class, or a cleaned guide title."""
+    """Prefer the authored skill/archetype, then infer a skill if unnamed."""
     root = ET.fromstring(xml)
     title = _clean_title(guide_title)
     primary = _primary_skill(_active_groups(root), title)
@@ -108,7 +128,7 @@ def guide_prefix(xml, guide_title, *, ascendancy_id=None):
             asc = build.get('className')
     if asc and asc.casefold() in ('none', 'unknown'):
         asc = None
-    prefix = primary or title or asc or 'Build'
+    prefix = primary or (title if _meaningful_title(title) else None) or asc or title or 'Build'
     if asc and not _contains(_words(prefix), _words(asc)):
         prefix += ' ' + asc
     return prefix

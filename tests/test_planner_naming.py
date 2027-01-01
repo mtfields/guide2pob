@@ -54,6 +54,20 @@ class TestPlannerNaming(unittest.TestCase):
         self.assertEqual(guide_prefix(xml, 'Shred and Pounce Shaman Guide'),
                          'Shred and Pounce Shaman')
 
+    def test_authored_archetype_precedes_consistently_supported_skill(self):
+        xml = xml_for([[('Lunar Assault', 2), ('Pounce', 1), ('Arctic Howl', 1)],
+                       [('Lunar Assault', 4), ('Shred', 3), ('Pounce', 2)]],
+                      asc='Oracle', cls='Druid')
+        for title in ('1.0 Frost Wolf Leveling and Endgame Build',
+                      '[1.0] Frost Wolf Oracle Leveling Guide by Medieval Marty'):
+            with self.subTest(title=title):
+                prefix = guide_prefix(xml, title, ascendancy_id='Druid1')
+                self.assertEqual(prefix, 'Frost Wolf Oracle')
+                self.assertEqual(planner_name(prefix, 'Campaign'),
+                                 'Frost Wolf Oracle - Campaign')
+        self.assertEqual(guide_prefix(xml, 'Druid Oracle Campaign Guide'),
+                         'Lunar Assault Oracle')
+
     def test_no_gems_and_base_class_fallback(self):
         xml = xml_for([], asc='None', cls='Ranger')
         self.assertEqual(guide_prefix(xml, 'Bow Leveling Guide'), 'Bow Ranger')

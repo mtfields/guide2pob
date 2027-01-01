@@ -73,3 +73,20 @@ The captured-guide test skips if there are no cases yet, but fails for any
 case without its manifest, HTML or accepted expectation file. When updating
 a provider format, prefer adding another reviewed capture rather than
 blindly regenerating existing expectations. Do not commit candidate files.
+
+## Passive ordering fixture
+
+`planner-progression-tree.json` contains the minimal connectivity and ID
+metadata for the captured Havoc and Sunder routes, extracted from GGG's
+public [PoE2 tree export](https://github.com/grindinggear/poe2-skilltree-export)
+on 2027-01-01. It retains the corresponding class starts and links among
+selected nodes, but not stats, art, or unrelated nodes. Use it to exercise
+connected-path ordering and respecs deterministically without network access.
+
+`planner-gems.lua` is a minimized identity/tier subset of PoB2's generated
+`Data/Gems.lua` at commit `fcd1c1804309f949c2f6d117757f3b172666729e`.
+It retains exact keys, names, gameIds, variant/effect IDs, gem categories,
+and tiers for the captured Sunder and Havoc guides, their lower support
+ranks, and ambiguous candidates. The Sunder integration regression uses
+this independent catalog and the GGG tree fixture to exercise the actual
+export and validation path without networking or a desktop PoB install.

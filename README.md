@@ -183,9 +183,10 @@ same portable guide folder. The filename and internal display name use
 the same build identifier and provider route label, for example
 `Lightning Arrow Deadeye - Damage First.build` or
 `Sunder Titan - Campaign.build`. The identifier is derived from an active
-skill named in the guide title, otherwise a consistently best-supported
-active skill, with the cleaned guide title as a fallback. Append the
-ascendancy (or base class) if it is not already present. No abbreviation
+skill named in the guide title, otherwise its meaningful cleaned archetype
+name (e.g. `Frost Wolf Oracle` rather than `Lunar Assault Oracle`).
+Only generic/unnamed guides fall back to a consistently best-supported
+active skill. Append the ascendancy (or base class) if it is not already present. No abbreviation
 dictionary or provider-specific naming rules are required.
 Upload the desired file to the official
 Build Planner website, or copy it into the game's top-level BuildPlanner
@@ -221,7 +222,20 @@ The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
   families are left unchanged. This applies to both guide imports and the
   standalone .build exporter, not the saved PoB skill sets.
 - **Inventory** — recommendations per slot with `additional_text` (the item's base
-  and explicit mods), `level_interval`, and slot position.
+  and explicit mods), `level_interval`, and slot position. Uses the game's exact
+  inventory IDs (e.g. `Helm1`, `BodyArmour1`, `Ring1`) rather than display
+  names. Life/mana flasks and charms share `Flask1` with distinct horizontal
+  coordinates, matching PoB2's game-derived inventory mapping.
+
+Before writing any .build file the exporter validates the published GGG
+format, inventory coordinates, interval bounds and overlapping passive or
+equipment recommendations. Game IDs come from canonical PoB gem metadata
+and GGG's passive tree; ambiguous/unresolved gems and missing passive IDs
+are reported rather than guessed. Use `--buildfile --refresh-tree` if the
+cached passive tree is stale. The published format documents passive
+weapon modes 0–2; mode 3 remains in PoB XML but .build output is rejected
+until that mode's loader compatibility is verified. Game acceptance still
+requires testing with the actual client.
 
 **Guide progression.** Merged Maxroll imports export each allocation/refund
 route separately. Independent skill and equipment tracks are staged only
@@ -230,9 +244,51 @@ Ambiguous independent alternatives are exported separately rather than
 paired by passive checkpoint index. Mobalytics imports keep paired passive,
 skill and equipment variants together, combining sufficiently overlapping,
 increasing campaign trees and keeping ambiguous/endgame variants separate.
-Where a matching GGG graph and ordered main-tree priorities are available,
-new travel nodes are inferred inside the author's selected tree; otherwise
-the exporter uses whole checkpoints.
+Overlap includes common and weapon-specific allocations, so changing a
+node's weapon-set mode does not hide a genuine progression relationship.
+However, live-game testing found that the client uses the first occurrence
+of a passive ID for its allocation mode, even when that occurrence's level
+interval has expired. The exporter therefore splits a rendered route only
+at tree checkpoints where a previously recommended passive ID changes
+between general points and weapon-specific points (or between weapon sets),
+including changes after refund gaps. For example, Sunder Titan produces
+`Campaign 1-30` and `Campaign 31+`. Choose the applicable build at the
+indicated level; the labels describe switching recommendations, not a
+guarantee that the author supplies a tree through the end of the campaign.
+All passive, skill, support and equipment intervals are clipped to the
+file's stage without changing the underlying recommendations or priority
+numbers. A new weapon-only passive or same-mode refund does not trigger a
+split. The final validator rejects conflicting modes even in disjoint
+intervals.
+Unambiguous consecutive act labels or contiguous level ranges also allow
+larger respecs when the class/ascendancy is compatible and the passive
+point budget increases. Unlabelled or ambiguous transitions still require
+substantial overlap; endgame variants remain separate.
+Where a matching GGG graph is available, Maxroll's grouped allocation
+history and Mobalytics' main-tree priority lists guide a connected sequence
+of individual passive allocations within each checkpoint. Estimated
+character-level starts and bare-number tooltip annotations (e.g. `23`)
+help distinguish forks in the route, even when several points become
+available together. Common, each weapon set, and ascendancy points use
+separate connected numbering sequences. All orderable small/travel nodes
+are included. Previously allocated nodes retain their numbers;
+refunded/reallocated nodes receive a new number. Respec connectors needed
+to retain an existing path appear at the transition boundary. The exporter
+never adds nodes outside the guide's selected tree. Ascendancy and
+weapon-specific allocations keep their checkpoint timing. Authored notes
+and attribute hints remain below the number; redundant provider ranking
+headers are omitted for numbered nodes.
+Temporary allocations receive a red `Refund at level N` tooltip line
+immediately below their priority number. Passives that stay selected but
+change point pools instead receive `Reallocate to Weapon Set N at level X`
+(or a general-passive instruction). The applicable build description
+includes each planned respec's affected node names and counts, grouped by
+point pool and action, so the instructions remain accessible after the
+old recommendations expire. Only actual transitions within an established
+route generate these hints; unrelated alternatives are left unchanged.
+Levels remain estimates, not mandatory respec milestones.
+If connectivity cannot be established, the exporter warns and keeps the
+affected checkpoint grouped rather than inventing an order.
 
 Level intervals are inclusive. Removed or replaced recommendations expire;
 unchanged adjacent recommendations are combined. Timing is approximate:
@@ -241,9 +297,9 @@ weapon-set budgets and estimated quest rewards; clearly labelled stages
 supply additional timing evidence. Active gem tier requirements still bound
 skill recommendations, and support recommendations remain within their
 parent skill's interval. No inferred route changes the saved PoB XML.
-Check the results in game, especially refunds, reallocated nodes and changing
-weapon modes; the experimental format does not specify every duplicate-ID
-case. Complete merged reimports replace their own unchanged generated files
+Check the results in game, especially refunds and same-mode reallocated
+nodes; the experimental format does not specify every duplicate-ID case.
+Switch to the next stage's build at a weapon-mode conflict boundary. Complete merged reimports replace their own unchanged generated files
 and remove stale routes using a hidden per-guide export manifest. Untracked
 files, manually edited files, other sources and individual variant exports
 are preserved. Non-merged variant imports never perform stale-route cleanup.

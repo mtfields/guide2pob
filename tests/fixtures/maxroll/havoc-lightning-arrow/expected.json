@@ -26,7 +26,7 @@
       },
       {
         "additional_text": "Freebooter Cap",
-        "inventory_id": "Helm",
+        "inventory_id": "Helm1",
         "level_interval": [
           1,
           100
@@ -36,7 +36,7 @@
       },
       {
         "additional_text": "Corsair Coat",
-        "inventory_id": "BodyArmour",
+        "inventory_id": "BodyArmour1",
         "level_interval": [
           1,
           100
@@ -46,7 +46,7 @@
       },
       {
         "additional_text": "Polished Bracers",
-        "inventory_id": "Gloves",
+        "inventory_id": "Gloves1",
         "level_interval": [
           1,
           100
@@ -56,7 +56,7 @@
       },
       {
         "additional_text": "Sekhema Sandals",
-        "inventory_id": "Boots",
+        "inventory_id": "Boots1",
         "level_interval": [
           1,
           100
@@ -66,7 +66,7 @@
       },
       {
         "additional_text": "Tenebrous Amulet",
-        "inventory_id": "Amulet",
+        "inventory_id": "Amulet1",
         "level_interval": [
           22,
           100
@@ -76,7 +76,7 @@
       },
       {
         "additional_text": "Fine Belt",
-        "inventory_id": "Belt",
+        "inventory_id": "Belt1",
         "level_interval": [
           1,
           100
@@ -86,7 +86,7 @@
       },
       {
         "additional_text": "Tenebrous Ring",
-        "inventory_id": "Ring",
+        "inventory_id": "Ring1",
         "level_interval": [
           1,
           100
@@ -116,32 +116,32 @@
       },
       {
         "additional_text": "Ultimate Mana Flask",
-        "inventory_id": "Flask2",
+        "inventory_id": "Flask1",
         "level_interval": [
           1,
           100
         ],
-        "slot_x": 0,
+        "slot_x": 1,
         "slot_y": 0
       },
       {
         "additional_text": "Silver Charm",
-        "inventory_id": "Charm1",
+        "inventory_id": "Flask1",
         "level_interval": [
           1,
           100
         ],
-        "slot_x": 0,
+        "slot_x": 2,
         "slot_y": 0
       },
       {
         "additional_text": "Silver Charm",
-        "inventory_id": "Charm2",
+        "inventory_id": "Flask1",
         "level_interval": [
           22,
           100
         ],
-        "slot_x": 0,
+        "slot_x": 3,
         "slot_y": 0
       }
     ],

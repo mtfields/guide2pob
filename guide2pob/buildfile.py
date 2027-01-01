@@ -14,39 +14,49 @@ import os
 import re
 import json
 import urllib.request
+import warnings
 import xml.etree.ElementTree as ET
 
 from .poe2data import CLASSES
+from .planner_validation import validate_build_document, safe_hint
 
 # Default cache for the GGG skill-tree export.
 TREE_EXPORT_URL = ('https://raw.githubusercontent.com/grindinggear/'
                    'poe2-skilltree-export/main/data.json')
 
-# PoB slot name -> .build inventory_id, in the emission order Mobalytics uses.
-# Note the weapon mapping: PoB's main set is Weapon 1 (main hand) + Weapon 2
-# (off hand / focus / shield); the weapon-swap set's main hand is "Weapon 1
-# Swap". The .build schema names these Weapon1 / Offhand1 / Weapon2 / Offhand2.
+# PoB slot -> (GGG Inventories.Id, slot_x). The game validates exact IDs,
+# not the display labels accepted by some third-party preview planners.
+# GGG's official BuildInventorySlot example:
+# https://www.pathofexile.com/developer/docs/game#build-planner
+# Cross-checked against PoB2's InventorySlots.lua generated from the game's
+# BuildPlannerInventories table (commit fcd1c1804309f949c2f6d117757f3b172666729e):
+# https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/fcd1c1804309f949c2f6d117757f3b172666729e/src/Data/InventorySlots.lua
+# The life/mana flasks and all charms share a single horizontal inventory.
+# Preserve the existing emission order for the common equipment slots.
 SLOT_INVENTORY_ID = [
-    ('Weapon 1',      'Weapon1'),
-    ('Weapon 1 Swap', 'Weapon2'),
-    ('Weapon 2',      'Offhand1'),
-    ('Weapon 2 Swap', 'Offhand2'),
-    ('Helmet',        'Helm'),
-    ('Body Armour',   'BodyArmour'),
-    ('Gloves',        'Gloves'),
-    ('Boots',         'Boots'),
-    ('Amulet',        'Amulet'),
-    ('Belt',          'Belt'),
-    ('Ring 1',        'Ring'),
-    ('Ring 2',        'Ring2'),
-    ('Flask 1',       'Flask1'),
-    ('Flask 2',       'Flask2'),
-    ('Flask 3',       'Flask3'),
-    ('Flask 4',       'Flask4'),
-    ('Flask 5',       'Flask5'),
-    ('Charm 1',       'Charm1'),
-    ('Charm 2',       'Charm2'),
-    ('Charm 3',       'Charm3'),
+    ('Weapon 1',       'Weapon1',     0),
+    ('Weapon 1 Swap',  'Weapon2',     0),
+    ('Weapon 2',       'Offhand1',    0),
+    ('Weapon 2 Swap',  'Offhand2',    0),
+    ('Helmet',         'Helm1',       0),
+    ('Body Armour',    'BodyArmour1', 0),
+    ('Gloves',         'Gloves1',     0),
+    ('Boots',          'Boots1',      0),
+    ('Amulet',         'Amulet1',     0),
+    ('Belt',           'Belt1',       0),
+    ('Ring 1',         'Ring1',       0),
+    ('Ring 2',         'Ring2',       0),
+    ('Flask 1',        'Flask1',      0),
+    ('Flask 2',        'Flask1',      1),
+    ('Charm 1',        'Flask1',      2),
+    ('Charm 2',        'Flask1',      3),
+    ('Charm 3',        'Flask1',      4),
+    ('Charm 4',        'Flask1',      5),
+    ('Charm 5',        'Flask1',      6),
+    ('Charm 6',        'Flask1',      7),
+    ('Ring 3',         'Ring3',       0),
+    ('Weapon 1 Set 3', 'Weapon3',     0),
+    ('Weapon 2 Set 3', 'Offhand3',    0),
 ]
 
 
@@ -81,39 +91,53 @@ def build_node_id_map(tree_export):
 
 # -- gem name -> Metadata path ---------------------------------------------
 
-_GEM_NAME_TO_ID_CACHE = {}
+_GEM_CATALOG_CACHE = {}
+
+
+def _gem_catalog(pob):
+    """Index authoritative gameIds, preserving Lua's last-key semantics.
+
+    A PoB table key is not necessarily a BaseItemTypes ID. A name-only
+    lookup is safe only when it identifies a single gameId.
+    """
+    if not pob:
+        return {}, {}
+    key = getattr(pob, 'path', None) or id(pob)
+    if key in _GEM_CATALOG_CACHE:
+        return _GEM_CATALOG_CACHE[key]
+    current = {}
+    f = os.path.join(pob.path, 'Data', 'Gems.lua')
+    if os.path.isfile(f):
+        with open(f, encoding='utf-8') as source:
+            text = source.read()
+        for match in re.finditer(r'\["([^"]+)"\]\s*=\s*\{(.*?)\n\t\}', text, re.S):
+            internal, body = match.groups()
+            fields = {}
+            for field, value in re.findall(
+                    r'\b(name|gameId|gemType)\s*=\s*"([^"]+)"', body):
+                fields.setdefault(field, value)
+            tier = re.search(r'\bTier\s*=\s*(\d+)', body)
+            current[internal] = {
+                'name': fields.get('name', ''),
+                'id': fields.get('gameId'),
+                'tier': int(tier.group(1)) if tier else 0,
+                'type': fields.get('gemType'),
+            }
+    by_id, candidates = {}, {}
+    for entry in current.values():
+        if not entry['name'] or not entry['id']:
+            continue
+        by_id[entry['id']] = entry
+        candidates.setdefault(entry['name'].casefold(), {})[entry['id']] = entry
+    by_name = {name: next(iter(entries.values()))
+               for name, entries in candidates.items() if len(entries) == 1}
+    result = by_name, by_id
+    _GEM_CATALOG_CACHE[key] = result
+    return result
 
 
 def _gem_name_to_id(pob):
-    """Return {lowercased gem name: 'Metadata/Items/Gems/...'} from PoB data."""
-    if not pob:
-        return {}
-    key = getattr(pob, "path", None) or id(pob)
-    cached = _GEM_NAME_TO_ID_CACHE.get(key)
-    if cached is not None:
-        return cached
-    m = {}
-    f = os.path.join(pob.path, 'Data', 'Gems.lua')
-    if os.path.isfile(f):
-        text = open(f, encoding='utf-8').read()
-        pat = re.compile(
-            r'\["(Metadata/Items/Gems/[^"]+)"\]\s*=\s*\{(.*?)\n\t\}', re.S)
-        for blk in pat.finditer(text):
-            body = blk.group(2)
-            nm = re.search(r'name = "([^"]+)"', body)
-            if not nm:
-                continue
-            # Gems.lua's own dict key is PoB's *internal* skill id (e.g.
-            # "SkillGemRapidCastingSupportTwo"), which frequently does not
-            # match the game's actual Metadata path (e.g. the real path is
-            # "SupportGemArcaneTempoTwo" - "Rapid Casting" is a renamed
-            # display name over an older internal "Arcane Tempo" identity).
-            # `gameId` on the entry is the authoritative in-game path; only
-            # fall back to the dict key when a gem has no gameId of its own.
-            game_id_m = re.search(r'gameId = "([^"]+)"', body)
-            m[nm.group(1).lower()] = game_id_m.group(1) if game_id_m else blk.group(1)
-    _GEM_NAME_TO_ID_CACHE[key] = m
-    return m
+    return {name: entry['id'] for name, entry in _gem_catalog(pob)[0].items()}
 
 
 # Active gem-level -> character level requirement (PoE2). Support gem
@@ -123,37 +147,11 @@ def _gem_name_to_id(pob):
 _GEM_REQ_CURVE_FALLBACK = [1, 3, 6, 10, 14, 18, 22, 26, 31, 36, 41, 46, 52,
                            58, 64, 66, 72, 78, 84, 90]
 
-_GEM_META_CACHE = {}
 _GEM_CURVE_CACHE = {}
 
 
 def _gem_name_to_meta(pob):
-    """Return {lowercased gem name: {'id': metadata_path, 'tier': int}}."""
-    if not pob:
-        return {}
-    key = getattr(pob, "path", None) or id(pob)
-    cached = _GEM_META_CACHE.get(key)
-    if cached is not None:
-        return cached
-    out = {}
-    f = os.path.join(pob.path, 'Data', 'Gems.lua')
-    if os.path.isfile(f):
-        text = open(f, encoding='utf-8').read()
-        pat = re.compile(
-            r'\["(Metadata/Items/Gems/[^"]+)"\]\s*=\s*\{(.*?)\n\t\}', re.S)
-        for blk in pat.finditer(text):
-            body = blk.group(2)
-            nm = re.search(r'name = "([^"]+)"', body)
-            if not nm:
-                continue
-            tier_m = re.search(r'Tier = (\d+)', body)
-            game_id_m = re.search(r'gameId = "([^"]+)"', body)
-            out[nm.group(1).lower()] = {
-                'id': game_id_m.group(1) if game_id_m else blk.group(1),
-                'tier': int(tier_m.group(1)) if tier_m else 0,
-            }
-    _GEM_META_CACHE[key] = out
-    return out
+    return _gem_catalog(pob)[0]
 
 
 def _gem_req_curve(pob):
@@ -325,6 +323,17 @@ def parse_pob_xml(xml_text, *, prefer='largest', selection=None):
     # Passive nodes and their allocation modes, author notes and attribute picks.
     node_ids = _node_ids(spec.get('nodes')) if spec is not None else []
     weapon_sets, node_notes, attributes = _passive_metadata(spec, node_ids)
+    ascendancy_id = spec.get('ascendancyInternalId') if spec is not None else None
+    if spec is not None:
+        # PoB's internal game class index is stable across releases; the
+        # desktop UI classId can change as new classes are introduced.
+        internal = spec.get('classInternalId')
+        if internal is not None:
+            cls_name = next((name for name, info in CLASSES.items()
+                             if str(info['integerId']) == internal), cls_name)
+        elif spec.get('classId'):
+            cls_name = next((name for name, info in CLASSES.items()
+                             if str(info['classId']) == spec.get('classId')), cls_name)
 
     # Skill groups. Keep notes aligned to the exact enabled gem instance,
     # not a name-keyed dictionary (the same support may occur in two groups).
@@ -343,7 +352,10 @@ def parse_pob_xml(xml_text, *, prefer='largest', selection=None):
         if gems:
             skill_groups.append({'label': grp.get('label', ''),
                                  'gems': [g.get('nameSpec') for g in gems],
-                                 'gem_notes': [g.get('note', '') for g in gems]})
+                                 'gem_notes': [g.get('note', '') for g in gems],
+                                 'gem_identities': [
+                                     g.get('gemId') or g.get('skillId') or g.get('variantId')
+                                     for g in gems]})
 
     # Equipment
     slot_map = {}
@@ -364,6 +376,7 @@ def parse_pob_xml(xml_text, *, prefer='largest', selection=None):
     return {
         'class_name': cls_name,
         'ascend_name': asc_name,
+        'ascendancy_id': ascendancy_id,
         'level': level,
         'node_ids': node_ids,
         'weapon_sets': weapon_sets,
@@ -543,20 +556,46 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
     gem_meta = _gem_name_to_meta(pob)          # name_lower -> {'id', 'tier'}
     req_curve = _gem_req_curve(pob)
 
-    asc_id = _ascendancy_internal_id(parsed['ascend_name'])
+    asc_id = parsed.get('ascendancy_id')
+    if asc_id is None:
+        asc_id = _ascendancy_internal_id(parsed['ascend_name'])
     full_lvl = [1, 100]
     gem_levels = parsed.get('gem_levels') or {}
     item_levels = parsed.get('item_levels') or {}
 
-    def _gem_id(name):
-        return (gem_meta.get((name or '').lower()) or {}).get('id')
+    by_id = _gem_catalog(pob)[1]
+    resolver = getattr(pob, 'resolve_gem', None)
 
-    def _gem_interval(name, *, support=False, parent_start=1):
+    def _gem_metadata(name, identity=None, *, support=False):
+        metadata = by_id.get(identity)
+        if metadata is None and resolver:
+            ref = resolver(identity, name=name, support=support)
+            if ref and ref.game_id:
+                metadata = by_id.get(ref.game_id)
+        if metadata is None and not identity:
+            metadata = gem_meta.get((name or '').casefold())
+        if not metadata:
+            if pob:
+                warnings.warn(f'Build Planner: unresolved gem {name!r}'
+                              + (f' ({identity})' if identity else '') +
+                              '; recommendation omitted')
+            return None
+        # Actual Meta-category gems are outside the documented format.
+        # Do not discard every active gem tagged Meta: ordinary active
+        # gems may also be nested in support lists (supported since 0.5.3).
+        if (not support and metadata.get('type') == 'Support'
+                or metadata.get('type') == 'Meta'):
+            warnings.warn(f'Build Planner: unsupported gem recommendation {name!r}; '
+                          'omitted from .build, retained in PoB')
+            return None
+        return metadata
+
+    def _gem_interval(name, metadata, *, support=False, parent_start=1):
         key = (name or '').lower()
         # For active gems, Tier is a minimum gem level. For supports, Tier
         # describes the uncut support gem needed, not a character-level
         # requirement. Let the game decide which ranks can be obtained.
-        tier = (gem_meta.get(key) or {}).get('tier', 0)
+        tier = metadata.get('tier', 0)
         tier_lvl = 1 if support else tier_to_level(tier, req_curve)
         variant_lvl = gem_levels.get(key, 1)
         return [max(tier_lvl, variant_lvl, parent_start, 1), 100]
@@ -579,6 +618,10 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
     weapon_sets = parsed.get('weapon_sets') or {}
     node_notes = parsed.get('node_notes') or {}
     attributes = parsed.get('attributes') or {}
+    missing = [nid for nid in parsed['node_ids'] if nid not in node_id_map]
+    if missing and node_id_map:
+        warnings.warn('Build Planner: passive IDs absent from cached GGG tree: '
+                      + ', '.join(missing) + '; refresh tree data or review the source guide')
     for nid in parsed['node_ids']:
         sid = node_id_map.get(nid)
         if not sid:
@@ -587,7 +630,7 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
         mode = weapon_sets.get(nid, 0)
         if mode:
             passive['weapon_set'] = mode
-        note = (node_notes.get(nid) or '').strip()
+        note = safe_hint((node_notes.get(nid) or '').strip())
         attribute = attributes.get(nid)
         if attribute:
             hint = f'Allocate {attribute}'
@@ -615,27 +658,33 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
         gems = grp['gems']
         if not gems:
             continue
-        main_id = _gem_id(gems[0])
-        if not main_id:
+        identities = grp.get('gem_identities') or []
+        def metadata_for(index):
+            identity = identities[index] if index < len(identities) else None
+            return _gem_metadata(gems[index], identity, support=index > 0)
+
+        main = metadata_for(0)
+        if not main:
             continue
         notes = grp.get('gem_notes') or []
-        def _gem_entry(index, gid, parent_start=1):
-            value = {'id': gid, 'level_interval': _gem_interval(
-                gems[index], support=index > 0, parent_start=parent_start)}
+        def _gem_entry(index, metadata, parent_start=1):
+            value = {'id': metadata['id'], 'level_interval': _gem_interval(
+                gems[index], metadata, support=index > 0, parent_start=parent_start)}
             if index < len(notes) and notes[index]:
-                value['additional_text'] = notes[index]
+                value['additional_text'] = safe_hint(notes[index])
             return value
 
-        entry = _gem_entry(0, main_id)
+        entry = _gem_entry(0, main)
         parent_start = entry['level_interval'][0]
         supports = {}
         alternatives = []
         lower_ranks = getattr(pob, 'lower_support_ranks', None)
         for index, nm in enumerate(gems[1:], 1):
-            gid = _gem_id(nm)
-            if not gid:
+            metadata = metadata_for(index)
+            if not metadata:
                 continue
-            recommended = _gem_entry(index, gid, parent_start)
+            gid = metadata['id']
+            recommended = _gem_entry(index, metadata, parent_start)
             # Explicit recommendations win over inferred alternatives.
             if gid not in supports:
                 supports[gid] = recommended
@@ -646,7 +695,7 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
                 if recommended.get('additional_text') and not existing.get('additional_text'):
                     existing['additional_text'] = recommended['additional_text']
             if lower_ranks is not None:
-                for alternative in lower_ranks(nm, gid):
+                for alternative in lower_ranks(metadata.get('name', nm), gid):
                     alternatives.append({
                         'id': alternative.game_id,
                         'level_interval': list(recommended['level_interval']),
@@ -669,7 +718,7 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
 
     # Inventory: {"inventory_id", "additional_text", "level_interval", slot_x/y}.
     inventory_slots = []
-    for pob_slot, inv_id in SLOT_INVENTORY_ID:
+    for pob_slot, inv_id, slot_x in SLOT_INVENTORY_ID:
         iid = parsed['slot_map'].get(pob_slot)
         if not iid:
             continue
@@ -679,10 +728,10 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
             continue
         ilvl = item_levels.get(pob_slot)
         inventory_slots.append({
-            'additional_text': add_text,
+            'additional_text': safe_hint(add_text),
             'inventory_id': inv_id,
             'level_interval': [ilvl, 100] if ilvl else list(full_lvl),
-            'slot_x': 0,
+            'slot_x': slot_x,
             'slot_y': 0,
         })
     if inventory_slots:
@@ -709,6 +758,7 @@ def safe_filename(s):
 
 def write_buildfile(doc, out_dir, filename):
     """Write a .build JSON to ``out_dir/filename``. Returns the full path."""
+    validate_build_document(doc)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, filename)
     with open(path, 'w', encoding='utf-8') as f:

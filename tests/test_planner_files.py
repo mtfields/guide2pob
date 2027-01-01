@@ -68,6 +68,33 @@ class TestPlannerFiles(unittest.TestCase):
         self.assertTrue(merged.exists())
         self.assertTrue(variant.exists())
 
+    def test_split_reimport_replaces_only_unchanged_managed_campaign(self):
+        previous, other = self.write('Campaign', 'Endgame')
+        previous_bytes = previous.read_bytes()
+        manual = self.folder / 'Manual.build'
+        manual.write_text('manual', encoding='utf-8')
+        paths = self.write('Campaign 1-30', 'Campaign 31+', 'Endgame')
+        self.assertFalse(previous.exists())
+        self.assertIn(other, paths)
+        self.assertEqual(manual.read_text(encoding='utf-8'), 'manual')
+        self.write('Campaign', 'Endgame')
+        previous.write_bytes(previous_bytes + b'\n')
+        paths = self.write('Campaign 1-30', 'Campaign 31+', 'Endgame')
+        self.assertEqual(previous.read_bytes(), previous_bytes + b'\n')
+        self.assertTrue(all(path.exists() for path in paths))
+
+    def test_invalid_batch_does_not_touch_existing_exports(self):
+        paths = self.write('Campaign', 'Alternative')
+        before = {p.name: p.read_bytes() for p in self.folder.iterdir()}
+        with self.assertRaisesRegex(ValueError, 'inventory'):
+            write_guide_buildfiles(self.root, 'guide', [
+                ('New', {'name': 'New'}),
+                ('Broken', {'name': 'Broken',
+                            'inventory_slots': [{'inventory_id': 'Helm'}]}),
+            ], source='source')
+        self.assertEqual({p.name: p.read_bytes() for p in self.folder.iterdir()}, before)
+        self.assertTrue(all(p.exists() for p in paths))
+
     def test_empty_export_does_not_remove_existing_routes(self):
         paths = self.write('Campaign', 'Alternative')
         with self.assertRaisesRegex(ValueError, 'No Build Planner documents'):
@@ -100,12 +127,12 @@ class TestPlannerFiles(unittest.TestCase):
 
     def test_local_edit_matching_new_output_is_not_rewritten(self):
         path, = self.write('Campaign')
-        payload = json.dumps({'name': 'Campaign', 'changed': True}, indent=2).encode()
+        payload = json.dumps({'name': 'Campaign', 'description': 'changed'}, indent=2).encode()
         path.write_bytes(payload)
         os.utime(path, (1000000000, 1000000000))
         before = path.stat().st_mtime_ns
         paths = write_guide_buildfiles(self.root, 'guide', [
-            ('Campaign', {'name': 'Campaign', 'changed': True})
+            ('Campaign', {'name': 'Campaign', 'description': 'changed'})
         ], source='source')
         self.assertEqual(paths, [str(path)])
         self.assertEqual(path.stat().st_mtime_ns, before)

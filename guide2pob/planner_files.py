@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 from .buildfile import safe_filename
+from .planner_validation import validate_build_document
 
 MANIFEST = '.guide2pob-exports.json'
 
@@ -245,6 +246,9 @@ def write_guide_buildfiles(root, slug, documents, *, source, kind='merged',
     documents = list(documents)
     if not documents:
         raise ExportError('No Build Planner documents to export')
+    # Validate the entire batch before writing or cleaning any managed files.
+    for _, doc in documents:
+        validate_build_document(doc)
     if directory is None:
         directory = guide_export_dir(root, slug)
     manifest = ExportManifest(directory, source=source, slug=slug, kind=kind)

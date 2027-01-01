@@ -26,7 +26,7 @@
       },
       {
         "additional_text": "Felt Cap\n1. +80 to maximum Life\n2. +21% to Fire Resistance\n3. +21% to Cold Resistance",
-        "inventory_id": "Helm",
+        "inventory_id": "Helm1",
         "level_interval": [
           1,
           100
@@ -36,7 +36,7 @@
       },
       {
         "additional_text": "Corsair Vest\n1. +6% to Cold Resistance\n2. +147 to Evasion Rating\n3. 68% increased Evasion Rating",
-        "inventory_id": "BodyArmour",
+        "inventory_id": "BodyArmour1",
         "level_interval": [
           1,
           100
@@ -46,7 +46,7 @@
       },
       {
         "additional_text": "Bound Bracers\n1. Adds 1 to 3 Physical Damage to Attacks\n2. 5% increased Attack Speed\n3. Adds 1 to 2 Cold damage to Attacks",
-        "inventory_id": "Gloves",
+        "inventory_id": "Gloves1",
         "level_interval": [
           1,
           100
@@ -56,7 +56,7 @@
       },
       {
         "additional_text": "Embossed Boots\n1. 10% increased Movement Speed",
-        "inventory_id": "Boots",
+        "inventory_id": "Boots1",
         "level_interval": [
           1,
           100
@@ -66,7 +66,7 @@
       },
       {
         "additional_text": "Lapis Amulet\n1. +120 to maximum Life\n2. +5 to Strength",
-        "inventory_id": "Amulet",
+        "inventory_id": "Amulet1",
         "level_interval": [
           1,
           100
@@ -76,7 +76,7 @@
       },
       {
         "additional_text": "Rawhide Belt\n1. +100 to maximum Life\n2. +17 to Strength",
-        "inventory_id": "Belt",
+        "inventory_id": "Belt1",
         "level_interval": [
           1,
           100
@@ -86,7 +86,7 @@
       },
       {
         "additional_text": "Sapphire Ring\n1. Adds 12 to 18 Fire damage to Attacks\n2. Adds 9 to 15 Cold damage to Attacks",
-        "inventory_id": "Ring",
+        "inventory_id": "Ring1",
         "level_interval": [
           1,
           100
@@ -116,22 +116,22 @@
       },
       {
         "additional_text": "Greater Mana Flask",
-        "inventory_id": "Flask2",
+        "inventory_id": "Flask1",
         "level_interval": [
           1,
           100
         ],
-        "slot_x": 0,
+        "slot_x": 1,
         "slot_y": 0
       },
       {
         "additional_text": "Thawing Charm",
-        "inventory_id": "Charm1",
+        "inventory_id": "Flask1",
         "level_interval": [
           1,
           100
         ],
-        "slot_x": 0,
+        "slot_x": 2,
         "slot_y": 0
       }
     ],
@@ -2480,6 +2480,7 @@
       "class_id": "1",
       "jewels": {},
       "node_notes": {
+        "30": "Ascendancy priority 3",
         "12033": "Ascendancy priority 2",
         "12611": "Passive priority 3",
         "16142": "Passive priority 9",
@@ -2487,7 +2488,6 @@
         "22811": "Passive priority 17",
         "28044": "Passive priority 18",
         "28992": "Passive priority 1",
-        "30": "Ascendancy priority 3",
         "30695": "Passive priority 13",
         "31433": "Passive priority 7",
         "32301": "Passive priority 14",
@@ -2652,15 +2652,15 @@
       "class_id": "1",
       "jewels": {},
       "node_notes": {
+        "30": "Ascendancy priority 3",
+        "2745": "Passive priority 21",
         "12033": "Ascendancy priority 2",
         "12611": "Passive priority 26",
         "16142": "Passive priority 8",
         "20916": "Passive priority 17",
         "22811": "Passive priority 22",
-        "2745": "Passive priority 21",
         "28044": "Passive priority 18",
         "28992": "Passive priority 1",
-        "30": "Ascendancy priority 3",
         "30695": "Passive priority 14",
         "31433": "Passive priority 6",
         "32301": "Passive priority 15",

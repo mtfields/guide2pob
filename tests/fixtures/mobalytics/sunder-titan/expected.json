@@ -46,7 +46,7 @@
       },
       {
         "additional_text": "Imperial Greathelm\n1. +213 to Armour\n2. 98% increased Armour\n3. +168 to maximum Life\n4. +42% to Fire Resistance\n5. +42% to Lightning Resistance\n6. +43% of Armour also applies to Elemental Damage",
-        "inventory_id": "Helm",
+        "inventory_id": "Helm1",
         "level_interval": [
           1,
           100
@@ -56,7 +56,7 @@
       },
       {
         "additional_text": "Warlord Cuirass\n1. +299 to Armour\n2. 107% increased Armour\n3. +234 to maximum Life\n4. +33 to Strength\n5. +42% to Cold Resistance\n6. +49% of Armour also applies to Elemental Damage",
-        "inventory_id": "BodyArmour",
+        "inventory_id": "BodyArmour1",
         "level_interval": [
           1,
           100
@@ -66,7 +66,7 @@
       },
       {
         "additional_text": "Massive Mitts\n1. +171 to Armour\n2. 94% increased Armour\n3. +149 to maximum Life\n4. +2 to Level of all Melee Skills\n5. 15% increased Attack Speed\n6. Leech 8.51% of Physical Attack Damage as Mana",
-        "inventory_id": "Gloves",
+        "inventory_id": "Gloves1",
         "level_interval": [
           1,
           100
@@ -76,7 +76,7 @@
       },
       {
         "additional_text": "Tasalian Greaves\n1. 35% increased Movement Speed\n2. 89% increased Armour\n3. +136 to maximum Life\n4. +32 to Strength\n5. +39% to Cold Resistance\n6. +40% of Armour also applies to Elemental Damage",
-        "inventory_id": "Boots",
+        "inventory_id": "Boots1",
         "level_interval": [
           1,
           100
@@ -86,7 +86,7 @@
       },
       {
         "additional_text": "Defiance of Destiny",
-        "inventory_id": "Amulet",
+        "inventory_id": "Amulet1",
         "level_interval": [
           1,
           100
@@ -96,7 +96,7 @@
       },
       {
         "additional_text": "Mageblood",
-        "inventory_id": "Belt",
+        "inventory_id": "Belt1",
         "level_interval": [
           1,
           100
@@ -106,7 +106,7 @@
       },
       {
         "additional_text": "Amethyst Ring\n1. Adds 13 to 23 Physical Damage to Attacks\n2. +126 to maximum Life\n3. +157 to maximum Mana\n4. +33 to Strength\n5. +15% to all Elemental Resistances\n6. +27% to Chaos Resistance",
-        "inventory_id": "Ring",
+        "inventory_id": "Ring1",
         "level_interval": [
           1,
           100
@@ -136,42 +136,42 @@
       },
       {
         "additional_text": "Ultimate Mana Flask\n1. Gains 0.25 Charges per Second\n2. 55% increased Recovery rate",
-        "inventory_id": "Flask2",
+        "inventory_id": "Flask1",
         "level_interval": [
           1,
           100
         ],
-        "slot_x": 0,
+        "slot_x": 1,
         "slot_y": 0
       },
       {
         "additional_text": "Rite of Passage",
-        "inventory_id": "Charm1",
+        "inventory_id": "Flask1",
         "level_interval": [
           1,
           100
         ],
-        "slot_x": 0,
+        "slot_x": 2,
         "slot_y": 0
       },
       {
         "additional_text": "Thawing Charm",
-        "inventory_id": "Charm2",
+        "inventory_id": "Flask1",
         "level_interval": [
           65,
           100
         ],
-        "slot_x": 0,
+        "slot_x": 3,
         "slot_y": 0
       },
       {
         "additional_text": "Silver Charm",
-        "inventory_id": "Charm3",
+        "inventory_id": "Flask1",
         "level_interval": [
           65,
           100
         ],
-        "slot_x": 0,
+        "slot_x": 4,
         "slot_y": 0
       }
     ],
@@ -2223,6 +2223,7 @@
       "class_id": "3",
       "jewels": {},
       "node_notes": {
+        "5710": "Passive priority 1",
         "14540": "Passive priority 4",
         "18505": "Passive priority 5",
         "30115": "Ascendancy priority 2",
@@ -2230,7 +2231,6 @@
         "45363": "Passive priority 2",
         "48006": "Passive priority 7",
         "52392": "Passive priority 3",
-        "5710": "Passive priority 1",
         "60634": "Ascendancy priority 1"
       },
       "nodes": [
@@ -2292,6 +2292,8 @@
       "jewels": {},
       "node_notes": {
         "1155": "Passive priority 9",
+        "5710": "Passive priority 1",
+        "7721": "Passive priority 12",
         "12000": "Ascendancy priority 1",
         "13980": "Passive priority 8",
         "14540": "Passive priority 3",
@@ -2310,9 +2312,7 @@
         "45363": "Passive priority 2",
         "46683": "Passive priority 20",
         "48006": "Passive priority 5",
-        "52392": "Passive priority 6",
-        "5710": "Passive priority 1",
-        "7721": "Passive priority 12"
+        "52392": "Passive priority 6"
       },
       "nodes": [
         "1155",
@@ -2460,17 +2460,25 @@
       "class_id": "3",
       "jewels": {},
       "node_notes": {
-        "10774": "Passive priority 22",
+        "372": "Passive priority 23",
         "1155": "Passive priority 7",
         "1169": "Passive priority 25",
+        "1466": "Passive priority 26",
+        "2645": "Passive priority 13",
+        "3762": "Ascendancy priority 4",
+        "4331": "Passive priority 29",
+        "5410": "Passive priority 28",
+        "5642": "Passive priority 30",
+        "5710": "Passive priority 1",
+        "9187": "Passive priority 20",
+        "9908": "Passive priority 31",
+        "10774": "Passive priority 22",
         "13980": "Passive priority 6",
         "14540": "Passive priority 3",
-        "1466": "Passive priority 26",
         "18157": "Passive priority 17",
         "18505": "Passive priority 5",
         "25482": "Passive priority 16",
         "26070": "Passive priority 14",
-        "2645": "Passive priority 13",
         "27950": "Passive priority 15",
         "28613": "Passive priority 19",
         "30115": "Ascendancy priority 2",
@@ -2479,22 +2487,14 @@
         "32448": "Passive priority 24",
         "35220": "Passive priority 8",
         "35876": "Passive priority 10",
-        "372": "Passive priority 23",
-        "3762": "Ascendancy priority 4",
         "39083": "Passive priority 4",
         "42275": "Ascendancy priority 3",
-        "4331": "Passive priority 29",
         "44424": "Passive priority 21",
         "45363": "Passive priority 2",
         "46683": "Passive priority 18",
         "48014": "Passive priority 27",
         "50253": "Passive priority 12",
-        "5410": "Passive priority 28",
-        "5642": "Passive priority 30",
-        "5710": "Passive priority 1",
-        "60634": "Ascendancy priority 1",
-        "9187": "Passive priority 20",
-        "9908": "Passive priority 31"
+        "60634": "Ascendancy priority 1"
       },
       "nodes": [
         "372",
@@ -2734,19 +2734,28 @@
         "55190": "Rarity: RARE\nDiamond\nDiamond\n--------\nItem Level: 82\n--------\nImplicits: 0"
       },
       "node_notes": {
-        "10774": "Passive priority 18",
+        "372": "Passive priority 19",
         "1155": "Passive priority 22",
         "1169": "Passive priority 29",
+        "1466": "Passive priority 23",
+        "2645": "Passive priority 24",
+        "3762": "Ascendancy priority 2",
+        "4331": "Passive priority 13",
+        "5410": "Passive priority 12",
+        "5642": "Passive priority 16",
+        "5686": "Passive priority 15",
+        "5710": "Passive priority 1",
+        "9187": "Passive priority 30",
+        "9908": "Passive priority 4",
+        "10774": "Passive priority 18",
         "13980": "Passive priority 14",
         "14540": "Passive priority 8",
-        "1466": "Passive priority 23",
         "17029": "Passive priority 21",
         "18157": "Passive priority 11",
         "18505": "Passive priority 25",
         "22967": "Passive priority 20",
         "25482": "Passive priority 7",
         "26070": "Passive priority 31",
-        "2645": "Passive priority 24",
         "28613": "Passive priority 32",
         "30115": "Ascendancy priority 4",
         "31373": "Passive priority 33",
@@ -2756,23 +2765,14 @@
         "33978": "Passive priority 6",
         "35220": "Passive priority 26",
         "35876": "Passive priority 34",
-        "372": "Passive priority 19",
-        "3762": "Ascendancy priority 2",
         "39083": "Passive priority 5",
         "42275": "Ascendancy priority 1",
-        "4331": "Passive priority 13",
         "44424": "Passive priority 27",
         "45363": "Passive priority 3",
         "46683": "Passive priority 35",
         "48014": "Passive priority 17",
         "50253": "Passive priority 28",
-        "5410": "Passive priority 12",
-        "5642": "Passive priority 16",
-        "5686": "Passive priority 15",
-        "5710": "Passive priority 1",
-        "60634": "Ascendancy priority 3",
-        "9187": "Passive priority 30",
-        "9908": "Passive priority 4"
+        "60634": "Ascendancy priority 3"
       },
       "nodes": [
         "372",
