@@ -454,6 +454,7 @@ def _emit_buildfile(xml_text, portable_xml_path, args, *, planner_source=None,
     """
     from .buildfile import parse_pob_progression, build_dotbuild
     from .planner_files import write_guide_buildfiles
+    from .planner_naming import guide_prefix, planner_name
     try:
         node_map = _node_id_map(args)
         base = os.path.splitext(os.path.basename(portable_xml_path))[0]
@@ -478,9 +479,16 @@ def _emit_buildfile(xml_text, portable_xml_path, args, *, planner_source=None,
                 name=name, source_url=source_url)
             print('note: Build Planner progression levels are estimates; '
                   'verify recommendations in game', file=sys.stderr)
+        # One naming convention for filenames and the website/in-game
+        # display name; the underlying route label and content stay intact.
+        named = []
+        for label, doc in documents:
+            prefix = guide_prefix(xml_text, name, ascendancy_id=doc.get('ascendancy'))
+            display = planner_name(prefix, label)
+            named.append((display, dict(doc, name=display)))
         kind = 'merged' if variant_index is None else f'variant-{variant_index}'
         paths = write_guide_buildfiles(
-            out_dir, guide_slug or base, documents, source=source_url, kind=kind,
+            out_dir, guide_slug or base, named, source=source_url, kind=kind,
             directory=export_dir if not override else None)
         for path in paths:
             print(f'.build {path}', file=sys.stderr)

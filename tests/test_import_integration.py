@@ -222,7 +222,7 @@ class TestImportIntegration(unittest.TestCase):
         return self.out / slug
 
     def buildfile_path(self, slug, label):
-        return self.guide_folder(slug) / (label + '.build')
+        return self.guide_folder(slug) / ('Contagion Lich - ' + label + '.build')
 
     def read_buildfile(self, slug, label):
         return json.loads(self.buildfile_path(slug, label).read_text(encoding='utf-8'))
@@ -245,8 +245,8 @@ class TestImportIntegration(unittest.TestCase):
         self.assertIn('Choose damage first.', root.findtext('Notes'))
         doc = self.read_buildfile('maxroll-campaign', 'Damage First')
         self.assertEqual({p.name for p in self.guide_folder('maxroll-campaign').glob('*.build')},
-                         {'Damage First.build', 'Speed First.build'})
-        self.assertEqual(doc['name'], 'Synthetic Maxroll Campaign - Damage First')
+                         {'Contagion Lich - Damage First.build', 'Contagion Lich - Speed First.build'})
+        self.assertEqual(doc['name'], 'Contagion Lich - Damage First')
         passives = {n['id']: n for n in doc['passives']}
         self.assertEqual(set(passives), {f'passive{i}' for i in (100, 200, 300, 400, 7960, 500)})
         self.assertLess(passives['passive200']['level_interval'][1], 100)
@@ -279,7 +279,7 @@ class TestImportIntegration(unittest.TestCase):
         self.assertEqual(contagion.findall('Gem')[2].get('note'), note)
         self.assertEqual(sunder.findall('Gem')[1].get('note'), 'Support priority 1')
         doc = self.read_buildfile('mobalytics-campaign', 'Campaign')
-        self.assertEqual(doc['name'], 'Synthetic Mobalytics Campaign - Campaign')
+        self.assertEqual(doc['name'], 'Contagion Lich - Campaign')
         passives = {n['id']: n for n in doc['passives']}
         self.assertEqual(passives['passive111']['weapon_set'], 1)
         self.assertEqual(passives['passive222']['weapon_set'], 2)
@@ -359,18 +359,31 @@ class TestImportIntegration(unittest.TestCase):
         self.assertEqual(manual.read_text(encoding='utf-8'), 'manual download')
         self.assertEqual(other.read_bytes(), before)
 
+    def test_reimport_replaces_previous_unprefixed_generated_names(self):
+        from guide2pob.planner_files import write_guide_buildfiles
+        previous = write_guide_buildfiles(
+            self.out, 'maxroll-campaign', [('Damage First', {'name': 'Old'})],
+            source=str(self.maxroll))
+        manual = self.guide_folder('maxroll-campaign') / 'Manual.build'
+        manual.write_text('manual', encoding='utf-8')
+        self.run_import(self.maxroll, flags=('--buildfile',))
+        self.assertFalse(Path(previous[0]).exists())
+        self.assertTrue(self.buildfile_path('maxroll-campaign', 'Damage First').exists())
+        self.assertEqual(manual.read_text(encoding='utf-8'), 'manual')
+
     def test_separate_variant_imports_share_the_guide_folder(self):
         self.run_import(self.mob, flags=('--buildfile', '--no-merge'))
         folder = self.guide_folder('mobalytics-campaign')
         self.assertEqual({p.name for p in folder.glob('*.build')},
-                         {'Act 1.build', 'Act 3.build'})
+                         {'Contagion Lich - Act 1.build', 'Contagion Lich - Act 3.build'})
         self.assertEqual({p.name for p in folder.glob('*.xml')},
                          {'PoB-Act-1.xml', 'PoB-Act-3.xml'})
         self.assertEqual({p.name for p in folder.glob('*.txt')},
                          {'PoB-Act-1.txt', 'PoB-Act-3.txt'})
         self.run_import(self.mob, flags=('--buildfile',))
         self.assertEqual({p.name for p in folder.glob('*.build')},
-                         {'Act 1.build', 'Act 3.build', 'Campaign.build'})
+                         {'Contagion Lich - Act 1.build', 'Contagion Lich - Act 3.build',
+                          'Contagion Lich - Campaign.build'})
 
     def test_partial_batch_failure_continues(self):
         invalid_html = self.root / 'invalid.html'
@@ -439,7 +452,7 @@ class TestImportIntegration(unittest.TestCase):
             '-o', str(custom), '--buildfile', '--buildfile-dir', str(self.planner_dir)))
         self.assertTrue((custom / 'maxroll-campaign' / 'PoB.txt').is_file())
         self.assertTrue((custom / 'maxroll-campaign' / 'PoB.xml').is_file())
-        self.assertTrue((self.planner_dir / 'maxroll-campaign' / 'Damage First.build').is_file())
+        self.assertTrue((self.planner_dir / 'maxroll-campaign' / 'Contagion Lich - Damage First.build').is_file())
         self.assertFalse(list(custom.rglob('*.build')))
         self.assertFalse((self.planner_dir / 'Imported Guides').exists())
 

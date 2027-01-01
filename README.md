@@ -152,9 +152,15 @@ the detected PoB Builds directory, without fetching the GGG passive-tree
 export or writing a `.build` file.
 
 Use `--buildfile` to additionally generate in-game `.build` files in the
-same portable guide folder. Each file has a short route or variant name,
-such as `Damage First.build` or `Campaign.build`; the internal build name
-includes the full guide title. Upload the desired file to the official
+same portable guide folder. The filename and internal display name use
+the same build identifier and provider route label, for example
+`Lightning Arrow Deadeye - Damage First.build` or
+`Sunder Titan - Campaign.build`. The identifier is derived from an active
+skill named in the guide title, otherwise a consistently best-supported
+active skill, with the cleaned guide title as a fallback. Append the
+ascendancy (or base class) if it is not already present. No abbreviation
+dictionary or provider-specific naming rules are required.
+Upload the desired file to the official
 Build Planner website, or copy it into the game's top-level BuildPlanner
 directory for local discovery.
 
