@@ -351,7 +351,7 @@ def run_fixture(manifest, pages):
             raise ValueError(f'Captured import failed ({result}):\n{stderr.getvalue()}')
         if visited != urls:
             raise ValueError(f'Unexpected provider requests: {visited!r}')
-        files = list(output.glob('*.xml'))
+        files = list(output.glob('*/*.xml'))
         if len(files) != 1:
             raise ValueError(f'Expected exactly one merged XML, found {len(files)}')
         xml = files[0].read_text(encoding='utf-8')

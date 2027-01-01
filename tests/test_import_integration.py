@@ -125,7 +125,7 @@ class TestImportIntegration(unittest.TestCase):
         self.install = self.root / 'PoB'
         self.builds = self.root / 'Builds'
         self.imports = self.builds / 'Imported Guides'
-        self.out = self.root / 'Downloads'
+        self.out = self.root / 'guide2pob-exports'
         self.planner_dir = self.root / 'BuildPlanner'
         self.cache = self.root / 'cache'
         tree = self.install / 'TreeData' / '1_0'
@@ -189,7 +189,7 @@ class TestImportIntegration(unittest.TestCase):
     def run_import(self, *sources, flags=(), expected=0, offline=True):
         args = [str(source) for source in sources] + [
             '--pob-path', str(self.install), '-o', str(self.out),
-            '--buildfile-dir', str(self.planner_dir), '--xml', *flags,
+            *flags,
         ]
         stderr = io.StringIO()
         with contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
@@ -201,8 +201,8 @@ class TestImportIntegration(unittest.TestCase):
 
     def verify_saved(self, slug):
         xml = (self.imports / (slug + '.xml')).read_text(encoding='utf-8')
-        self.assertEqual((self.out / (slug + '.xml')).read_text(encoding='utf-8'), xml)
-        code = (self.out / (slug + '.txt')).read_text(encoding='utf-8')
+        self.assertEqual((self.guide_folder(slug) / (slug + '.pob.xml')).read_text(encoding='utf-8'), xml)
+        code = (self.guide_folder(slug) / (slug + '.pob.txt')).read_text(encoding='utf-8')
         self.assertEqual(zlib.decompress(base64.b64decode(code)).decode('utf-8'), xml)
         root = ET.fromstring(xml)
         self.assertEqual(root.tag, 'PathOfBuilding2')
@@ -218,8 +218,14 @@ class TestImportIntegration(unittest.TestCase):
             self.assertIn(ref.get('itemId'), set(ids) | {'0'})
         return root
 
-    def read_buildfile(self, slug):
-        return json.loads((self.planner_dir / (slug + '.build')).read_text(encoding='utf-8'))
+    def guide_folder(self, slug):
+        return self.out / slug
+
+    def buildfile_path(self, slug, label):
+        return self.guide_folder(slug) / ('Contagion Lich - ' + label + '.build')
+
+    def read_buildfile(self, slug, label):
+        return json.loads(self.buildfile_path(slug, label).read_text(encoding='utf-8'))
 
     def test_maxroll_full_import_and_in_game_export(self):
         self.run_import(self.maxroll, flags=('--buildfile',))
@@ -237,9 +243,17 @@ class TestImportIntegration(unittest.TestCase):
         self.assertEqual([s.get('title') for s in root.findall('./Items/ItemSet')],
                          ['Act 1', 'Act 3'])
         self.assertIn('Choose damage first.', root.findtext('Notes'))
-        doc = self.read_buildfile('maxroll-campaign')
+        doc = self.read_buildfile('maxroll-campaign', 'Damage First')
+        self.assertEqual({p.name for p in self.guide_folder('maxroll-campaign').glob('*.build')},
+                         {'Contagion Lich - Damage First.build', 'Contagion Lich - Speed First.build'})
+        self.assertEqual(doc['name'], 'Contagion Lich - Damage First')
         passives = {n['id']: n for n in doc['passives']}
-        self.assertEqual(set(passives), {f'passive{i}' for i in (100, 300, 400, 7960, 500)})
+        self.assertEqual(set(passives), {f'passive{i}' for i in (100, 200, 300, 400, 7960, 500)})
+        self.assertLess(passives['passive200']['level_interval'][1], 100)
+        self.assertEqual(passives['passive100']['level_interval'], [1, 100])
+        alternative = self.read_buildfile('maxroll-campaign', 'Speed First')
+        self.assertIn('passive600', {n['id'] for n in alternative['passives']})
+        self.assertNotIn('passive200', {n['id'] for n in alternative['passives']})
         self.assertEqual(passives['passive500']['weapon_set'], 2)
         self.assertEqual(passives['passive400']['additional_text'], 'Allocate Dexterity')
         self.assertTrue(doc['skills'])
@@ -264,7 +278,8 @@ class TestImportIntegration(unittest.TestCase):
         note = 'Support priority 2\nUpgrade "this" & then proceed.\nSecond line.'
         self.assertEqual(contagion.findall('Gem')[2].get('note'), note)
         self.assertEqual(sunder.findall('Gem')[1].get('note'), 'Support priority 1')
-        doc = self.read_buildfile('mobalytics-campaign')
+        doc = self.read_buildfile('mobalytics-campaign', 'Campaign')
+        self.assertEqual(doc['name'], 'Contagion Lich - Campaign')
         passives = {n['id']: n for n in doc['passives']}
         self.assertEqual(passives['passive111']['weapon_set'], 1)
         self.assertEqual(passives['passive222']['weapon_set'], 2)
@@ -272,9 +287,14 @@ class TestImportIntegration(unittest.TestCase):
         self.assertIn('Allocate Dexterity', passives['passive333']['additional_text'])
         self.assertIn('Passive priority 1', passives['passive333']['additional_text'])
         self.assertEqual(passives['passive23710']['additional_text'], 'Ascendancy priority 1')
-        self.assertEqual(doc['skills'][0]['additional_text'], 'Skill priority 1')
-        self.assertEqual(doc['skills'][0]['support_skills'][1]['additional_text'], note)
-        self.assertEqual(doc['skills'][1]['support_skills'][0]['additional_text'], 'Support priority 1')
+        skills = [s for s in doc['skills'] if s.get('additional_text') == 'Skill priority 1']
+        self.assertTrue(skills)
+        self.assertIn(note, [s.get('additional_text') for skill in skills
+                             for s in skill.get('support_skills', [])])
+        self.assertTrue(any(s.get('additional_text') == 'Support priority 1'
+                            for skill in doc['skills']
+                            for s in skill.get('support_skills', [])))
+        self.assertEqual(passives['passive12345']['level_interval'], [1, 100])
 
     def test_mixed_local_batch_and_offline_defaults(self):
         with patch('guide2pob.cli._node_id_map') as node_map:
@@ -282,13 +302,69 @@ class TestImportIntegration(unittest.TestCase):
         node_map.assert_not_called()
         for slug in ('maxroll-campaign', 'mobalytics-campaign'):
             self.verify_saved(slug)
+        self.assertFalse(list(self.out.rglob('*.build')))
         self.assertFalse(self.planner_dir.exists())
         self.assertEqual({p.name for p in self.imports.glob('*.xml')},
                          {'maxroll-campaign.xml', 'mobalytics-campaign.xml'})
 
+    def test_portable_pob_filenames_identify_the_guide(self):
+        self.run_import(self.maxroll, self.mob)
+        for slug in ('maxroll-campaign', 'mobalytics-campaign'):
+            self.assertEqual(
+                {p.name for p in self.guide_folder(slug).iterdir()},
+                {slug + '.pob.txt', slug + '.pob.xml', '.guide2pob-exports.json'})
+            self.verify_saved(slug)
+
+    def test_manifest_records_all_generated_files_and_native_copy(self):
+        import hashlib
+        self.run_import(self.maxroll, flags=('--buildfile',))
+        folder = self.guide_folder('maxroll-campaign')
+        manifest = json.loads((folder / '.guide2pob-exports.json').read_text())
+        self.assertEqual(manifest['version'], 2)
+        actual = {p.name for p in folder.iterdir() if not p.name.startswith('.')}
+        self.assertEqual(set(manifest['files']), actual)
+        for name, record in manifest['files'].items():
+            self.assertEqual(record['sha256'], hashlib.sha256((folder / name).read_bytes()).hexdigest())
+        native = self.imports / 'maxroll-campaign.xml'
+        key = os.path.normcase(os.path.abspath(native))
+        self.assertEqual(manifest['native_files'][key]['sha256'],
+                         hashlib.sha256(native.read_bytes()).hexdigest())
+
+    def test_reimport_preserves_edited_exports_and_native_copy(self):
+        self.run_import(self.maxroll, flags=('--buildfile',))
+        folder = self.guide_folder('maxroll-campaign')
+        code = folder / 'maxroll-campaign.pob.txt'
+        xml = folder / 'maxroll-campaign.pob.xml'
+        native = self.imports / 'maxroll-campaign.xml'
+        route = self.buildfile_path('maxroll-campaign', 'Damage First')
+        xml.write_text('local portable XML edit', encoding='utf-8')
+        native.write_text('local native XML edit', encoding='utf-8')
+        route.write_text('local planner edit', encoding='utf-8')
+        planner = campaign_planner()
+        planner['name'] = 'Updated web guide'
+        self.write_json(self.maxroll, planner)
+        stderr = self.run_import(self.maxroll, flags=('--buildfile',))
+        self.assertIn('preserved modified or untracked native PoB build', stderr)
+        self.assertEqual(xml.read_text(), 'local portable XML edit')
+        self.assertEqual(native.read_text(), 'local native XML edit')
+        self.assertEqual(route.read_text(), 'local planner edit')
+        replacement = folder / 'maxroll-campaign (2).pob.xml'
+        replacement_code = folder / 'maxroll-campaign (2).pob.txt'
+        self.assertIn('Updated web guide', replacement.read_text())
+        self.assertEqual(zlib.decompress(base64.b64decode(replacement_code.read_text())).decode(),
+                         replacement.read_text())
+        self.assertFalse(code.exists())
+        self.assertTrue((folder / 'Contagion Lich - Damage First (2).build').exists())
+        before = {p.name for p in folder.iterdir()}
+        self.run_import(self.maxroll, flags=('--buildfile', '--force'))
+        self.assertEqual(native.read_bytes(), replacement.read_bytes())
+        self.assertEqual(xml.read_text(), 'local portable XML edit')
+        self.assertEqual(route.read_text(), 'local planner edit')
+        self.assertEqual({p.name for p in folder.iterdir()}, before)
+
     def test_default_reimport_preserves_existing_buildfile(self):
         self.run_import(self.maxroll, flags=('--buildfile',))
-        buildfile = self.planner_dir / 'maxroll-campaign.build'
+        buildfile = self.buildfile_path('maxroll-campaign', 'Damage First')
         original = buildfile.read_bytes()
         with patch('guide2pob.cli._node_id_map') as node_map:
             self.run_import(self.maxroll)
@@ -301,7 +377,7 @@ class TestImportIntegration(unittest.TestCase):
         unrelated = self.builds / 'unrelated.xml'
         unrelated.write_text('Manual build', encoding='utf-8')
         original = (self.imports / 'maxroll-campaign.xml').read_bytes()
-        original_game = (self.planner_dir / 'maxroll-campaign.build').read_bytes()
+        original_game = (self.buildfile_path('maxroll-campaign', 'Damage First')).read_bytes()
         planner = campaign_planner()
         planner['name'] = 'Updated synthetic guide'
         planner['passives']['variants'][0]['history'][-1]['add'].append(600)
@@ -312,10 +388,57 @@ class TestImportIntegration(unittest.TestCase):
         self.assertIn('Updated synthetic guide', root.findtext('Notes'))
         self.assertIn('600', root.findall('./Tree/Spec')[2].get('nodes').split(','))
         self.assertNotEqual((self.imports / 'maxroll-campaign.xml').read_bytes(), original)
-        self.assertNotEqual((self.planner_dir / 'maxroll-campaign.build').read_bytes(), original_game)
+        self.assertNotEqual((self.buildfile_path('maxroll-campaign', 'Damage First')).read_bytes(), original_game)
         self.assertEqual((self.imports / 'mobalytics-campaign.xml').read_bytes(), other)
         self.assertEqual(unrelated.read_text(encoding='utf-8'), 'Manual build')
         self.assertEqual(len(list(self.imports.glob('*.xml'))), 2)
+
+    def test_reimport_cleans_only_its_own_stale_managed_routes(self):
+        self.run_import(self.maxroll, self.mob, flags=('--buildfile',))
+        stale = self.buildfile_path('maxroll-campaign', 'Speed First')
+        self.assertTrue(stale.exists())
+        legacy = self.planner_dir / 'maxroll-campaign.build'
+        legacy.parent.mkdir()
+        legacy.write_text('previous flat export', encoding='utf-8')
+        manual = self.buildfile_path('maxroll-campaign', 'Manual')
+        manual.write_text('manual download', encoding='utf-8')
+        other = self.buildfile_path('mobalytics-campaign', 'Campaign')
+        before = other.read_bytes()
+        planner = campaign_planner()
+        planner['passives']['variants'].pop()
+        self.write_json(self.maxroll, planner)
+        self.run_import(self.maxroll, flags=('--buildfile',))
+        self.assertFalse(stale.exists())
+        self.assertTrue(self.buildfile_path('maxroll-campaign', 'Damage First').exists())
+        self.assertEqual(legacy.read_text(encoding='utf-8'), 'previous flat export')
+        self.assertEqual(manual.read_text(encoding='utf-8'), 'manual download')
+        self.assertEqual(other.read_bytes(), before)
+
+    def test_reimport_replaces_previous_unprefixed_generated_names(self):
+        from guide2pob.planner_files import write_guide_buildfiles
+        previous = write_guide_buildfiles(
+            self.out, 'maxroll-campaign', [('Damage First', {'name': 'Old'})],
+            source=str(self.maxroll))
+        manual = self.guide_folder('maxroll-campaign') / 'Manual.build'
+        manual.write_text('manual', encoding='utf-8')
+        self.run_import(self.maxroll, flags=('--buildfile',))
+        self.assertFalse(Path(previous[0]).exists())
+        self.assertTrue(self.buildfile_path('maxroll-campaign', 'Damage First').exists())
+        self.assertEqual(manual.read_text(encoding='utf-8'), 'manual')
+
+    def test_separate_variant_imports_share_the_guide_folder(self):
+        self.run_import(self.mob, flags=('--buildfile', '--no-merge'))
+        folder = self.guide_folder('mobalytics-campaign')
+        self.assertEqual({p.name for p in folder.glob('*.build')},
+                         {'Contagion Lich - Act 1.build', 'Contagion Lich - Act 3.build'})
+        self.assertEqual({p.name for p in folder.glob('*.xml')},
+                         {'mobalytics-campaign-Act-1.pob.xml', 'mobalytics-campaign-Act-3.pob.xml'})
+        self.assertEqual({p.name for p in folder.glob('*.txt')},
+                         {'mobalytics-campaign-Act-1.pob.txt', 'mobalytics-campaign-Act-3.pob.txt'})
+        self.run_import(self.mob, flags=('--buildfile',))
+        self.assertEqual({p.name for p in folder.glob('*.build')},
+                         {'Contagion Lich - Act 1.build', 'Contagion Lich - Act 3.build',
+                          'Contagion Lich - Campaign.build'})
 
     def test_partial_batch_failure_continues(self):
         invalid_html = self.root / 'invalid.html'
@@ -351,10 +474,12 @@ class TestImportIntegration(unittest.TestCase):
 
     def test_missing_builds_warns_but_keeps_local_output(self):
         with patch('guide2pob.cli.find_builds_dir', return_value=None):
-            stderr = self.run_import(self.maxroll)
+            stderr = self.run_import(self.maxroll, flags=('--buildfile',))
         self.assertIn('skipping automatic save to Imported Guides', stderr)
         self.assertFalse(self.imports.exists())
-        self.assertTrue((self.out / 'maxroll-campaign.txt').is_file())
+        self.assertTrue((self.guide_folder('maxroll-campaign') / 'maxroll-campaign.pob.txt').is_file())
+        self.assertTrue((self.guide_folder('maxroll-campaign') / 'maxroll-campaign.pob.xml').is_file())
+        self.assertTrue(self.buildfile_path('maxroll-campaign', 'Damage First').is_file())
 
     def test_missing_install_still_saves_to_configured_builds(self):
         with patch('guide2pob.cli.find_install', return_value=None):
@@ -366,12 +491,32 @@ class TestImportIntegration(unittest.TestCase):
         self.run_import(self.maxroll, self.mob, flags=('--buildfile', '--no-save-pob'))
         self.assertFalse(self.imports.exists())
         self.assertFalse(self.planner_dir.exists())
-        self.assertTrue((self.out / 'maxroll-campaign.txt').is_file())
-        self.assertTrue((self.out / 'mobalytics-campaign.txt').is_file())
+        for slug, label in (('maxroll-campaign', 'Damage First'),
+                            ('mobalytics-campaign', 'Campaign')):
+            self.assertTrue((self.guide_folder(slug) / (slug + '.pob.txt')).is_file())
+            self.assertTrue((self.guide_folder(slug) / (slug + '.pob.xml')).is_file())
+            self.assertTrue(self.buildfile_path(slug, label).is_file())
         self.run_import(self.maxroll, self.mob, flags=('--no-buildfile',))
         self.verify_saved('maxroll-campaign')
         self.verify_saved('mobalytics-campaign')
         self.assertFalse(self.planner_dir.exists())
+
+    def test_custom_buildfile_root_and_new_portable_root(self):
+        custom = self.root / 'not-created-yet'
+        self.run_import(self.maxroll, flags=(
+            '-o', str(custom), '--buildfile', '--buildfile-dir', str(self.planner_dir)))
+        self.assertTrue((custom / 'maxroll-campaign' / 'maxroll-campaign.pob.txt').is_file())
+        self.assertTrue((custom / 'maxroll-campaign' / 'maxroll-campaign.pob.xml').is_file())
+        self.assertTrue((self.planner_dir / 'maxroll-campaign' / 'Contagion Lich - Damage First.build').is_file())
+        self.assertFalse(list(custom.rglob('*.build')))
+        self.assertFalse((self.planner_dir / 'Imported Guides').exists())
+
+    def test_no_xml_only_disables_portable_copy(self):
+        self.run_import(self.maxroll, flags=('--no-xml', '--buildfile'))
+        self.assertTrue((self.guide_folder('maxroll-campaign') / 'maxroll-campaign.pob.txt').is_file())
+        self.assertFalse((self.guide_folder('maxroll-campaign') / 'maxroll-campaign.pob.xml').exists())
+        self.assertTrue((self.imports / 'maxroll-campaign.xml').is_file())
+        self.assertTrue(self.buildfile_path('maxroll-campaign', 'Damage First').is_file())
 
     def test_mixed_url_batch_with_mocked_http_fallback(self):
         def response(req, timeout):
@@ -395,7 +540,8 @@ class TestImportIntegration(unittest.TestCase):
                           ('synthetic-mobalytics', MOBALYTICS_URL)):
             root = self.verify_saved(slug)
             self.assertIn(url, root.findtext('Notes'))
-            self.assertEqual(self.read_buildfile(slug)['description'], url)
+            label = 'Damage First' if url == MAXROLL_URL else 'Campaign'
+            self.assertEqual(self.read_buildfile(slug, label)['description'], url)
 
 
 if __name__ == '__main__':

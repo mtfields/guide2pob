@@ -116,10 +116,10 @@ def _gem_name_to_id(pob):
     return m
 
 
-# Gem-level -> character level requirement (PoE2). A gem's Tier equals the
-# minimum gem level needed to create it, so a gem's earliest usable character
-# level is this curve indexed by its Tier. Used as a fallback when PoB's live
-# skill data can't be read. Index 0 == gem level 1.
+# Active gem-level -> character level requirement (PoE2). Support gem
+# acquisition tiers are a different scale and must not use this curve.
+# Used as a fallback when PoB's live skill data can't be read.
+# Index 0 == gem level 1.
 _GEM_REQ_CURVE_FALLBACK = [1, 3, 6, 10, 14, 18, 22, 26, 31, 36, 41, 46, 52,
                            58, 64, 66, 72, 78, 84, 90]
 
@@ -280,12 +280,14 @@ def _passive_metadata(spec, node_ids):
     return weapon_sets, node_notes, attributes
 
 
-def parse_pob_xml(xml_text, *, prefer='largest'):
+def parse_pob_xml(xml_text, *, prefer='largest', selection=None):
     """Extract the structured slice of a PoB build XML.
 
     - 'largest': largest passive spec; select skill/equipment sets by a
       unique matching title, otherwise their last populated set.
     - 'active': use the active tree, skill and equipment selections.
+    - selection: explicit zero-based (tree, skill set, item set) indices;
+      None for an individual index omits that track. Used by guide exporters.
     """
     root = ET.fromstring(xml_text)
     build = root.find('Build')
@@ -300,7 +302,14 @@ def parse_pob_xml(xml_text, *, prefer='largest'):
     items_el = root.find('Items')
     itemsets = list(items_el.findall('ItemSet')) if items_el is not None else []
 
-    if prefer == 'largest':
+    if selection is not None:
+        spec_i, skill_i, item_i = selection
+        for index, elements in ((spec_i, specs), (skill_i, skillsets),
+                                (item_i, itemsets)):
+            if index is not None and not 0 <= index < len(elements):
+                raise ValueError(f'Invalid build selection index: {index}')
+        spec = specs[spec_i] if spec_i is not None else None
+    elif prefer == 'largest':
         spec_i = _largest_index(specs, lambda s: len(_node_ids(s.get('nodes'))))
         spec = specs[spec_i] if spec_i is not None else None
         skill_i = _target_set_index(skillsets, 'Skill', spec)
@@ -322,7 +331,7 @@ def parse_pob_xml(xml_text, *, prefer='largest'):
     skill_groups = []
     if skill_i is not None:
         groups = list(skillsets[skill_i].findall('Skill'))
-    elif skills_el is not None and not skillsets:
+    elif selection is None and skills_el is not None and not skillsets:
         groups = list(skills_el.findall('Skill'))
     else:
         groups = []
@@ -542,17 +551,15 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
     def _gem_id(name):
         return (gem_meta.get((name or '').lower()) or {}).get('id')
 
-    def _gem_interval(name):
+    def _gem_interval(name, *, support=False, parent_start=1):
         key = (name or '').lower()
-        # Earliest the build actually uses the gem = the later of (a) the gem's
-        # own availability from its Tier, and (b) the act/variant it first
-        # appears in. Tier gives precise per-gem timing; the variant level keeps
-        # it consistent with the build's progression.
+        # For active gems, Tier is a minimum gem level. For supports, Tier
+        # describes the uncut support gem needed, not a character-level
+        # requirement. Let the game decide which ranks can be obtained.
         tier = (gem_meta.get(key) or {}).get('tier', 0)
-        tier_lvl = tier_to_level(tier, req_curve)
+        tier_lvl = 1 if support else tier_to_level(tier, req_curve)
         variant_lvl = gem_levels.get(key, 1)
-        lvl = max(tier_lvl, variant_lvl, 1)
-        return [lvl, 100]
+        return [max(tier_lvl, variant_lvl, parent_start, 1), 100]
     doc = {'name': name or parsed['class_name'] or 'Build'}
     if author:
         doc['author'] = author
@@ -612,20 +619,50 @@ def build_dotbuild(parsed, *, pob=None, node_id_map=None, name=None,
         if not main_id:
             continue
         notes = grp.get('gem_notes') or []
-        def _gem_entry(index, gid):
-            value = {'id': gid, 'level_interval': _gem_interval(gems[index])}
+        def _gem_entry(index, gid, parent_start=1):
+            value = {'id': gid, 'level_interval': _gem_interval(
+                gems[index], support=index > 0, parent_start=parent_start)}
             if index < len(notes) and notes[index]:
                 value['additional_text'] = notes[index]
             return value
 
         entry = _gem_entry(0, main_id)
-        supports = []
+        parent_start = entry['level_interval'][0]
+        supports = {}
+        alternatives = []
+        lower_ranks = getattr(pob, 'lower_support_ranks', None)
         for index, nm in enumerate(gems[1:], 1):
             gid = _gem_id(nm)
-            if gid:
-                supports.append(_gem_entry(index, gid))
+            if not gid:
+                continue
+            recommended = _gem_entry(index, gid, parent_start)
+            # Explicit recommendations win over inferred alternatives.
+            if gid not in supports:
+                supports[gid] = recommended
+            else:
+                existing = supports[gid]
+                existing['level_interval'][0] = min(
+                    existing['level_interval'][0], recommended['level_interval'][0])
+                if recommended.get('additional_text') and not existing.get('additional_text'):
+                    existing['additional_text'] = recommended['additional_text']
+            if lower_ranks is not None:
+                for alternative in lower_ranks(nm, gid):
+                    alternatives.append({
+                        'id': alternative.game_id,
+                        'level_interval': list(recommended['level_interval']),
+                        'additional_text': 'Lower-rank alternative.',
+                    })
+        for alternative in alternatives:
+            gid = alternative['id']
+            if gid in supports:
+                # Keep the authored recommendation/notes, while allowing
+                # the lower rank for the entire interval in which it is useful.
+                supports[gid]['level_interval'][0] = min(
+                    supports[gid]['level_interval'][0], alternative['level_interval'][0])
+            else:
+                supports[gid] = alternative
         if supports:
-            entry['support_skills'] = supports
+            entry['support_skills'] = list(supports.values())
         skills.append(entry)
     if skills:
         doc['skills'] = skills

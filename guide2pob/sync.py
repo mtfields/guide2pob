@@ -163,7 +163,7 @@ def scrape(url: str, out_path: str, klass: Optional[str],
     """Invoke guide2pob to rescrape ``url`` to ``out_path``. Returns (ok, msg)."""
     cmd = [
         sys.executable, "-m", "guide2pob", url,
-        "--xml", "-o", out_path,
+        "--xml", "-o", os.path.splitext(out_path)[0] + ".txt",
         "--no-open", "--no-save-pob", "--merge",
     ]
     if klass and klass.lower() not in ("none", ""):

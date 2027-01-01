@@ -83,6 +83,10 @@ def _is_maxroll(source):
     return False
 
 
+def _default_export_root():
+    return os.path.join(os.path.expanduser('~'), 'guide2pob-exports')
+
+
 def _build_parser():
     p = argparse.ArgumentParser(
         prog='guide2pob',
@@ -106,17 +110,23 @@ def _build_parser():
     p.add_argument('--no-reorder', action='store_true',
                    help='keep Mobalytics variant order instead of sorting '
                         'by progression (leveling -> endgame)')
-    _downloads = os.path.join(os.path.expanduser('~'), 'Downloads')
-    p.add_argument('-o', '--out', default=_downloads,
-                   help='output file (single variant) or directory (all) '
-                        '(default: ~/Downloads)')
-    p.add_argument('--xml', action='store_true',
-                   help='also write the raw build XML')
+    p.add_argument('-o', '--out', default=_default_export_root(),
+                   help='export root containing one folder per guide '
+                        '(default: ~/guide2pob-exports); explicit .txt file '
+                        'supported for a single build')
+    xml = p.add_mutually_exclusive_group()
+    xml.add_argument('--xml', action='store_true', default=True,
+                     help='write the portable PoB XML (default: on)')
+    xml.add_argument('--no-xml', dest='xml', action='store_false',
+                     help='skip the portable XML copy, not the native PoB save')
     p.add_argument('--save-pob', action='store_true', default=True,
                    help='save build XML in the Imported Guides subfolder of '
                         'the Path of Building (PoE2) builds directory (default: on)')
     p.add_argument('--no-save-pob', dest='save_pob', action='store_false',
                    help='skip saving to Path of Building builds directory')
+    p.add_argument('--force', action='store_true',
+                   help='replace a modified/untracked native PoB copy; '
+                        'portable exports remain protected')
     p.add_argument('--upload', action='store_true',
                    help='upload to pobb.in and print a shareable link')
     p.add_argument('-p', '--print-code', action='store_true',
@@ -141,13 +151,13 @@ def _build_parser():
                    help='ignore any Path of Building install')
     buildfile = p.add_mutually_exclusive_group()
     buildfile.add_argument('--buildfile', action='store_true', default=False,
-                           help='also emit a PoE2 in-game .build file when '
-                                'saving to the Path of Building Builds directory (opt-in)')
+                           help='also emit PoE2 in-game .build files alongside '
+                                'the portable guide export (opt-in)')
     buildfile.add_argument('--no-buildfile', dest='buildfile', action='store_false',
                            help='skip in-game .build generation (default; retained for compatibility)')
     p.add_argument('--buildfile-dir', metavar='DIR',
-                   help="destination for an opted-in .build export (default: PoE2's "
-                        'BuildPlanner directory; requires --buildfile to export)')
+                   help='override the .build export root (default: same guide folder '
+                        'as the portable PoB files; requires --buildfile)')
     p.add_argument('--version', action='version',
                    version=f'guide2pob {__version__}')
     return p
@@ -305,7 +315,7 @@ def _run_poe2(doc, html, args, slug):
             continue
 
         _output(meta, slug, idx, args, out_dir, game='poe2',
-                label=labels[idx] if idx < len(labels) else None)
+                label=labels[idx] if idx < len(labels) else None, guide_name=name)
 
     return rc
 
@@ -333,7 +343,9 @@ def _run_merge_poe2(variants, slug, args, pob, labels, notes=None, doc=None):
     print(f"# merged: {meta['class']} / {meta['ascendancy']}  "
           f"- {meta['variant_count']} variants, tree {meta['tree_version']}",
           file=sys.stderr)
-    _output(meta, slug, None, args, None, game='poe2')
+    _output(meta, slug, None, args, None, game='poe2',
+            planner_source=('mobalytics', variants, not args.no_reorder),
+            guide_name=doc.get('name') if doc else None)
     return 0
 
 
@@ -430,29 +442,60 @@ def _node_id_map(args):
     if cached is not None:
         return cached
     from .buildfile import load_tree_export, build_node_id_map
-    m = build_node_id_map(load_tree_export())
+    args._tree_export_cache = load_tree_export()
+    m = build_node_id_map(args._tree_export_cache)
     args._node_id_map_cache = m
     return m
 
 
-def _emit_buildfile(xml_text, saved_xml_path, args):
-    """Emit a PoE2 in-game .build next to the saved PoB build, same base name.
+def _emit_buildfile(xml_text, portable_xml_path, args, *, planner_source=None,
+                    guide_slug=None, guide_name=None, variant_index=None,
+                    variant_label=None, export_dir=None):
+    """Emit PoE2 in-game .build files into the guide's own export folder.
 
     Best-effort: any failure is reported but never aborts the import.
     """
-    from .buildfile import (parse_pob_progression, build_dotbuild,
-                            write_buildfile, find_buildplanner_dir, safe_filename)
+    from .buildfile import parse_pob_progression, build_dotbuild
+    from .planner_files import write_guide_buildfiles
+    from .planner_naming import guide_prefix, planner_name
     try:
         node_map = _node_id_map(args)
-        parsed = parse_pob_progression(xml_text)
-        base = os.path.splitext(os.path.basename(saved_xml_path))[0]
-        out_dir = args.buildfile_dir or find_buildplanner_dir()
-        doc = build_dotbuild(parsed, pob=getattr(args, '_pob', None),
-                             node_id_map=node_map, name=base,
-                             source_url=getattr(args, 'source', None))
-        path = write_buildfile(doc, out_dir, safe_filename(base) + '.build')
-        print(f'.build {path}', file=sys.stderr)
-        return path
+        base = os.path.splitext(os.path.basename(portable_xml_path))[0]
+        override = getattr(args, 'buildfile_dir', None)
+        out_dir = override or _default_export_root()
+        pob = getattr(args, '_pob', None)
+        source_url = getattr(args, 'source', None)
+        name = guide_name or base
+        if planner_source is None:
+            parsed = parse_pob_progression(xml_text)
+            label = (variant_label or f'Variant {variant_index + 1}'
+                     if variant_index is not None else 'Build')
+            display_name = f'{name} - {label}' if variant_index is not None else name
+            documents = [(label, build_dotbuild(parsed, pob=pob,
+                                                node_id_map=node_map, name=display_name,
+                                                source_url=source_url))]
+        else:
+            from .planner_progression import guide_documents
+            documents = guide_documents(
+                xml_text, planner_source, node_id_map=node_map, pob=pob,
+                tree_export=getattr(args, '_tree_export_cache', None),
+                name=name, source_url=source_url)
+            print('note: Build Planner progression levels are estimates; '
+                  'verify recommendations in game', file=sys.stderr)
+        # One naming convention for filenames and the website/in-game
+        # display name; the underlying route label and content stay intact.
+        named = []
+        for label, doc in documents:
+            prefix = guide_prefix(xml_text, name, ascendancy_id=doc.get('ascendancy'))
+            display = planner_name(prefix, label)
+            named.append((display, dict(doc, name=display)))
+        kind = 'merged' if variant_index is None else f'variant-{variant_index}'
+        paths = write_guide_buildfiles(
+            out_dir, guide_slug or base, named, source=source_url, kind=kind,
+            directory=export_dir if not override else None)
+        for path in paths:
+            print(f'.build {path}', file=sys.stderr)
+        return paths[0] if paths else None
     except Exception as e:  # noqa: BLE001 - .build is a bonus, never fatal
         print(f'note: could not write .build: {e}', file=sys.stderr)
         return None
@@ -460,54 +503,83 @@ def _emit_buildfile(xml_text, saved_xml_path, args):
 
 # -- shared output ----------------------------------------------------------
 
-def _output(meta, slug, idx, args, out_dir, game='poe2', label=None):
-    # Treat -o <dir> the same as out_dir when the path is/looks like a directory.
-    effective_dir = out_dir
-    effective_file = args.out if args.out else None
-    if effective_file and not effective_dir:
-        if os.path.isdir(effective_file) or effective_file.endswith(('/', '\\')):
-            effective_dir = effective_file
-            effective_file = None
+def _output(meta, slug, idx, args, out_dir, game='poe2', label=None,
+            planner_source=None, guide_name=None):
+    from .planner_files import ExportError, ExportManifest, guide_export_dir
 
-    if effective_dir:
-        os.makedirs(effective_dir, exist_ok=True)
-        lslug = _label_slug(label)
-        if lslug:
-            suffix = f'-{lslug}'
-        elif idx is not None:
-            suffix = f'-v{idx}'
+    # Directory outputs are roots, even when they do not exist yet. Retain
+    # the explicit single-file form used by guide2pob-sync and older scripts.
+    output = os.path.expanduser(args.out) if args.out else None
+    explicit_file = (output and not out_dir and not os.path.isdir(output)
+                     and (os.path.isfile(output) or output.lower().endswith('.txt')))
+    lslug = _label_slug(label)
+    suffix = f'-{lslug}' if lslug else f'-v{idx}' if idx is not None else ''
+    export_dir = None
+    if explicit_file:
+        export_dir = os.path.dirname(os.path.abspath(output))
+        stem, extension = os.path.splitext(os.path.basename(output))
+        code_extension, xml_extension = extension, '.xml'
+        code_type, xml_type = 'explicit-code', 'explicit-xml'
+        if extension.casefold() == '.xml':
+            raise ExportError('Use an explicit .txt output path, not an XML path')
+    elif output or out_dir:
+        export_dir = str(guide_export_dir(out_dir or output, slug))
+        stem = os.path.basename(export_dir) + suffix
+        code_extension, xml_extension = '.pob.txt', '.pob.xml'
+        code_type, xml_type = 'pob-code', 'pob-xml'
+    else:
+        stem = slug + suffix
+        code_extension, xml_extension = '.pob.txt', '.pob.xml'
+        code_type, xml_type = 'pob-code', 'pob-xml'
+
+    source = getattr(args, 'source', None)
+    kind = 'merged' if idx is None else f'variant-{idx}'
+    code_path = None
+    portable_xml_path = stem + xml_extension
+    if export_dir:
+        manifest = ExportManifest(export_dir, source=source, slug=slug, kind=kind)
+        entries = [(code_extension, meta['code'].encode('utf-8'), code_type)]
+        if args.xml:
+            entries.append((xml_extension, meta['xml'].encode('utf-8'), xml_type))
+        paths = manifest.write_group(stem, entries)
+        code_path = str(paths[0])
+        print(f'wrote {code_path}', file=sys.stderr)
+        if args.xml:
+            portable_xml_path = str(paths[1])
+            print(f'wrote {portable_xml_path}', file=sys.stderr)
         else:
-            suffix = ''
-        base = os.path.join(effective_dir, f'{slug}{suffix}')
-        _write(base + '.txt', meta['code'])
-        if args.xml:
-            _write(base + '.xml', meta['xml'])
-        print(f'wrote {base}.txt', file=sys.stderr)
-    elif effective_file:
-        _write(effective_file, meta['code'])
-        if args.xml:
-            _write(os.path.splitext(effective_file)[0] + '.xml', meta['xml'])
-        print(f'wrote {effective_file}', file=sys.stderr)
-    if args.print_code or (not effective_file and not effective_dir):
+            portable_xml_path = os.path.splitext(code_path)[0] + '.xml'
+        if not explicit_file:
+            manifest.cleanup({entry[2] for entry in entries})
+        manifest.save()
+    if args.print_code or not code_path:
         print(meta['code'])
+
+    # Planner files are portable exports independent of the native PoB save.
+    if game == 'poe2' and getattr(args, 'buildfile', False):
+        _emit_buildfile(meta['xml'], portable_xml_path, args,
+                        planner_source=planner_source, guide_slug=slug,
+                        guide_name=guide_name or slug, variant_index=idx,
+                        variant_label=label, export_dir=export_dir)
+
     saved_path = None
     if game == 'poe2' and getattr(args, '_pob_builds_dir', None) and args.save_pob:
-        # Keep generated builds in one stable folder. Navigating into it
-        # makes PoB rescan the directory without restarting the application.
         import_dir = os.path.join(args._pob_builds_dir, 'Imported Guides')
-        os.makedirs(import_dir, exist_ok=True)
-        lslug = _label_slug(label)
-        if lslug:
-            suffix = f'-{lslug}'
-        elif idx is not None:
-            suffix = f'-v{idx}'
-        else:
-            suffix = ''
-        saved_path = os.path.join(import_dir, f'{slug}{suffix}.xml')
-        _write(saved_path, meta['xml'])
-        print(f'saved  {saved_path}', file=sys.stderr)
-        if getattr(args, 'buildfile', False):
-            _emit_buildfile(meta['xml'], saved_path, args)
+        try:
+            os.makedirs(import_dir, exist_ok=True)
+            native_path = os.path.join(import_dir, f'{slug}{suffix}.xml')
+            # Reload after the independent planner export, which may have
+            # added records to this same manifest.
+            native_manifest_dir = export_dir or guide_export_dir(
+                _default_export_root(), slug)
+            native_manifest = ExportManifest(native_manifest_dir, source=source,
+                                             slug=slug, kind=kind)
+            if native_manifest.write_native(native_path, meta['xml'].encode('utf-8'),
+                                            force=getattr(args, 'force', False)):
+                saved_path = native_path
+                print(f'saved  {saved_path}', file=sys.stderr)
+        except (OSError, ExportError) as exc:
+            print(f'warning: could not save native PoB build: {exc}', file=sys.stderr)
     if args.upload or args.open:
         if args.open and saved_path and getattr(args, '_pob_exe', None):
             # Signal main() to launch PoB2 once after all sources are done.
@@ -647,7 +719,9 @@ def _run_maxroll(source, args):
               f"- {meta['variant_count']} trees, {meta['skill_set_count']} skill sets, "
               f"{meta['item_set_count']} equipment sets, tree {meta['tree_version']}",
               file=sys.stderr)
-        _output(meta, slug, None, args, None, game='poe2')
+        _output(meta, slug, None, args, None, game='poe2',
+                planner_source=('maxroll', planner, not args.no_reorder),
+                guide_name=name)
         return 0
 
     # A standalone export selects the final tree of a passive route, using
@@ -687,7 +761,7 @@ def _run_maxroll(source, args):
               f"{meta['skill_count']} skill groups, tree {meta['tree_version']}",
               file=sys.stderr)
         _output(meta, slug, idx, args, out_dir, game='poe2',
-                label=title)
+                label=title, guide_name=name)
     return rc
 
 
@@ -743,11 +817,17 @@ def _process_one(source, args):
 def main(argv=None):
     args = _build_parser().parse_args(argv)
 
+    from .planner_files import ExportError
+
     results = []  # list of (source, exit_code)
     for source in args.source:
         if len(args.source) > 1:
             print(f'\n--- {source} ---', file=sys.stderr)
-        result = _process_one(source, args)
+        try:
+            result = _process_one(source, args)
+        except (ExportError, OSError) as exc:
+            print(f'error: {exc}', file=sys.stderr)
+            result = 1
         results.append((source, result or 0))
 
     if len(results) > 1 and not args.info:

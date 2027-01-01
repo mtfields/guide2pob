@@ -59,15 +59,60 @@ guide2pob https://maxroll.gg/poe2/build-guides/disciple-of-varashta-plant-build-
 # Convert a specific variant/phase by index
 guide2pob <url> --no-merge --variant 1 -o build.txt
 
-# Convert every variant into ./out/ as separate builds
-guide2pob <url> --no-merge --variant all -o out/ --xml
+# Convert every variant into ./out/<guide-slug>/ as separate builds
+guide2pob <url> --no-merge --variant all -o out/
 
 # Upload to pobb.in and print a shareable link (opt-in)
 guide2pob <url> --upload
 
 # Import a previously exported Maxroll planner JSON
-guide2pob ~/Downloads/planner.json --xml --no-save-pob
+guide2pob ~/Downloads/planner.json --no-save-pob
 ```
+
+### Portable exports
+
+By default each guide gets its own folder at
+`~/guide2pob-exports/<guide-slug>/`, containing:
+
+- `<guide-slug>.pob.txt`: encoded import code.
+- `<guide-slug>.pob.xml`: portable native build XML (identical to the automatic PoB copy).
+- With `--buildfile`: one or more named `.build` files for the in-game
+  Build Planner website.
+- `.guide2pob-exports.json`: SHA-256 hashes and ownership of generated
+  portable files, plus the last generated native PoB copy.
+
+Non-merged imports append the variant label or index to the guide slug before
+`.pob.txt` and `.pob.xml`. The automatic PoB copy retains its native `.xml`
+filename. Older portable exports with generic names are left untouched.
+Use `-o DIR` to change the export root, even if it does not yet exist.
+For existing single-build scripts, an explicit `-o build.txt` still writes
+that file and its sibling XML, with opted-in planner files alongside.
+`--xml` is retained for compatibility and is now the default;
+`--no-xml` suppresses only the portable XML copy.
+No existing downloads or old BuildPlanner exports are moved or removed.
+
+### Reimport protection
+
+Reimports compare local bytes to the hashes of the last generated files,
+not to the new guide contents. Untouched generated exports are refreshed
+in place; identical owned outputs are not rewritten. Modified or untracked
+portable files are preserved, and the new export receives a numeric suffix.
+A PoB code/XML pair always shares the same suffix. Complete merged reimports
+remove only obsolete, unchanged files in the refreshed export category.
+Skipping XML or Build Planner generation does not delete prior exports;
+individual variant imports do not clean up other variants. Version 1
+Build Planner manifests migrate automatically. Untracked older files are
+not assumed to be generated just because their names match.
+
+Native PoB copies are protected separately. An unchanged tracked copy can
+be replaced; an identical existing copy can be adopted without rewriting.
+A modified or untracked native copy is preserved and a warning identifies
+the path; the new XML remains in the portable folder. Use `--force` to
+explicitly replace the native copy, not to overwrite protected portable
+files. Native copies are never automatically deleted. Close PoB before
+reimporting: protection detects local edits but is not a lock against a
+concurrent writer. A malformed export manifest stops the affected export
+rather than guessing file ownership.
 
 ### Local builds and Linux Flatpak
 
@@ -89,8 +134,8 @@ again, to avoid PoB overwriting the new file on save or exit.
 
 Local Mobalytics HTML/JSON inputs use the input filename (or the guide name
 for generic filenames such as `build.html`) instead of always saving as
-`build.xml`. Converting a source again can replace its generated build;
-use a separate filename for manually edited copies.
+`build.xml`. Converting a source again refreshes only an unchanged or explicitly forced
+native copy, as described above.
 
 ### Mobalytics PoE2 guide priorities
 
@@ -115,8 +160,8 @@ allocated in each snapshot. Verify character and gem levels in PoB.
 On Linux, the Rusty Path of Building 2 data directory, including the standard
 Flathub installation, is detected automatically after PoB has been launched.
 Use `--pob-path` or `POB2_PATH` to override detection. Upload/open is opt-in;
-the import code is written locally by default. For local TXT and XML output
-only, use `--xml --no-save-pob`.
+the import code and XML are written locally by default. For portable exports
+without the native PoB copy, use `--no-save-pob`.
 
 `--no-merge --variant N` exports the final tree for passive route N, selecting
 equipment and skills by index (or the last available set). Use merged mode
@@ -129,51 +174,86 @@ from `Documents/My Games/Path of Exile 2/BuildPlanner/`. Format
 spec: https://www.pathofexile.com/developer/docs/game
 
 **In-game Build Planner export is opt-in.** Normal imports write the PoB
-import code and save the build XML to the detected PoB Builds directory,
-without fetching the GGG passive-tree export or writing a `.build` file.
+import code and XML into the portable guide folder and copy the XML to
+the detected PoB Builds directory, without fetching the GGG passive-tree
+export or writing a `.build` file.
 
-Use `--buildfile` to additionally generate a matching `.build` in your
-BuildPlanner directory (named the same as the saved PoB build):
+Use `--buildfile` to additionally generate in-game `.build` files in the
+same portable guide folder. The filename and internal display name use
+the same build identifier and provider route label, for example
+`Lightning Arrow Deadeye - Damage First.build` or
+`Sunder Titan - Campaign.build`. The identifier is derived from an active
+skill named in the guide title, otherwise a consistently best-supported
+active skill, with the cleaned guide title as a fallback. Append the
+ascendancy (or base class) if it is not already present. No abbreviation
+dictionary or provider-specific naming rules are required.
+Upload the desired file to the official
+Build Planner website, or copy it into the game's top-level BuildPlanner
+directory for local discovery.
 
 ```sh
 guide2pob <url> --buildfile
-guide2pob <url> --buildfile --buildfile-dir /path/to/BuildPlanner
+guide2pob <url> --buildfile --no-save-pob
+guide2pob <url> --buildfile --buildfile-dir /path/to/export-root
 ```
 
-Automatic in-game export still requires saving a PoE2 build to the PoB
-Builds directory. `--buildfile-dir` only chooses the destination; it does
-not enable export by itself. Existing scripts using `--no-buildfile` remain
-valid. Previously generated files are left untouched.
+Planner exports do not require saving to PoB's native Builds directory.
+The installed PoB catalog is still used for accurate gem identities.
+`--buildfile-dir` optionally chooses a separate export root; the
+`<guide-slug>/` layout still applies. It does not enable export by itself.
+Existing scripts using `--no-buildfile` remain valid. Existing flat exports
+outside the new guide folders are left untouched.
 
 The `.build` mirrors the official Mobalytics "Build Planner Export" schema:
 
-- **Passives** — the largest imported tree, including weapon-set modes,
+- **Passives** — route checkpoints, including weapon-set modes,
   per-node priority notes and attribute allocation hints as supported by
   PoE2's Build Planner. Node string IDs come from GGG's
   [poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export).
 - **Skills** — gem groups with `support_skills`, per-gem priority notes and
   a `level_interval` (see *progression* below). Gem IDs come from your local
-  PoB2 install's `Data/Gems.lua`.
-- **Inventory** — one entry per slot with `additional_text` (the item's base
+  PoB2 install's `Data/Gems.lua`. Each recommended ranked support also includes
+  its confirmed lower ranks (e.g. Chain III includes Chain I and II) for the
+  same recommendation interval. Lower-rank alternatives are annotated; an
+  explicitly recommended rank keeps its own notes. The in-game gem filter
+  decides which ranks are available to cut; no character-level cutoff is
+  inferred from uncut support gem tiers. Unranked or unresolved support
+  families are left unchanged. This applies to both guide imports and the
+  standalone .build exporter, not the saved PoB skill sets.
+- **Inventory** — recommendations per slot with `additional_text` (the item's base
   and explicit mods), `level_interval`, and slot position.
 
-The default .build target uses the largest passive tree with a uniquely
-matching named skill/item set when available, or the last populated set
-for each independently. Passive checkpoint indices are not used to infer
-skill/equipment phases. To export exactly the selections active in a saved
-PoB file, use `guide2pob-buildfile --prefer active`. A .build is a target
-snapshot with approximate level intervals, not a lossless copy of every
-PoB route or equipment variant.
+**Guide progression.** Merged Maxroll imports export each allocation/refund
+route separately. Independent skill and equipment tracks are staged only
+when their own explicit stage labels establish an increasing chronology.
+Ambiguous independent alternatives are exported separately rather than
+paired by passive checkpoint index. Mobalytics imports keep paired passive,
+skill and equipment variants together, combining sufficiently overlapping,
+increasing campaign trees and keeping ambiguous/endgame variants separate.
+Where a matching GGG graph and ordered main-tree priorities are available,
+new travel nodes are inferred inside the author's selected tree; otherwise
+the exporter uses whole checkpoints.
 
-**Progression / per-gem level intervals.** Each gem's start level is
-`max(tier_level, variant_level)`:
+Level intervals are inclusive. Removed or replaced recommendations expire;
+unchanged adjacent recommendations are combined. Timing is approximate:
+passive point estimates exclude ascendancy points and account for shared
+weapon-set budgets and estimated quest rewards; clearly labelled stages
+supply additional timing evidence. Active gem tier requirements still bound
+skill recommendations, and support recommendations remain within their
+parent skill's interval. No inferred route changes the saved PoB XML.
+Check the results in game, especially refunds, reallocated nodes and changing
+weapon modes; the experimental format does not specify every duplicate-ID
+case. Complete merged reimports replace their own unchanged generated files
+and remove stale routes using a hidden per-guide export manifest. Untracked
+files, manually edited files, other sources and individual variant exports
+are preserved. Non-merged variant imports never perform stale-route cleanup.
+Duplicate labels and occupied filenames get unique numeric suffixes.
 
-- *tier_level* — the character level at which the gem first becomes usable,
-  derived from its `Tier` (= minimum gem level) via PoB's gem-level requirement
-  curve. This is precise to within ~1 level of Mobalytics' own export (the
-  residual is GGG quest-reward timing, which isn't in any offline data source).
-- *variant_level* — the act in which the build first slots the gem, read from
-  the build's `ACT 1 … ENDGAME` variant sets (PoE2 act → level breakpoints).
+The standalone exporter and non-merged imports retain their previous
+snapshot behavior (largest or active tree, with approximate gem timing).
+The standalone command retains its flat output layout.
+To export the selections active in a saved PoB file, use
+`guide2pob-buildfile --prefer active`.
 
 `guide2pob-buildfile` (re)generates `.build` files for an existing Builds
 directory. It recurses into subfolders (skipping `_backup*` / `_duplicates`)
@@ -257,8 +337,11 @@ Paste the resulting code into Path of Building 2:
 |------|-------------|
 | `--variant N` / `--variant all` | Which build variant/phase to convert (default: last/all merged). |
 | `--merge` | Merge all variants into one build with switchable Tree specs, Item Sets, and Skill Sets (default: on). |
-| `-o, --out PATH` | Output file (single) or directory (`all`). Default: ~/Downloads. |
-| `--xml` | Also write the raw build XML. |
+| `-o, --out PATH` | Export root (default: ~/guide2pob-exports), or explicit .txt file for a single build. |
+| `--xml` / `--no-xml` | Write/skip the portable XML (default: on). |
+| `--buildfile` / `--no-buildfile` | Enable/disable in-game Build Planner export (default: off). |
+| `--buildfile-dir DIR` | Override the planner export root; defaults to the portable guide folder. |
+| `--force` | Explicitly overwrite the native PoB copy; portable files remain protected. |
 | `--upload` | Upload to [pobb.in](https://pobb.in) and print both a web link and a `pob2://` link. |
 | `--open` | Open Path of Building; may upload to pobb.in (opt-in). |
 | `-p, --print-code` | Print the import code to stdout even when `-o` is set. |

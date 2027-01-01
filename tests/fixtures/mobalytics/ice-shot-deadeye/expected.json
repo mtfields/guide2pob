@@ -625,7 +625,7 @@
             "additional_text": "Support priority 1",
             "id": "fixture-gem-e8410fc231fc955e",
             "level_interval": [
-              1,
+              12,
               100
             ]
           },
@@ -765,7 +765,7 @@
             "additional_text": "Support priority 2",
             "id": "fixture-gem-b43dbf1ba80f5b96",
             "level_interval": [
-              27,
+              39,
               100
             ]
           },
@@ -773,7 +773,7 @@
             "additional_text": "Support priority 3",
             "id": "fixture-gem-940b7bd0568c196f",
             "level_interval": [
-              12,
+              39,
               100
             ]
           }
@@ -848,7 +848,7 @@
             "additional_text": "Support priority 3",
             "id": "fixture-gem-ee6241419af0e1a8",
             "level_interval": [
-              39,
+              52,
               100
             ]
           }
