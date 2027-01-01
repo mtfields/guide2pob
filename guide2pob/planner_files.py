@@ -57,7 +57,8 @@ def _read_manifest(path):
 
 def _owned(path, record, owner, kind):
     return (record is not None and record.get('source') == owner
-            and record.get('kind') == kind and path.is_file()
+            and record.get('kind') == kind and path.suffix.casefold() == '.build'
+            and path.is_file()
             and not path.is_symlink()
             and record.get('sha256') == _digest(path.read_bytes()))
 
@@ -69,6 +70,9 @@ def write_guide_buildfiles(root, slug, documents, *, source, kind='merged'):
     previous merged imports of the same source. Individual variant imports
     never clean up other variants or merged exports.
     """
+    documents = list(documents)
+    if not documents:
+        raise ValueError('No Build Planner documents to export')
     imported = Path(root) / 'Imported Guides'
     directory = imported / _component(slug)
     if imported.is_symlink() or directory.is_symlink():

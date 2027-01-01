@@ -66,6 +66,12 @@ class TestPlannerFiles(unittest.TestCase):
         self.assertTrue(merged.exists())
         self.assertTrue(variant.exists())
 
+    def test_empty_export_does_not_remove_existing_routes(self):
+        paths = self.write('Campaign', 'Alternative')
+        with self.assertRaisesRegex(ValueError, 'No Build Planner documents'):
+            self.write()
+        self.assertTrue(all(p.exists() for p in paths))
+
     def test_invalid_manifest_does_not_overwrite_files(self):
         self.folder.mkdir(parents=True)
         (self.folder / MANIFEST).write_text('broken', encoding='utf-8')

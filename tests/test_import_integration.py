@@ -357,6 +357,15 @@ class TestImportIntegration(unittest.TestCase):
         self.assertEqual(manual.read_text(encoding='utf-8'), 'manual download')
         self.assertEqual(other.read_bytes(), before)
 
+    def test_separate_variant_imports_share_the_guide_folder(self):
+        self.run_import(self.mob, flags=('--buildfile', '--no-merge'))
+        folder = self.guide_folder('mobalytics-campaign')
+        self.assertEqual({p.name for p in folder.glob('*.build')},
+                         {'Act 1.build', 'Act 3.build'})
+        self.run_import(self.mob, flags=('--buildfile',))
+        self.assertEqual({p.name for p in folder.glob('*.build')},
+                         {'Act 1.build', 'Act 3.build', 'Campaign.build'})
+
     def test_partial_batch_failure_continues(self):
         invalid_html = self.root / 'invalid.html'
         invalid_html.write_text('<html>Not a build</html>', encoding='utf-8')
